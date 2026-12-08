@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ta">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -247,6 +247,37 @@
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
 
+    .cat-box {
+      background: #fdf2f8;
+      border: 1px solid #fbcfe8;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+    .cat-list-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .cat-chip {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .cat-chip button {
+      padding: 0 4px;
+      font-size: 12px;
+      background: none;
+      color: #b91c1c;
+    }
+
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid #f3f4f6; }
     th { background: #fdf2f8; color: #831843; }
@@ -314,19 +345,19 @@
   <section class="hero">
     <div class="hero-box">
       <div>
-        <h2 id="heroHeading">Style One Cosmetic — சிறப்பு சலுகை விலைகள்</h2>
-        <p id="heroSub">கம்பெனி விலையை விட குறைந்த டிஸ்கவுண்ட் விலையில் நேரடியாக ஆன்லைனில் ஆர்டர் செய்யுங்கள்.</p>
+        <h2 id="heroHeading">Style One Cosmetic — Special Discount Offers</h2>
+        <p id="heroSub">Order directly online at discounted prices lower than company MRP.</p>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn-primary" onclick="openCart()">🛒 Order Now & Accept</button>
-        <button class="btn-wa" onclick="shareCustomerLink()">📲 வாட்ஸ்அப்பில் லிங்க் அனுப்பு</button>
+        <button class="btn-wa" onclick="shareCustomerLink()">📲 Share Link on WhatsApp</button>
       </div>
     </div>
   </section>
 
   <!-- Search & Category Filter -->
   <div class="controls">
-    <input type="text" id="searchInput" class="search-input" placeholder="🔍 பொருளின் பெயரைத் தேடுங்கள்..." oninput="renderProducts()" />
+    <input type="text" id="searchInput" class="search-input" placeholder="🔍 Search products by name..." oninput="renderProducts()" />
     <div class="cat-pills" id="categoryPills"></div>
   </div>
 
@@ -348,28 +379,28 @@
   <div class="overlay" id="cartModal">
     <div class="modal">
       <div class="modal-head">
-        <h3>🛍️ உங்கள் ஆர்டர் விவரங்கள் (Order & Accept)</h3>
+        <h3>🛍️ Your Order Details (Order & Accept)</h3>
         <button class="btn-outline" onclick="closeModal('cartModal')">✕</button>
       </div>
       <div id="cartItems"></div>
       <div id="cartSummary" style="margin:12px 0; font-weight:700; font-size:15px;"></div>
       <div class="form-grid" style="margin-top:12px;">
         <div>
-          <label>கஸ்டமர் பெயர் (Customer Name)</label>
-          <input type="text" id="custName" placeholder="உங்கள் பெயர்" />
+          <label>Customer Name</label>
+          <input type="text" id="custName" placeholder="Enter your name" />
         </div>
         <div>
-          <label>வாட்ஸ்அப் / போன் நம்பர்</label>
+          <label>WhatsApp / Phone Number</label>
           <input type="text" id="custPhone" placeholder="077XXXXXXX" />
         </div>
         <div style="grid-column: 1 / -1;">
-          <label>டெலிவரி முகவரி (Delivery Address)</label>
-          <input type="text" id="custAddress" placeholder="முழு முகவரி" />
+          <label>Delivery Address</label>
+          <input type="text" id="custAddress" placeholder="Full delivery address" />
         </div>
       </div>
       <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
-        <button class="btn-primary" onclick="acceptOrderOnPage()">✅ Accept Order (வெப் பேஜில் ஆர்டர் செய்)</button>
-        <button class="btn-wa" onclick="shareCustomerLink()">🔗 லிங்க் மட்டும் வாட்ஸ்அப்பில் ஷேர் செய்</button>
+        <button class="btn-primary" onclick="acceptOrderOnPage()">✅ Accept Order</button>
+        <button class="btn-wa" onclick="shareCustomerLink()">🔗 Share Store Link on WhatsApp</button>
       </div>
       <div id="orderReceipt" style="display:none; margin-top:16px; background:#ecfdf5; border:1px solid #a7f3d0; padding:14px; border-radius:12px;"></div>
     </div>
@@ -383,7 +414,7 @@
         <button class="btn-outline" onclick="closeModal('pinModal')">✕</button>
       </div>
       <label>Admin PIN / Password (Default: 1234)</label>
-      <input type="password" id="pinInput" placeholder="PIN உள்ளிடவும்" />
+      <input type="password" id="pinInput" placeholder="Enter PIN" />
       <div style="margin-top:12px; display:flex; gap:8px;">
         <button class="btn-primary" onclick="verifyPin()">Login</button>
         <button class="btn-outline" onclick="closeModal('pinModal')">Cancel</button>
@@ -400,56 +431,62 @@
       </div>
 
       <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('tabProducts', this)">📦 Products & Prices</button>
+        <button class="tab-btn active" onclick="switchTab('tabProducts', this)">📦 Products & Categories</button>
         <button class="tab-btn" onclick="switchTab('tabOrders', this)">🧾 Orders</button>
         <button class="tab-btn" onclick="switchTab('tabReports', this)">📊 Reports</button>
         <button class="tab-btn" onclick="switchTab('tabShop', this)">🏪 Shop Address & Password</button>
         <button class="tab-btn" onclick="switchTab('tabBackup', this)">☁️ Cloud & Backup</button>
       </div>
 
-      <!-- Tab 1: Products -->
+      <!-- Tab 1: Products & Categories -->
       <div id="tabProducts" class="tab-pane active">
-        <h4 id="formModeTitle" style="margin-bottom:10px;">➕ புதிய பொருள் சேர்க்க / திருத்த</h4>
+
+        <!-- No-Code Category Manager -->
+        <div class="cat-box">
+          <label style="margin-bottom:6px;">🗂️ Add New Category (No Coding Needed)</label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="text" id="newCategoryInput" placeholder="Type category name (e.g. Lip Care, Body Care, Combos)" style="flex:1; min-width:200px;" />
+            <button class="btn-primary" type="button" onclick="addNewCategory()">➕ Add Category</button>
+          </div>
+          <div class="cat-list-chips" id="adminCategoryChips"></div>
+        </div>
+
+        <h4 id="formModeTitle" style="margin-bottom:10px;">➕ Add / Edit Product</h4>
         <input type="hidden" id="editProdId" />
         <div class="form-grid">
           <div>
-            <label>பொருளின் பெயர் (Item Name)</label>
-            <input type="text" id="pName" placeholder="உதா: Vitamin C Glow Serum" />
+            <label>Item Name</label>
+            <input type="text" id="pName" placeholder="e.g. Vitamin C Glow Serum" />
           </div>
           <div>
-            <label>பிரிவு (Category)</label>
-            <select id="pCat">
-              <option>Skincare</option>
-              <option>Makeup</option>
-              <option>Haircare</option>
-              <option>Fragrances</option>
-            </select>
+            <label>Category</label>
+            <select id="pCat"></select>
           </div>
           <div>
-            <label>கம்பெனி விலை (Company Price / MRP)</label>
+            <label>Company Price / MRP</label>
             <input type="number" id="pCompanyPrice" placeholder="2500" />
           </div>
           <div>
-            <label>நீங்கள் கொடுக்கும் விலை (Discount Offer Price)</label>
+            <label>Discount Offer Price</label>
             <input type="number" id="pOfferPrice" placeholder="1850" />
           </div>
           <div>
-            <label>Photo 1 (URL அல்லது File Upload)</label>
+            <label>Photo 1 (URL or File Upload)</label>
             <input type="text" id="pImg1" placeholder="https://..." />
             <input type="file" accept="image/*" onchange="uploadPhoto(this, 'pImg1')" style="margin-top:4px;" />
           </div>
           <div>
-            <label>Photo 2 (URL அல்லது File Upload)</label>
+            <label>Photo 2 (URL or File Upload)</label>
             <input type="text" id="pImg2" placeholder="https://..." />
             <input type="file" accept="image/*" onchange="uploadPhoto(this, 'pImg2')" style="margin-top:4px;" />
           </div>
           <div>
-            <label>Photo 3 (URL அல்லது File Upload)</label>
+            <label>Photo 3 (URL or File Upload)</label>
             <input type="text" id="pImg3" placeholder="https://..." />
             <input type="file" accept="image/*" onchange="uploadPhoto(this, 'pImg3')" style="margin-top:4px;" />
           </div>
           <div>
-            <label>சிறிய விளக்கம் (Description)</label>
+            <label>Description</label>
             <input type="text" id="pDesc" placeholder="Original product details..." />
           </div>
         </div>
@@ -462,9 +499,9 @@
         <table>
           <thead>
             <tr>
-              <th>பொருள்</th>
-              <th>கம்பெனி விலை</th>
-              <th>ஆஃபர் விலை</th>
+              <th>Product</th>
+              <th>Company Price</th>
+              <th>Offer Price</th>
               <th>Action</th>
             </tr>
           </thead>
@@ -491,10 +528,10 @@
       <!-- Tab 3: Reports -->
       <div id="tabReports" class="tab-pane">
         <div class="stat-grid">
-          <div class="stat-card"><span>மொத்த ஆர்டர்கள்</span><h3 id="repOrders">0</h3></div>
-          <div class="stat-card"><span>மொத்த விற்பனை</span><h3 id="repRevenue">Rs. 0</h3></div>
-          <div class="stat-card"><span>கஸ்டமர் சேமிப்பு (Discount)</span><h3 id="repSavings">Rs. 0</h3></div>
-          <div class="stat-card"><span>மொத்த பொருட்கள்</span><h3 id="repProducts">0</h3></div>
+          <div class="stat-card"><span>Total Orders</span><h3 id="repOrders">0</h3></div>
+          <div class="stat-card"><span>Total Revenue</span><h3 id="repRevenue">Rs. 0</h3></div>
+          <div class="stat-card"><span>Customer Savings</span><h3 id="repSavings">Rs. 0</h3></div>
+          <div class="stat-card"><span>Total Products</span><h3 id="repProducts">0</h3></div>
         </div>
         <button class="btn-primary" onclick="downloadCSVReport()">📥 Download Excel / CSV Report</button>
       </div>
@@ -503,7 +540,7 @@
       <div id="tabShop" class="tab-pane">
         <div class="form-grid">
           <div>
-            <label>கடை பெயர் (Shop Name)</label>
+            <label>Shop Name</label>
             <input type="text" id="setShopName" />
           </div>
           <div>
@@ -511,15 +548,15 @@
             <input type="text" id="setTagline" />
           </div>
           <div>
-            <label>கடை முகவரி (Shop Address)</label>
+            <label>Shop Address</label>
             <input type="text" id="setAddress" />
           </div>
           <div>
-            <label>போன் நம்பர் (Phone)</label>
+            <label>Phone</label>
             <input type="text" id="setPhone" />
           </div>
           <div>
-            <label>வாட்ஸ்அப் நம்பர் (9477XXXXXXX)</label>
+            <label>WhatsApp Number (9477XXXXXXX)</label>
             <input type="text" id="setWhatsapp" />
           </div>
           <div>
@@ -531,8 +568,8 @@
             <input type="text" id="setHours" />
           </div>
           <div>
-            <label>புதிய Admin Password / PIN</label>
-            <input type="text" id="setNewPin" placeholder="புதிய PIN மாற்ற விரும்பினால் மட்டும்" />
+            <label>New Admin Password / PIN</label>
+            <input type="text" id="setNewPin" placeholder="Enter only if changing PIN" />
           </div>
         </div>
         <button class="btn-primary" style="margin-top:14px;" onclick="saveSettings()">💾 Save Shop & Password</button>
@@ -540,7 +577,7 @@
 
       <!-- Tab 5: Cloud & Backup -->
       <div id="tabBackup" class="tab-pane">
-        <p style="font-size:13.5px; margin-bottom:12px;">உங்கள் அனைத்து பொருட்கள், விலைகள், கடை விவரங்கள் மற்றும் ஆர்டர்களை Cloud-இல் சேமிக்கவும் அல்லது JSON ஃபைலாக Backup எடுக்கவும்.</p>
+        <p style="font-size:13.5px; margin-bottom:12px;">Sync all products, categories, prices, shop details, and orders or download/restore a JSON backup.</p>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <button class="btn-primary" onclick="syncCloud()">☁️ Sync Cloud Now</button>
           <button class="btn-soft" onclick="exportBackup()">⬇️ Download Backup (.JSON)</button>
@@ -557,7 +594,9 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'style_one_cosmetic_v3';
+    const STORAGE_KEY = 'style_one_cosmetic_v4';
+
+    const DEFAULT_CATEGORIES = ['Skincare', 'Makeup', 'Haircare', 'Fragrances'];
 
     const DEFAULT_STATE = {
       settings: {
@@ -570,6 +609,7 @@
         hours: '9:00 AM - 8:30 PM',
         pin: '1234'
       },
+      categories: [...DEFAULT_CATEGORIES],
       products: [
         {
           id: 'p1',
@@ -634,8 +674,16 @@
 
     function loadState() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) return JSON.parse(saved);
+        const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('style_one_cosmetic_v3');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          const prodCats = (parsed.products || []).map(p => p.category).filter(Boolean);
+          parsed.categories = Array.from(new Set([...DEFAULT_CATEGORIES, ...(parsed.categories || []), ...prodCats]));
+          parsed.settings = { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) };
+          parsed.products = parsed.products || DEFAULT_STATE.products;
+          parsed.orders = parsed.orders || [];
+          return parsed;
+        }
       } catch (e) {}
       return JSON.parse(JSON.stringify(DEFAULT_STATE));
     }
@@ -661,21 +709,88 @@
       document.getElementById('footerShopName').textContent = s.shopName;
       document.getElementById('footerAddress').textContent = s.address;
       document.getElementById('footerPhone').textContent = s.phone;
-      document.getElementById('heroHeading').textContent = s.shopName + ' — சிறப்பு சலுகை விலைகள்';
+      document.getElementById('heroHeading').textContent = s.shopName + ' — Special Discount Offers';
 
       const waUrl = 'https://wa.me/' + s.whatsapp.replace(/\D/g, '') + '?text=' + encodeURIComponent(window.location.href);
       document.getElementById('topWaLink').href = waUrl;
 
       renderCategories();
+      renderCategorySelect();
+      renderAdminCategoryChips();
       renderProducts();
       updateCartCount();
     }
 
+    function getAllCategories() {
+      const prodCats = state.products.map(p => p.category).filter(Boolean);
+      return Array.from(new Set([...(state.categories || []), ...prodCats]));
+    }
+
+    function addNewCategory() {
+      const input = document.getElementById('newCategoryInput');
+      const name = input.value.trim();
+      if (!name) return showToast('Please enter a category name!');
+
+      const exists = getAllCategories().some(c => c.toLowerCase() === name.toLowerCase());
+      if (exists) {
+        input.value = '';
+        return showToast('Category already exists!');
+      }
+
+      state.categories.push(name);
+      saveState();
+      input.value = '';
+      renderCategories();
+      renderCategorySelect();
+      renderAdminCategoryChips();
+      document.getElementById('pCat').value = name;
+      showToast(`✅ Category "${name}" added!`);
+    }
+
+    function removeCategory(catName) {
+      const inUse = state.products.some(p => p.category === catName);
+      if (inUse) {
+        return showToast(`Cannot remove "${catName}" while products use it.`);
+      }
+      state.categories = state.categories.filter(c => c !== catName);
+      if (selectedCategory === catName) selectedCategory = 'All';
+      saveState();
+      renderCategories();
+      renderCategorySelect();
+      renderAdminCategoryChips();
+      renderProducts();
+      showToast(`🗑️ Category "${catName}" removed.`);
+    }
+
+    function renderCategorySelect() {
+      const sel = document.getElementById('pCat');
+      if (!sel) return;
+      const currentVal = sel.value;
+      const cats = getAllCategories();
+      sel.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('');
+      if (currentVal && cats.includes(currentVal)) sel.value = currentVal;
+    }
+
+    function renderAdminCategoryChips() {
+      const box = document.getElementById('adminCategoryChips');
+      if (!box) return;
+      const cats = getAllCategories();
+      box.innerHTML = cats.map(c => {
+        const canDelete = !DEFAULT_CATEGORIES.includes(c) && !state.products.some(p => p.category === c);
+        return `
+          <span class="cat-chip">
+            ${c}
+            ${canDelete ? `<button type="button" onclick="removeCategory('${c.replace(/'/g, "\\'")}')" title="Remove category">✕</button>` : ''}
+          </span>
+        `;
+      }).join('');
+    }
+
     function renderCategories() {
-      const cats = ['All', ...new Set(state.products.map(p => p.category))];
+      const cats = ['All', ...getAllCategories()];
       const el = document.getElementById('categoryPills');
       el.innerHTML = cats.map(c =>
-        `<button class="pill ${selectedCategory === c ? 'active' : ''}" onclick="setCategory('${c}')">${c}</button>`
+        `<button class="pill ${selectedCategory === c ? 'active' : ''}" onclick="setCategory('${c.replace(/'/g, "\\'")}')">${c}</button>`
       ).join('');
     }
 
@@ -719,7 +834,7 @@
                 <span class="offer-price">${cur} ${Number(p.offerPrice).toLocaleString()}</span>
                 ${p.companyPrice > p.offerPrice ? `<span class="company-price">${cur} ${Number(p.companyPrice).toLocaleString()}</span>` : ''}
               </div>
-              ${saveAmt > 0 ? `<div class="save-tag">🎉 சேமிப்பு: ${cur} ${saveAmt.toLocaleString()}</div>` : '<div style="height:18px;"></div>'}
+              ${saveAmt > 0 ? `<div class="save-tag">🎉 You Save: ${cur} ${saveAmt.toLocaleString()}</div>` : '<div style="height:18px;"></div>'}
               <div class="card-actions">
                 <button class="btn-primary" onclick="addToCart('${p.id}')">➕ Add to Bag</button>
                 <button class="btn-soft" onclick="buyNow('${p.id}')">⚡ Order Now</button>
@@ -740,7 +855,7 @@
       if (existing) existing.qty++;
       else cart.push({ id, qty: 1 });
       updateCartCount();
-      showToast('🛍️ பொருள் Bag-இல் சேர்க்கப்பட்டது!');
+      showToast('🛍️ Item added to bag!');
     }
 
     function buyNow(id) {
@@ -756,7 +871,7 @@
       const cur = state.settings.currency;
       const box = document.getElementById('cartItems');
       if (!cart.length) {
-        box.innerHTML = '<p style="color:#6b7280;">உங்கள் Bag காலியாக உள்ளது. பொருட்களைத் தேர்ந்தெடுக்கவும்.</p>';
+        box.innerHTML = '<p style="color:#6b7280;">Your bag is empty. Please add items first.</p>';
         document.getElementById('cartSummary').textContent = '';
       } else {
         let total = 0;
@@ -780,7 +895,7 @@
             </div>
           `;
         }).join('');
-        document.getElementById('cartSummary').innerHTML = `மொத்த தொகை: <span style="color:#be185d;">${cur} ${total.toLocaleString()}</span> (மொத்த சேமிப்பு: ${cur} ${totalSave.toLocaleString()})`;
+        document.getElementById('cartSummary').innerHTML = `Total Amount: <span style="color:#be185d;">${cur} ${total.toLocaleString()}</span> (Total Savings: ${cur} ${totalSave.toLocaleString()})`;
       }
       document.getElementById('orderReceipt').style.display = 'none';
       document.getElementById('cartModal').classList.add('open');
@@ -796,11 +911,11 @@
     }
 
     function acceptOrderOnPage() {
-      if (!cart.length) return showToast('முதலில் பொருட்களை Bag-இல் சேர்க்கவும்!');
+      if (!cart.length) return showToast('Please add items to your bag first!');
       const name = document.getElementById('custName').value.trim();
       const phone = document.getElementById('custPhone').value.trim();
       const address = document.getElementById('custAddress').value.trim();
-      if (!name || !phone) return showToast('பெயர் மற்றும் போன் நம்பரை உள்ளிடவும்!');
+      if (!name || !phone) return showToast('Please enter customer name and phone number!');
 
       let total = 0, savings = 0;
       const items = cart.map(c => {
@@ -830,12 +945,12 @@
       const rec = document.getElementById('orderReceipt');
       rec.style.display = 'block';
       rec.innerHTML = `
-        <strong>✅ ஆர்டர் வெற்றிகரமாக ஏற்றுக்கொள்ளப்பட்டது (Accepted)!</strong><br/>
+        <strong>✅ Order Accepted Successfully!</strong><br/>
         Order ID: <strong>${order.id}</strong><br/>
-        கஸ்டமர்: ${order.customer} (${order.phone})<br/>
-        மொத்த தொகை: <strong>${state.settings.currency} ${order.total.toLocaleString()}</strong>
+        Customer: ${order.customer} (${order.phone})<br/>
+        Total Amount: <strong>${state.settings.currency} ${order.total.toLocaleString()}</strong>
       `;
-      showToast('✅ ஆர்டர் வெற்றிகரமாகப் பதிவு செய்யப்பட்டது!');
+      showToast('✅ Order recorded successfully!');
     }
 
     function shareCustomerLink() {
@@ -843,7 +958,7 @@
       if (navigator.clipboard) navigator.clipboard.writeText(url);
       const waNum = state.settings.whatsapp.replace(/\D/g, '');
       const waLink = 'https://wa.me/' + waNum + '?text=' + encodeURIComponent(url);
-      showToast('🔗 கஸ்டமர் லிங்க் Copy செய்யப்பட்டது! WhatsApp திறக்கிறது...');
+      showToast('🔗 Customer link copied! Opening WhatsApp...');
       window.open(waLink, '_blank');
     }
 
@@ -858,11 +973,13 @@
         closeModal('pinModal');
         openAdminPanel();
       } else {
-        showToast('❌ தவறான PIN! (Default: 1234)');
+        showToast('❌ Invalid PIN! (Default: 1234)');
       }
     }
 
     function openAdminPanel() {
+      renderCategorySelect();
+      renderAdminCategoryChips();
       renderAdminProducts();
       renderAdminOrders();
       renderReports();
@@ -883,7 +1000,7 @@
       const reader = new FileReader();
       reader.onload = e => {
         document.getElementById(targetId).value = e.target.result;
-        showToast('📸 போட்டோ சேர்க்கப்பட்டது!');
+        showToast('📸 Photo attached!');
       };
       reader.readAsDataURL(file);
     }
@@ -901,7 +1018,11 @@
         document.getElementById('pImg3').value.trim()
       ].filter(Boolean);
 
-      if (!name || !offerPrice) return showToast('பெயர் மற்றும் ஆஃபர் விலையை உள்ளிடவும்!');
+      if (!name || !offerPrice) return showToast('Please enter item name and offer price!');
+
+      if (category && !state.categories.includes(category)) {
+        state.categories.push(category);
+      }
 
       if (id) {
         const idx = state.products.findIndex(p => p.id === id);
@@ -915,12 +1036,13 @@
       renderAll();
       renderAdminProducts();
       renderReports();
-      showToast('✅ பொருள் சேமிக்கப்பட்டது!');
+      showToast('✅ Product saved!');
     }
 
     function editProduct(id) {
       const p = state.products.find(x => x.id === id);
       if (!p) return;
+      renderCategorySelect();
       document.getElementById('editProdId').value = p.id;
       document.getElementById('pName').value = p.name;
       document.getElementById('pCat').value = p.category;
@@ -937,13 +1059,14 @@
       saveState();
       renderAll();
       renderAdminProducts();
-      showToast('🗑️ பொருள் நீக்கப்பட்டது!');
+      showToast('🗑️ Product deleted!');
     }
 
     function resetProdForm() {
       ['editProdId', 'pName', 'pCompanyPrice', 'pOfferPrice', 'pDesc', 'pImg1', 'pImg2', 'pImg3'].forEach(id => {
         document.getElementById(id).value = '';
       });
+      renderCategorySelect();
     }
 
     function renderAdminProducts() {
@@ -971,7 +1094,7 @@
           <td><strong>${cur} ${o.total}</strong></td>
           <td>${o.status}</td>
         </tr>
-      `).join('') : '<tr><td colspan="5">இன்னும் ஆர்டர்கள் எதுவும் இல்லை.</td></tr>';
+      `).join('') : '<tr><td colspan="5">No orders yet.</td></tr>';
     }
 
     function renderReports() {
@@ -1020,12 +1143,12 @@
       if (newPin) s.pin = newPin;
       saveState();
       renderAll();
-      showToast('✅ கடை விவரங்கள் & Password சேமிக்கப்பட்டது!');
+      showToast('✅ Shop settings & password saved!');
     }
 
     function syncCloud() {
       saveState();
-      showToast('☁️ Cloud Sync வெற்றிகரமாக முடிந்தது!');
+      showToast('☁️ Cloud sync completed!');
     }
 
     function exportBackup() {
@@ -1046,9 +1169,9 @@
           saveState();
           renderAll();
           openAdminPanel();
-          showToast('✅ Backup வெற்றிகரமாக Restore செய்யப்பட்டது!');
+          showToast('✅ Backup restored successfully!');
         } catch (err) {
-          showToast('❌ தவறான Backup கோப்பு!');
+          showToast('❌ Invalid backup file!');
         }
       };
       reader.readAsText(file);
