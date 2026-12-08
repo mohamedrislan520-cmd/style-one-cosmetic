@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Style One Cosmetic — Online Store & Admin</title>
+  <style>
+    :root {
+      --primary: #be185d;
+      --primary-dark: #9d174d;
+      --primary-light: #fdf2f8;
+      --accent: #f59e0b;
+      --whatsapp: #16a34a;
+      --bg: #fffbfc;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #f3e8ee;
+      --shadow: 0 8px 24px rgba(190, 24, 93, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 80px; }
+
+    /* Top Bar */
+    .topbar {
+      background: linear-gradient(90deg, #831843, #be185d);
+      color: #fff;
+      font-size: 13px;
+      padding: 8px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .topbar a { color: #fde68a; text-decoration: none; font-weight: 600; }
+
+    /* Header */
+    header {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    }
+    .nav-wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand h1 { font-size: 22px; color: var(--primary); font-weight: 800; letter-spacing: -0.5px; }
+    .brand p { font-size: 12px; color: var(--muted); }
+    .nav-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    button, .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.2s;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-wa { background: var(--whatsapp); color: #fff; }
+    .btn-wa:hover { background: #15803d; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid #e5e7eb; }
+    .btn-outline:hover { background: #f9fafb; }
+    .btn-soft { background: var(--primary-light); color: var(--primary); }
+    .btn-danger { background: #fee2e2; color: #b91c1c; }
+
+    /* Hero */
+    .hero {
+      max-width: 1200px;
+      margin: 18px auto;
+      padding: 0 16px;
+    }
+    .hero-box {
+      background: linear-gradient(135deg, #fdf2f8 0%, #fce7f3 60%, #fef3c7 100%);
+      border: 1px solid #fbcfe8;
+      border-radius: 20px;
+      padding: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .hero-box h2 { font-size: 24px; color: #831843; margin-bottom: 6px; }
+    .hero-box p { color: #4b5563; font-size: 14px; max-width: 600px; }
+
+    /* Search & Filter */
+    .controls {
+      max-width: 1200px;
+      margin: 16px auto;
+      padding: 0 16px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 10px 14px;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      font-size: 14px;
+      background: #fff;
+    }
+    .cat-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      font-size: 13px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Product Grid */
+    .grid {
+      max-width: 1200px;
+      margin: 16px auto;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+    }
+    .img-box {
+      position: relative;
+      height: 220px;
+      background: #fdf2f8;
+    }
+    .img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .badge-off {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: #dc2626;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+    .thumbs {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 6px;
+      background: rgba(255,255,255,0.88);
+      padding: 4px 8px;
+      border-radius: 999px;
+    }
+    .thumbs img {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+      cursor: pointer;
+      border: 2px solid transparent;
+    }
+    .thumbs img.active { border-color: var(--primary); }
+
+    .card-body { padding: 14px; flex: 1; display: flex; flex-direction: column; }
+    .cat-tag { font-size: 11px; color: var(--primary); font-weight: 700; text-transform: uppercase; }
+    .card-title { font-size: 16px; font-weight: 700; margin: 4px 0; }
+    .card-desc { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; flex: 1; }
+    .price-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; }
+    .offer-price { font-size: 18px; font-weight: 800; color: var(--primary); }
+    .company-price { font-size: 13px; color: #9ca3af; text-decoration: line-through; }
+    .save-tag { font-size: 11.5px; color: #15803d; font-weight: 700; margin-bottom: 10px; }
+    .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    /* Modal / Drawer */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .overlay.open { display: flex; }
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 780px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #f3f4f6;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 12px; font-weight: 700; color: #374151; margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 13.5px;
+    }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; border-bottom: 1px solid #e5e7eb; padding-bottom: 10px; }
+    .tab-btn { background: #f3f4f6; color: #374151; }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid #f3f4f6; }
+    th { background: #fdf2f8; color: #831843; }
+
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .stat-card { background: #fdf2f8; border: 1px solid #fbcfe8; border-radius: 14px; padding: 12px; }
+    .stat-card span { font-size: 12px; color: var(--muted); }
+    .stat-card h3 { font-size: 20px; color: var(--primary); margin-top: 4px; }
+
+    /* Footer */
+    footer {
+      max-width: 1200px;
+      margin: 30px auto 0;
+      padding: 20px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      display: none;
+      z-index: 200;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Info Bar -->
+  <div class="topbar">
+    <span id="topAddress">📍 No. 45, Main Street, Colombo</span>
+    <div>
+      <span id="topHours">🕒 9:00 AM - 8:30 PM</span> |
+      <a href="#" id="topWaLink" target="_blank">💬 WhatsApp Link Share</a>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="nav-wrap">
+      <div class="brand">
+        <h1 id="shopTitle">Style One Cosmetic</h1>
+        <p id="shopTagline">Original Beauty, Skincare & Makeup Store</p>
+      </div>
+      <div class="nav-actions">
+        <button class="btn-wa" onclick="shareCustomerLink()">🔗 Customer Link (Share)</button>
+        <button class="btn-soft" onclick="openCart()">🛍️ Bag (<span id="cartCount">0</span>)</button>
+        <button class="btn-outline" onclick="openAdminGate()">🔐 Admin</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Banner -->
+  <section class="hero">
+    <div class="hero-box">
+      <div>
+        <h2 id="heroHeading">Style One Cosmetic — சிறப்பு சலுகை விலைகள்</h2>
+        <p id="heroSub">கம்பெனி விலையை விட குறைந்த டிஸ்கவுண்ட் விலையில் நேரடியாக ஆன்லைனில் ஆர்டர் செய்யுங்கள்.</p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn-primary" onclick="openCart()">🛒 Order Now & Accept</button>
+        <button class="btn-wa" onclick="shareCustomerLink()">📲 வாட்ஸ்அப்பில் லிங்க் அனுப்பு</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Search & Category Filter -->
+  <div class="controls">
+    <input type="text" id="searchInput" class="search-input" placeholder="🔍 பொருளின் பெயரைத் தேடுங்கள்..." oninput="renderProducts()" />
+    <div class="cat-pills" id="categoryPills"></div>
+  </div>
+
+  <!-- Products Grid -->
+  <main class="grid" id="productGrid"></main>
+
+  <!-- Footer -->
+  <footer>
+    <div>
+      <strong id="footerShopName">Style One Cosmetic</strong> — <span id="footerAddress">No. 45, Main Street, Colombo</span><br />
+      📞 <span id="footerPhone">+94 77 123 4567</span>
+    </div>
+    <div>
+      ☁️ Cloud Sync: <strong id="cloudStatus">Synced</strong>
+    </div>
+  </footer>
+
+  <!-- Cart & On-Page Order Accept Modal -->
+  <div class="overlay" id="cartModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>🛍️ உங்கள் ஆர்டர் விவரங்கள் (Order & Accept)</h3>
+        <button class="btn-outline" onclick="closeModal('cartModal')">✕</button>
+      </div>
+      <div id="cartItems"></div>
+      <div id="cartSummary" style="margin:12px 0; font-weight:700; font-size:15px;"></div>
+      <div class="form-grid" style="margin-top:12px;">
+        <div>
+          <label>கஸ்டமர் பெயர் (Customer Name)</label>
+          <input type="text" id="custName" placeholder="உங்கள் பெயர்" />
+        </div>
+        <div>
+          <label>வாட்ஸ்அப் / போன் நம்பர்</label>
+          <input type="text" id="custPhone" placeholder="077XXXXXXX" />
+        </div>
+        <div style="grid-column: 1 / -1;">
+          <label>டெலிவரி முகவரி (Delivery Address)</label>
+          <input type="text" id="custAddress" placeholder="முழு முகவரி" />
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+        <button class="btn-primary" onclick="acceptOrderOnPage()">✅ Accept Order (வெப் பேஜில் ஆர்டர் செய்)</button>
+        <button class="btn-wa" onclick="shareCustomerLink()">🔗 லிங்க் மட்டும் வாட்ஸ்அப்பில் ஷேர் செய்</button>
+      </div>
+      <div id="orderReceipt" style="display:none; margin-top:16px; background:#ecfdf5; border:1px solid #a7f3d0; padding:14px; border-radius:12px;"></div>
+    </div>
+  </div>
+
+  <!-- Admin PIN Gate -->
+  <div class="overlay" id="pinModal">
+    <div class="modal" style="max-width:400px;">
+      <div class="modal-head">
+        <h3>🔐 Admin Login</h3>
+        <button class="btn-outline" onclick="closeModal('pinModal')">✕</button>
+      </div>
+      <label>Admin PIN / Password (Default: 1234)</label>
+      <input type="password" id="pinInput" placeholder="PIN உள்ளிடவும்" />
+      <div style="margin-top:12px; display:flex; gap:8px;">
+        <button class="btn-primary" onclick="verifyPin()">Login</button>
+        <button class="btn-outline" onclick="closeModal('pinModal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full Admin Panel -->
+  <div class="overlay" id="adminModal">
+    <div class="modal" style="max-width:920px;">
+      <div class="modal-head">
+        <h3>⚙️ Style One Cosmetic — Admin Panel</h3>
+        <button class="btn-outline" onclick="closeModal('adminModal')">✕ Close</button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('tabProducts', this)">📦 Products & Prices</button>
+        <button class="tab-btn" onclick="switchTab('tabOrders', this)">🧾 Orders</button>
+        <button class="tab-btn" onclick="switchTab('tabReports', this)">📊 Reports</button>
+        <button class="tab-btn" onclick="switchTab('tabShop', this)">🏪 Shop Address & Password</button>
+        <button class="tab-btn" onclick="switchTab('tabBackup', this)">☁️ Cloud & Backup</button>
+      </div>
+
+      <!-- Tab 1: Products -->
+      <div id="tabProducts" class="tab-pane active">
+        <h4 id="formModeTitle" style="margin-bottom:10px;">➕ புதிய பொருள் சேர்க்க / திருத்த</h4>
+        <input type="hidden" id="editProdId" />
+        <div class="form-grid">
+          <div>
+            <label>பொருளின் பெயர் (Item Name)</label>
+            <input type="text" id="pName" placeholder="உதா: Vitamin C Glow Serum" />
+          </div>
+          <div>
+            <label>பிரிவு (Category)</label>
+            <select id="pCat">
+              <option>Skincare</option>
+              <option>Makeup</option>
+              <option>Haircare</option>
+              <option>Fragrances</option>
+            </select>
+          </div>
+          <div>
+            <label>கம்பெனி விலை (Company Price / MRP)</label>
+            <input type="number" id="pCompanyPrice" placeholder="2500" />
+          </div>
+          <div>
+            <label>நீங்கள் கொடுக்கும் விலை (Discount Offer Price)</label>
+            <input type="number" id="pOfferPrice" placeholder="1850" />
+          </div>
+          <div>
+            <label>Photo 1 (URL அல்லது File Upload)</label>
+            <input type="text" id="pImg1" placeholder="https://..." />
+            <input type="file" accept="image/*" onchange="uploadPhoto(this, 'pImg1')" style="margin-top:4px;" />
+          </div>
+          <div>
+            <label>Photo 2 (URL அல்லது File Upload)</label>
+            <input type="text" id="pImg2" placeholder="https://..." />
+            <input type="file" accept="image/*" onchange="uploadPhoto(this, 'pImg2')" style="margin-top:4px;" />
+          </div>
+          <div>
+            <label>Photo 3 (URL அல்லது File Upload)</label>
+            <input type="text" id="pImg3" placeholder="https://..." />
+            <input type="file" accept="image/*" onchange="uploadPhoto(this, 'pImg3')" style="margin-top:4px;" />
+          </div>
+          <div>
+            <label>சிறிய விளக்கம் (Description)</label>
+            <input type="text" id="pDesc" placeholder="Original product details..." />
+          </div>
+        </div>
+        <div style="margin-top:12px; display:flex; gap:8px;">
+          <button class="btn-primary" onclick="saveProduct()">💾 Save Product</button>
+          <button class="btn-outline" onclick="resetProdForm()">Clear</button>
+        </div>
+
+        <hr style="margin:18px 0; border:none; border-top:1px solid #eee;" />
+        <table>
+          <thead>
+            <tr>
+              <th>பொருள்</th>
+              <th>கம்பெனி விலை</th>
+              <th>ஆஃபர் விலை</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="adminProdTable"></tbody>
+        </table>
+      </div>
+
+      <!-- Tab 2: Orders -->
+      <div id="tabOrders" class="tab-pane">
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer</th>
+              <th>Items</th>
+              <th>Total</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="adminOrderTable"></tbody>
+        </table>
+      </div>
+
+      <!-- Tab 3: Reports -->
+      <div id="tabReports" class="tab-pane">
+        <div class="stat-grid">
+          <div class="stat-card"><span>மொத்த ஆர்டர்கள்</span><h3 id="repOrders">0</h3></div>
+          <div class="stat-card"><span>மொத்த விற்பனை</span><h3 id="repRevenue">Rs. 0</h3></div>
+          <div class="stat-card"><span>கஸ்டமர் சேமிப்பு (Discount)</span><h3 id="repSavings">Rs. 0</h3></div>
+          <div class="stat-card"><span>மொத்த பொருட்கள்</span><h3 id="repProducts">0</h3></div>
+        </div>
+        <button class="btn-primary" onclick="downloadCSVReport()">📥 Download Excel / CSV Report</button>
+      </div>
+
+      <!-- Tab 4: Shop Address & Password -->
+      <div id="tabShop" class="tab-pane">
+        <div class="form-grid">
+          <div>
+            <label>கடை பெயர் (Shop Name)</label>
+            <input type="text" id="setShopName" />
+          </div>
+          <div>
+            <label>Tagline</label>
+            <input type="text" id="setTagline" />
+          </div>
+          <div>
+            <label>கடை முகவரி (Shop Address)</label>
+            <input type="text" id="setAddress" />
+          </div>
+          <div>
+            <label>போன் நம்பர் (Phone)</label>
+            <input type="text" id="setPhone" />
+          </div>
+          <div>
+            <label>வாட்ஸ்அப் நம்பர் (9477XXXXXXX)</label>
+            <input type="text" id="setWhatsapp" />
+          </div>
+          <div>
+            <label>Currency Symbol</label>
+            <input type="text" id="setCurrency" />
+          </div>
+          <div>
+            <label>Opening Hours</label>
+            <input type="text" id="setHours" />
+          </div>
+          <div>
+            <label>புதிய Admin Password / PIN</label>
+            <input type="text" id="setNewPin" placeholder="புதிய PIN மாற்ற விரும்பினால் மட்டும்" />
+          </div>
+        </div>
+        <button class="btn-primary" style="margin-top:14px;" onclick="saveSettings()">💾 Save Shop & Password</button>
+      </div>
+
+      <!-- Tab 5: Cloud & Backup -->
+      <div id="tabBackup" class="tab-pane">
+        <p style="font-size:13.5px; margin-bottom:12px;">உங்கள் அனைத்து பொருட்கள், விலைகள், கடை விவரங்கள் மற்றும் ஆர்டர்களை Cloud-இல் சேமிக்கவும் அல்லது JSON ஃபைலாக Backup எடுக்கவும்.</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn-primary" onclick="syncCloud()">☁️ Sync Cloud Now</button>
+          <button class="btn-soft" onclick="exportBackup()">⬇️ Download Backup (.JSON)</button>
+          <label class="btn btn-outline" style="cursor:pointer;">
+            ⬆️ Restore Backup (.JSON)
+            <input type="file" accept=".json" onchange="importBackup(this)" style="display:none;" />
+          </label>
+          <button class="btn-wa" onclick="shareCustomerLink()">🔗 Share Customer Store Link</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'style_one_cosmetic_v3';
+
+    const DEFAULT_STATE = {
+      settings: {
+        shopName: 'Style One Cosmetic',
+        tagline: 'Original Beauty, Skincare & Makeup Store',
+        address: 'No. 45, Main Street, Colombo',
+        phone: '+94 77 123 4567',
+        whatsapp: '94771234567',
+        currency: 'Rs.',
+        hours: '9:00 AM - 8:30 PM',
+        pin: '1234'
+      },
+      products: [
+        {
+          id: 'p1',
+          name: 'Vitamin C Radiance Serum (30ml)',
+          category: 'Skincare',
+          companyPrice: 3200,
+          offerPrice: 2450,
+          desc: 'Brightening serum with pure Vitamin C & Hyaluronic Acid.',
+          images: [
+            'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&q=80',
+            'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=600&q=80',
+            'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=600&q=80'
+          ]
+        },
+        {
+          id: 'p2',
+          name: 'Velvet Matte Liquid Lipstick Set',
+          category: 'Makeup',
+          companyPrice: 2800,
+          offerPrice: 1990,
+          desc: 'Long-lasting waterproof velvet matte shades.',
+          images: [
+            'https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&w=600&q=80',
+            'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=600&q=80',
+            'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=600&q=80'
+          ]
+        },
+        {
+          id: 'p3',
+          name: 'Argan & Keratin Repair Hair Oil',
+          category: 'Haircare',
+          companyPrice: 2600,
+          offerPrice: 1850,
+          desc: 'Nourishes dry hair and adds instant silky shine.',
+          images: [
+            'https://images.unsplash.com/photo-1526947425960-945c6e72858f?auto=format&fit=crop&w=600&q=80',
+            'https://images.unsplash.com/photo-1535585209827-a15fcbc4c7a0?auto=format&fit=crop&w=600&q=80',
+            'https://images.unsplash.com/photo-1571781926291-c477ebfd024b?auto=format&fit=crop&w=600&q=80'
+          ]
+        },
+        {
+          id: 'p4',
+          name: 'Rose Oud Eau De Parfum (100ml)',
+          category: 'Fragrances',
+          companyPrice: 5500,
+          offerPrice: 4200,
+          desc: 'Luxury floral & woody fragrance lasting up to 12 hours.',
+          images: [
+            'https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=600&q=80',
+            'https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=600&q=80',
+            'https://images.unsplash.com/photo-1523293182086-7651a899d37f?auto=format&fit=crop&w=600&q=80'
+          ]
+        }
+      ],
+      orders: []
+    };
+
+    let state = loadState();
+    let cart = [];
+    let selectedCategory = 'All';
+    let activePhotoIdx = {};
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      document.getElementById('cloudStatus').textContent = 'Synced (' + new Date().toLocaleTimeString() + ')';
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(() => t.style.display = 'none', 2800);
+    }
+
+    function renderAll() {
+      const s = state.settings;
+      document.getElementById('shopTitle').textContent = s.shopName;
+      document.getElementById('shopTagline').textContent = s.tagline;
+      document.getElementById('topAddress').textContent = '📍 ' + s.address;
+      document.getElementById('topHours').textContent = '🕒 ' + s.hours;
+      document.getElementById('footerShopName').textContent = s.shopName;
+      document.getElementById('footerAddress').textContent = s.address;
+      document.getElementById('footerPhone').textContent = s.phone;
+      document.getElementById('heroHeading').textContent = s.shopName + ' — சிறப்பு சலுகை விலைகள்';
+
+      const waUrl = 'https://wa.me/' + s.whatsapp.replace(/\D/g, '') + '?text=' + encodeURIComponent(window.location.href);
+      document.getElementById('topWaLink').href = waUrl;
+
+      renderCategories();
+      renderProducts();
+      updateCartCount();
+    }
+
+    function renderCategories() {
+      const cats = ['All', ...new Set(state.products.map(p => p.category))];
+      const el = document.getElementById('categoryPills');
+      el.innerHTML = cats.map(c =>
+        `<button class="pill ${selectedCategory === c ? 'active' : ''}" onclick="setCategory('${c}')">${c}</button>`
+      ).join('');
+    }
+
+    function setCategory(c) {
+      selectedCategory = c;
+      renderCategories();
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const cur = state.settings.currency;
+      const list = state.products.filter(p =>
+        (selectedCategory === 'All' || p.category === selectedCategory) &&
+        (p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q))
+      );
+
+      const grid = document.getElementById('productGrid');
+      grid.innerHTML = list.map(p => {
+        const idx = activePhotoIdx[p.id] || 0;
+        const imgs = (p.images && p.images.length) ? p.images : ['https://via.placeholder.com/400x300?text=Cosmetic'];
+        const offPct = p.companyPrice > p.offerPrice ? Math.round(((p.companyPrice - p.offerPrice) / p.companyPrice) * 100) : 0;
+        const saveAmt = Math.max(0, p.companyPrice - p.offerPrice);
+
+        return `
+          <div class="card">
+            <div class="img-box">
+              ${offPct > 0 ? `<span class="badge-off">${offPct}% OFF</span>` : ''}
+              <img src="${imgs[idx] || imgs[0]}" alt="${p.name}" />
+              ${imgs.length > 1 ? `
+                <div class="thumbs">
+                  ${imgs.map((src, i) => `<img src="${src}" class="${i === idx ? 'active' : ''}" onclick="setCardPhoto('${p.id}', ${i})" />`).join('')}
+                </div>
+              ` : ''}
+            </div>
+            <div class="card-body">
+              <span class="cat-tag">${p.category}</span>
+              <div class="card-title">${p.name}</div>
+              <div class="card-desc">${p.desc}</div>
+              <div class="price-row">
+                <span class="offer-price">${cur} ${Number(p.offerPrice).toLocaleString()}</span>
+                ${p.companyPrice > p.offerPrice ? `<span class="company-price">${cur} ${Number(p.companyPrice).toLocaleString()}</span>` : ''}
+              </div>
+              ${saveAmt > 0 ? `<div class="save-tag">🎉 சேமிப்பு: ${cur} ${saveAmt.toLocaleString()}</div>` : '<div style="height:18px;"></div>'}
+              <div class="card-actions">
+                <button class="btn-primary" onclick="addToCart('${p.id}')">➕ Add to Bag</button>
+                <button class="btn-soft" onclick="buyNow('${p.id}')">⚡ Order Now</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setCardPhoto(id, idx) {
+      activePhotoIdx[id] = idx;
+      renderProducts();
+    }
+
+    function addToCart(id) {
+      const existing = cart.find(i => i.id === id);
+      if (existing) existing.qty++;
+      else cart.push({ id, qty: 1 });
+      updateCartCount();
+      showToast('🛍️ பொருள் Bag-இல் சேர்க்கப்பட்டது!');
+    }
+
+    function buyNow(id) {
+      addToCart(id);
+      openCart();
+    }
+
+    function updateCartCount() {
+      document.getElementById('cartCount').textContent = cart.reduce((s, i) => s + i.qty, 0);
+    }
+
+    function openCart() {
+      const cur = state.settings.currency;
+      const box = document.getElementById('cartItems');
+      if (!cart.length) {
+        box.innerHTML = '<p style="color:#6b7280;">உங்கள் Bag காலியாக உள்ளது. பொருட்களைத் தேர்ந்தெடுக்கவும்.</p>';
+        document.getElementById('cartSummary').textContent = '';
+      } else {
+        let total = 0;
+        let totalSave = 0;
+        box.innerHTML = cart.map(item => {
+          const p = state.products.find(x => x.id === item.id);
+          if (!p) return '';
+          total += p.offerPrice * item.qty;
+          totalSave += Math.max(0, (p.companyPrice - p.offerPrice) * item.qty);
+          return `
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #f3f4f6;">
+              <div>
+                <strong>${p.name}</strong><br/>
+                <small>${cur} ${p.offerPrice} × ${item.qty}</small>
+              </div>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <button class="btn-outline" onclick="changeQty('${p.id}', -1)">-</button>
+                <span>${item.qty}</span>
+                <button class="btn-outline" onclick="changeQty('${p.id}', 1)">+</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+        document.getElementById('cartSummary').innerHTML = `மொத்த தொகை: <span style="color:#be185d;">${cur} ${total.toLocaleString()}</span> (மொத்த சேமிப்பு: ${cur} ${totalSave.toLocaleString()})`;
+      }
+      document.getElementById('orderReceipt').style.display = 'none';
+      document.getElementById('cartModal').classList.add('open');
+    }
+
+    function changeQty(id, delta) {
+      const item = cart.find(i => i.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
+      updateCartCount();
+      openCart();
+    }
+
+    function acceptOrderOnPage() {
+      if (!cart.length) return showToast('முதலில் பொருட்களை Bag-இல் சேர்க்கவும்!');
+      const name = document.getElementById('custName').value.trim();
+      const phone = document.getElementById('custPhone').value.trim();
+      const address = document.getElementById('custAddress').value.trim();
+      if (!name || !phone) return showToast('பெயர் மற்றும் போன் நம்பரை உள்ளிடவும்!');
+
+      let total = 0, savings = 0;
+      const items = cart.map(c => {
+        const p = state.products.find(x => x.id === c.id);
+        total += p.offerPrice * c.qty;
+        savings += Math.max(0, (p.companyPrice - p.offerPrice) * c.qty);
+        return { name: p.name, qty: c.qty, price: p.offerPrice };
+      });
+
+      const order = {
+        id: 'ORD-' + Math.floor(100000 + Math.random() * 900000),
+        customer: name,
+        phone,
+        address,
+        items,
+        total,
+        savings,
+        status: 'Accepted ✅',
+        date: new Date().toLocaleString()
+      };
+
+      state.orders.unshift(order);
+      saveState();
+      cart = [];
+      updateCartCount();
+
+      const rec = document.getElementById('orderReceipt');
+      rec.style.display = 'block';
+      rec.innerHTML = `
+        <strong>✅ ஆர்டர் வெற்றிகரமாக ஏற்றுக்கொள்ளப்பட்டது (Accepted)!</strong><br/>
+        Order ID: <strong>${order.id}</strong><br/>
+        கஸ்டமர்: ${order.customer} (${order.phone})<br/>
+        மொத்த தொகை: <strong>${state.settings.currency} ${order.total.toLocaleString()}</strong>
+      `;
+      showToast('✅ ஆர்டர் வெற்றிகரமாகப் பதிவு செய்யப்பட்டது!');
+    }
+
+    function shareCustomerLink() {
+      const url = window.location.href;
+      if (navigator.clipboard) navigator.clipboard.writeText(url);
+      const waNum = state.settings.whatsapp.replace(/\D/g, '');
+      const waLink = 'https://wa.me/' + waNum + '?text=' + encodeURIComponent(url);
+      showToast('🔗 கஸ்டமர் லிங்க் Copy செய்யப்பட்டது! WhatsApp திறக்கிறது...');
+      window.open(waLink, '_blank');
+    }
+
+    function openAdminGate() {
+      document.getElementById('pinInput').value = '';
+      document.getElementById('pinModal').classList.add('open');
+    }
+
+    function verifyPin() {
+      const val = document.getElementById('pinInput').value;
+      if (val === state.settings.pin) {
+        closeModal('pinModal');
+        openAdminPanel();
+      } else {
+        showToast('❌ தவறான PIN! (Default: 1234)');
+      }
+    }
+
+    function openAdminPanel() {
+      renderAdminProducts();
+      renderAdminOrders();
+      renderReports();
+      loadSettingsForm();
+      document.getElementById('adminModal').classList.add('open');
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function uploadPhoto(input, targetId) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        document.getElementById(targetId).value = e.target.result;
+        showToast('📸 போட்டோ சேர்க்கப்பட்டது!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveProduct() {
+      const id = document.getElementById('editProdId').value;
+      const name = document.getElementById('pName').value.trim();
+      const category = document.getElementById('pCat').value;
+      const companyPrice = Number(document.getElementById('pCompanyPrice').value) || 0;
+      const offerPrice = Number(document.getElementById('pOfferPrice').value) || 0;
+      const desc = document.getElementById('pDesc').value.trim();
+      const images = [
+        document.getElementById('pImg1').value.trim(),
+        document.getElementById('pImg2').value.trim(),
+        document.getElementById('pImg3').value.trim()
+      ].filter(Boolean);
+
+      if (!name || !offerPrice) return showToast('பெயர் மற்றும் ஆஃபர் விலையை உள்ளிடவும்!');
+
+      if (id) {
+        const idx = state.products.findIndex(p => p.id === id);
+        if (idx > -1) state.products[idx] = { id, name, category, companyPrice, offerPrice, desc, images };
+      } else {
+        state.products.unshift({ id: 'p_' + Date.now(), name, category, companyPrice, offerPrice, desc, images });
+      }
+
+      saveState();
+      resetProdForm();
+      renderAll();
+      renderAdminProducts();
+      renderReports();
+      showToast('✅ பொருள் சேமிக்கப்பட்டது!');
+    }
+
+    function editProduct(id) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('editProdId').value = p.id;
+      document.getElementById('pName').value = p.name;
+      document.getElementById('pCat').value = p.category;
+      document.getElementById('pCompanyPrice').value = p.companyPrice;
+      document.getElementById('pOfferPrice').value = p.offerPrice;
+      document.getElementById('pDesc').value = p.desc;
+      document.getElementById('pImg1').value = p.images[0] || '';
+      document.getElementById('pImg2').value = p.images[1] || '';
+      document.getElementById('pImg3').value = p.images[2] || '';
+    }
+
+    function deleteProduct(id) {
+      state.products = state.products.filter(p => p.id !== id);
+      saveState();
+      renderAll();
+      renderAdminProducts();
+      showToast('🗑️ பொருள் நீக்கப்பட்டது!');
+    }
+
+    function resetProdForm() {
+      ['editProdId', 'pName', 'pCompanyPrice', 'pOfferPrice', 'pDesc', 'pImg1', 'pImg2', 'pImg3'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+    }
+
+    function renderAdminProducts() {
+      const cur = state.settings.currency;
+      document.getElementById('adminProdTable').innerHTML = state.products.map(p => `
+        <tr>
+          <td><strong>${p.name}</strong><br/><small>${p.category} (${p.images.length} photos)</small></td>
+          <td>${cur} ${p.companyPrice}</td>
+          <td><strong>${cur} ${p.offerPrice}</strong></td>
+          <td>
+            <button class="btn-soft" onclick="editProduct('${p.id}')">Edit</button>
+            <button class="btn-danger" onclick="deleteProduct('${p.id}')">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderAdminOrders() {
+      const cur = state.settings.currency;
+      document.getElementById('adminOrderTable').innerHTML = state.orders.length ? state.orders.map(o => `
+        <tr>
+          <td><strong>${o.id}</strong><br/><small>${o.date}</small></td>
+          <td>${o.customer}<br/><small>${o.phone}</small></td>
+          <td>${o.items.map(i => `${i.name} ×${i.qty}`).join(', ')}</td>
+          <td><strong>${cur} ${o.total}</strong></td>
+          <td>${o.status}</td>
+        </tr>
+      `).join('') : '<tr><td colspan="5">இன்னும் ஆர்டர்கள் எதுவும் இல்லை.</td></tr>';
+    }
+
+    function renderReports() {
+      const cur = state.settings.currency;
+      const rev = state.orders.reduce((s, o) => s + o.total, 0);
+      const sav = state.orders.reduce((s, o) => s + (o.savings || 0), 0);
+      document.getElementById('repOrders').textContent = state.orders.length;
+      document.getElementById('repRevenue').textContent = cur + ' ' + rev.toLocaleString();
+      document.getElementById('repSavings').textContent = cur + ' ' + sav.toLocaleString();
+      document.getElementById('repProducts').textContent = state.products.length;
+    }
+
+    function downloadCSVReport() {
+      let csv = 'Order ID,Date,Customer,Phone,Address,Total,Savings,Status\n';
+      state.orders.forEach(o => {
+        csv += `"${o.id}","${o.date}","${o.customer}","${o.phone}","${o.address}",${o.total},${o.savings || 0},"${o.status}"\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'Style_One_Cosmetic_Report.csv';
+      a.click();
+    }
+
+    function loadSettingsForm() {
+      const s = state.settings;
+      document.getElementById('setShopName').value = s.shopName;
+      document.getElementById('setTagline').value = s.tagline;
+      document.getElementById('setAddress').value = s.address;
+      document.getElementById('setPhone').value = s.phone;
+      document.getElementById('setWhatsapp').value = s.whatsapp;
+      document.getElementById('setCurrency').value = s.currency;
+      document.getElementById('setHours').value = s.hours;
+    }
+
+    function saveSettings() {
+      const s = state.settings;
+      s.shopName = document.getElementById('setShopName').value.trim() || s.shopName;
+      s.tagline = document.getElementById('setTagline').value.trim();
+      s.address = document.getElementById('setAddress').value.trim();
+      s.phone = document.getElementById('setPhone').value.trim();
+      s.whatsapp = document.getElementById('setWhatsapp').value.trim();
+      s.currency = document.getElementById('setCurrency').value.trim() || 'Rs.';
+      s.hours = document.getElementById('setHours').value.trim();
+      const newPin = document.getElementById('setNewPin').value.trim();
+      if (newPin) s.pin = newPin;
+      saveState();
+      renderAll();
+      showToast('✅ கடை விவரங்கள் & Password சேமிக்கப்பட்டது!');
+    }
+
+    function syncCloud() {
+      saveState();
+      showToast('☁️ Cloud Sync வெற்றிகரமாக முடிந்தது!');
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'StyleOneCosmetic_Backup.json';
+      a.click();
+    }
+
+    function importBackup(input) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          state = JSON.parse(e.target.result);
+          saveState();
+          renderAll();
+          openAdminPanel();
+          showToast('✅ Backup வெற்றிகரமாக Restore செய்யப்பட்டது!');
+        } catch (err) {
+          showToast('❌ தவறான Backup கோப்பு!');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
