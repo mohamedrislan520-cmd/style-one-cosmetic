@@ -21,7 +21,6 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 80px; }
 
-    /* Top Bar */
     .topbar {
       background: linear-gradient(90deg, #831843, #be185d);
       color: #fff;
@@ -35,7 +34,6 @@
     }
     .topbar a { color: #fde68a; text-decoration: none; font-weight: 600; }
 
-    /* Header */
     header {
       background: #fff;
       border-bottom: 1px solid var(--border);
@@ -81,12 +79,7 @@
     .btn-danger { background: #fee2e2; color: #b91c1c; }
     .btn-success { background: #dcfce7; color: #166534; }
 
-    /* Hero */
-    .hero {
-      max-width: 1200px;
-      margin: 18px auto;
-      padding: 0 16px;
-    }
+    .hero { max-width: 1200px; margin: 18px auto; padding: 0 16px; }
     .hero-box {
       background: linear-gradient(135deg, #fdf2f8 0%, #fce7f3 60%, #fef3c7 100%);
       border: 1px solid #fbcfe8;
@@ -101,7 +94,6 @@
     .hero-box h2 { font-size: 24px; color: #831843; margin-bottom: 6px; }
     .hero-box p { color: #4b5563; font-size: 14px; max-width: 600px; }
 
-    /* Search & Filter */
     .controls {
       max-width: 1200px;
       margin: 16px auto;
@@ -133,7 +125,6 @@
     }
     .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    /* Product Grid */
     .grid {
       max-width: 1200px;
       margin: 16px auto;
@@ -151,16 +142,8 @@
       display: flex;
       flex-direction: column;
     }
-    .img-box {
-      position: relative;
-      height: 220px;
-      background: #fdf2f8;
-    }
-    .img-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+    .img-box { position: relative; height: 220px; background: #fdf2f8; }
+    .img-box img { width: 100%; height: 100%; object-fit: cover; }
     .badge-off {
       position: absolute;
       top: 10px;
@@ -203,12 +186,7 @@
     .save-tag { font-size: 11.5px; color: #15803d; font-weight: 700; margin-bottom: 10px; }
     .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
-    /* Customer Reviews Section */
-    .reviews-section {
-      max-width: 1200px;
-      margin: 28px auto 0;
-      padding: 0 16px;
-    }
+    .reviews-section { max-width: 1200px; margin: 28px auto 0; padding: 0 16px; }
     .reviews-box {
       background: #fff;
       border: 1px solid var(--border);
@@ -247,7 +225,6 @@
     .review-meta { font-size: 11.5px; color: var(--muted); }
     .review-text { font-size: 13px; color: #374151; margin-top: 8px; }
 
-    /* Modal / Drawer */
     .overlay {
       position: fixed;
       inset: 0;
@@ -299,12 +276,7 @@
       padding: 12px;
       margin-bottom: 16px;
     }
-    .cat-list-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-    }
+    .cat-list-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .cat-chip {
       background: #fff;
       border: 1px solid #e5e7eb;
@@ -316,12 +288,7 @@
       align-items: center;
       gap: 6px;
     }
-    .cat-chip button {
-      padding: 0 4px;
-      font-size: 12px;
-      background: none;
-      color: #b91c1c;
-    }
+    .cat-chip button { padding: 0 4px; font-size: 12px; background: none; color: #b91c1c; }
 
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid #f3f4f6; vertical-align: top; }
@@ -351,7 +318,6 @@
       display: inline-block;
     }
 
-    /* Footer */
     footer {
       max-width: 1200px;
       margin: 30px auto 0;
@@ -381,7 +347,6 @@
 </head>
 <body>
 
-  <!-- Top Info Bar -->
   <div class="topbar">
     <span id="topAddress">📍 No.100,Dambulla Road,Ibbagamuwa</span>
     <div>
@@ -390,7 +355,6 @@
     </div>
   </div>
 
-  <!-- Header -->
   <header>
     <div class="nav-wrap">
       <div class="brand">
@@ -406,7 +370,6 @@
     </div>
   </header>
 
-  <!-- Hero Banner -->
   <section class="hero">
     <div class="hero-box">
       <div>
@@ -420,16 +383,13 @@
     </div>
   </section>
 
-  <!-- Search & Category Filter -->
   <div class="controls">
     <input type="text" id="searchInput" class="search-input" placeholder="🔍 Search products by name..." oninput="renderProducts()" />
     <div class="cat-pills" id="categoryPills"></div>
   </div>
 
-  <!-- Products Grid -->
   <main class="grid" id="productGrid"></main>
 
-  <!-- Customer Reviews Section -->
   <section class="reviews-section" id="customerReviewsSection">
     <div class="reviews-box">
       <div class="reviews-head">
@@ -476,7 +436,6 @@
     </div>
   </section>
 
-  <!-- Footer -->
   <footer>
     <div>
       <strong id="footerShopName">STYLE ONE COSMETIC & FANCY</strong> — <span id="footerAddress">No.100,Dambulla Road,Ibbagamuwa</span><br />
@@ -487,7 +446,6 @@
     </div>
   </footer>
 
-  <!-- Cart & On-Page Order Accept Modal -->
   <div class="overlay" id="cartModal">
     <div class="modal">
       <div class="modal-head">
@@ -518,7 +476,6 @@
     </div>
   </div>
 
-  <!-- MTM Rislan PIN Gate -->
   <div class="overlay" id="pinModal">
     <div class="modal" style="max-width:400px;">
       <div class="modal-head">
@@ -534,7 +491,6 @@
     </div>
   </div>
 
-  <!-- Full MTM Rislan Panel -->
   <div class="overlay" id="adminModal">
     <div class="modal" style="max-width:960px;">
       <div class="modal-head">
@@ -545,54 +501,3 @@
       <div class="tabs">
         <button class="tab-btn active" onclick="switchTab('tabProducts', this)">📦 Products & Categories</button>
         <button class="tab-btn" onclick="switchTab('tabOrders', this)">🧾 Active Orders (<span id="activeOrderBadge">0</span>)</button>
-        <button class="tab-btn" onclick="switchTab('tabCompletedOrders', this)">✅ Completed Orders (<span id="completedOrderBadge">0</span>)</button>
-        <button class="tab-btn" onclick="switchTab('tabReviews', this)">⭐ Customer Reviews (<span id="reviewAdminBadge">0</span>)</button>
-        <button class="tab-btn" onclick="switchTab('tabReports', this)">📊 Reports</button>
-        <button class="tab-btn" onclick="switchTab('tabShop', this)">🏪 Shop Address & Password</button>
-        <button class="tab-btn" onclick="switchTab('tabBackup', this)">☁️ Cloud & Backup</button>
-      </div>
-
-      <!-- Tab 1: Products & Categories -->
-      <div id="tabProducts" class="tab-pane active">
-        <div class="cat-box">
-          <label style="margin-bottom:6px;">🗂️ Add New Category (No Coding Needed)</label>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <input type="text" id="newCategoryInput" placeholder="Type category name (e.g. Lip Care, Body Care, Combos)" style="flex:1; min-width:200px;" />
-            <button class="btn-primary" type="button" onclick="addNewCategory()">➕ Add Category</button>
-          </div>
-          <div class="cat-list-chips" id="adminCategoryChips"></div>
-        </div>
-
-        <h4 id="formModeTitle" style="margin-bottom:10px;">➕ Add / Edit Product</h4>
-        <input type="hidden" id="editProdId" />
-        <div class="form-grid">
-          <div>
-            <label>Item Name</label>
-            <input type="text" id="pName" placeholder="e.g. Vitamin C Glow Serum" />
-          </div>
-          <div>
-            <label>Category</label>
-            <select id="pCat"></select>
-          </div>
-          <div>
-            <label>Company Price / MRP</label>
-            <input type="number" id="pCompanyPrice" placeholder="2500" />
-          </div>
-          <div>
-            <label>Discount Offer Price</label>
-            <input type="number" id="pOfferPrice" placeholder="1850" />
-          </div>
-          <div>
-            <label>Photo 1 (URL or File Upload)</label>
-            <input type="text" id="pImg1" placeholder="https://..." />
-            <input type="file" accept="image/*" onchange="uploadPhoto(this, 'pImg1')" style="margin-top:4px;" />
-          </div>
-          <div>
-            <label>Photo 2 (URL or File Upload)</label>
-            <input type="text" id="pImg2" placeholder="https://..." />
-            <input type="file" accept="image/*" onchange="uploadPhoto(this, 'pImg2')" style="margin-top:4px;" />
-          </div>
-          <div>
-            <label>Photo 3 (URL or File Upload)</label>
-            <input type="text" id="pImg3" placeholder="https://..." />
-            <input
