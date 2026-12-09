@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Style One Cosmetic — Online Store & Admin</title>
+  <title>STYLE ONE COSMETIC & FANCY — Online Store & Admin</title>
   <style>
     :root {
       --primary: #be185d;
@@ -319,7 +319,7 @@
 
   <!-- Top Info Bar -->
   <div class="topbar">
-    <span id="topAddress">📍 No. 45, Main Street, Colombo</span>
+    <span id="topAddress">📍 No.100,Dambulla Road,Ibbagamuwa</span>
     <div>
       <span id="topHours">🕒 9:00 AM - 8:30 PM</span> |
       <a href="#" id="topWaLink" target="_blank">💬 WhatsApp Link Share</a>
@@ -330,7 +330,7 @@
   <header>
     <div class="nav-wrap">
       <div class="brand">
-        <h1 id="shopTitle">Style One Cosmetic</h1>
+        <h1 id="shopTitle">STYLE ONE COSMETIC & FANCY</h1>
         <p id="shopTagline">Original Beauty, Skincare & Makeup Store</p>
       </div>
       <div class="nav-actions">
@@ -345,7 +345,7 @@
   <section class="hero">
     <div class="hero-box">
       <div>
-        <h2 id="heroHeading">Style One Cosmetic — Special Discount Offers</h2>
+        <h2 id="heroHeading">STYLE ONE COSMETIC & FANCY — Special Discount Offers</h2>
         <p id="heroSub">Order directly online at discounted prices lower than company MRP.</p>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -367,8 +367,8 @@
   <!-- Footer -->
   <footer>
     <div>
-      <strong id="footerShopName">Style One Cosmetic</strong> — <span id="footerAddress">No. 45, Main Street, Colombo</span><br />
-      📞 <span id="footerPhone">+94 77 123 4567</span>
+      <strong id="footerShopName">STYLE ONE COSMETIC & FANCY</strong> — <span id="footerAddress">No.100,Dambulla Road,Ibbagamuwa</span><br />
+      📞 <span id="footerPhone">0707333001</span>
     </div>
     <div>
       ☁️ Cloud Sync: <strong id="cloudStatus">Synced</strong>
@@ -391,7 +391,7 @@
         </div>
         <div>
           <label>WhatsApp / Phone Number</label>
-          <input type="text" id="custPhone" placeholder="077XXXXXXX" />
+          <input type="text" id="custPhone" placeholder="07XXXXXXXX" />
         </div>
         <div style="grid-column: 1 / -1;">
           <label>Delivery Address</label>
@@ -426,7 +426,7 @@
   <div class="overlay" id="adminModal">
     <div class="modal" style="max-width:920px;">
       <div class="modal-head">
-        <h3>⚙️ Style One Cosmetic — Admin Panel</h3>
+        <h3>⚙️ STYLE ONE COSMETIC & FANCY — Admin Panel</h3>
         <button class="btn-outline" onclick="closeModal('adminModal')">✕ Close</button>
       </div>
 
@@ -594,17 +594,17 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'style_one_cosmetic_v4';
+    const STORAGE_KEY = 'style_one_cosmetic_v5';
 
     const DEFAULT_CATEGORIES = ['Skincare', 'Makeup', 'Haircare', 'Fragrances'];
 
     const DEFAULT_STATE = {
       settings: {
-        shopName: 'Style One Cosmetic',
+        shopName: 'STYLE ONE COSMETIC & FANCY',
         tagline: 'Original Beauty, Skincare & Makeup Store',
-        address: 'No. 45, Main Street, Colombo',
-        phone: '+94 77 123 4567',
-        whatsapp: '94771234567',
+        address: 'No.100,Dambulla Road,Ibbagamuwa',
+        phone: '0707333001',
+        whatsapp: '94707333001',
         currency: 'Rs.',
         hours: '9:00 AM - 8:30 PM',
         pin: '1234'
@@ -674,7 +674,7 @@
 
     function loadState() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('style_one_cosmetic_v3');
+        const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
           const parsed = JSON.parse(saved);
           const prodCats = (parsed.products || []).map(p => p.category).filter(Boolean);
@@ -702,6 +702,7 @@
 
     function renderAll() {
       const s = state.settings;
+      document.title = s.shopName + ' — Online Store & Admin';
       document.getElementById('shopTitle').textContent = s.shopName;
       document.getElementById('shopTagline').textContent = s.tagline;
       document.getElementById('topAddress').textContent = '📍 ' + s.address;
