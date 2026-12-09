@@ -694,6 +694,110 @@
   
   <script>
     const STORAGE_KEY = 'style_one_cosmetic_v7';
+        const JSONBIN_BIN_ID = '6b194ba475de94618d4e373b';
+    const JSONBIN_MASTER_KEY = '$2a$10$SiWF.BgTKllPksz/M2PHBuK1E9eh.PcRuJp50uiHdDo/bFMyUboGG';
+    const JSONBIN_URL = `https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`;
+```[span_2](start_span)[span_2](end_span)[span_3](start_span)[span_3](end_span)
+
+---
+
+### 2. `saveState()` ஃபங்ஷனை மாற்றி Cloud `PUT` சேர்க்கவும்
+இப்போ இருக்குற `saveState()` ஃபங்ஷனுக்குப் பதிலாக இதை மாற்றவும் (இது போன்ல சேமிக்கிறதோட, JSONBin ஆன்லைனுக்கும் உடனே அனுப்பும்):
+
+```javascript
+    async function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const statusEl = document.getElementById('cloudStatus');
+      if (statusEl) statusEl.textContent = 'Syncing...';
+
+      try {
+        const res = await fetch(JSONBIN_URL, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Master-Key': JSONBIN_MASTER_KEY
+          },
+          body: JSON.stringify({
+            settings: state.settings,
+            categories: state.categories,
+            products: state.products,
+            orders: state.orders,
+            completedOrders: state.completedOrders,
+            reviews: state.reviews
+          })
+        });
+
+        if (!res.ok) throw new Error('Cloud save failed');
+        if (statusEl) statusEl.textContent = 'Live Cloud Synced (' + new Date().toLocaleTimeString() + ')';
+      } catch (err) {
+        if (statusEl) statusEl.textContent = 'Local Saved (Offline/Retry)';
+      }
+    }
+```[span_4](start_span)[span_4](end_span)[span_5](start_span)[span_5](end_span)
+
+---
+
+### 3. ஆன்லைனிலிருந்து டேட்டாவை இழுக்க (`GET`) `loadFromCloud()` சேர்க்கவும்
+உங்க கோடில் `renderAll();` என்ற கடைசி வரிக்கு **மேலே** இந்தப் புதிய ஃபங்ஷனைச் சேர்க்கவும்:
+
+```javascript
+    async function loadFromCloud(showMsg = false) {
+      const statusEl = document.getElementById('cloudStatus');
+      try {
+        const res = await fetch(`${JSONBIN_URL}/latest`, {
+          headers: {
+            'X-Master-Key': JSONBIN_MASTER_KEY
+          }
+        });
+        if (!res.ok) throw new Error('Cloud load failed');
+
+        const data = await res.json();
+        const rec = data.record || {};
+
+        // Cloud-ல் products அல்லது reviews அல்லது orders இருந்தால் அதை எடுத்து state-ஐ புதுப்பிக்கும்
+        const hasCloudData =
+          (Array.isArray(rec.products) && rec.products.length > 0) ||
+          (Array.isArray(rec.reviews) && rec.reviews.length > 0) ||
+          (Array.isArray(rec.orders) && rec.orders.length > 0) ||
+          (Array.isArray(rec.completedOrders) && rec.completedOrders.length > 0);
+
+        if (hasCloudData) {
+          const prodCats = (rec.products || []).map(p => p.category).filter(Boolean);
+          state = {
+            ...DEFAULT_STATE,
+            ...rec,
+            settings: { ...DEFAULT_STATE.settings, ...(rec.settings || {}) },
+            categories: Array.from(new Set([...DEFAULT_CATEGORIES, ...(rec.categories || []), ...prodCats])),
+            products: rec.products || [],
+            orders: rec.orders || [],
+            completedOrders: rec.completedOrders || [],
+            reviews: rec.reviews || []
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          renderAll();
+        } else if (state.products && state.products.length > 0) {
+          // Bin காலியா இருந்தால் தற்போதைய products-ஐ முதலில் Cloud-க்கு அனுப்பும்
+          await saveState();
+        }
+
+        if (statusEl) statusEl.textContent = 'Live Cloud Synced (' + new Date().toLocaleTimeString() + ')';
+        if (showMsg) showToast('☁️ Cloud sync completed!');
+      } catch (err) {
+        if (statusEl) statusEl.textContent = 'Local Mode';
+        if (showMsg) showToast('⚠️ Could not reach cloud right now.');
+      }
+    }
+```[span_6](start_span)[span_6](end_span)[span_7](start_span)[span_7](end_span)
+
+---
+
+### 4. `syncCloud()` மற்றும் `renderAll()`-ஐ இணைக்கவும்
+1. ஏற்கனவே உள்ள `syncCloud()` ஃபங்ஷனுக்குப் பதிலாக இதை வைக்கவும்:
+
+```javascript
+    async function syncCloud() {
+      await loadFromCloud(true);
+    }
     const DEFAULT_CATEGORIES = ['Skincare', 'Makeup', 'Haircare', 'Fragrances'];
 
     const DEFAULT_STATE = {
@@ -1465,6 +1569,7 @@
     }
 
     renderAll();
+        loadFromCloud(false);
   </script>
 </body>
 </html>
