@@ -501,7 +501,6 @@
       <div class="tabs">
         <button class="tab-btn active" onclick="switchTab('tabProducts', this)">📦 Products & Categories</button>
         <button class="tab-btn" onclick="switchTab('tabOrders', this)">🧾 Active Orders (<span id="activeOrderBadge">0</span>)</button>
-
         <button class="tab-btn" onclick="switchTab('tabCompletedOrders', this)">✅ Completed Orders (<span id="completedOrderBadge">0</span>)</button>
         <button class="tab-btn" onclick="switchTab('tabReviews', this)">⭐ Customer Reviews (<span id="reviewAdminBadge">0</span>)</button>
         <button class="tab-btn" onclick="switchTab('tabReports', this)">📊 Reports</button>
@@ -691,113 +690,13 @@
   </div>
 
   <div class="toast" id="toast"></div>
-  
+
   <script>
     const STORAGE_KEY = 'style_one_cosmetic_v7';
-        const JSONBIN_BIN_ID = '6b194ba475de94618d4e373b';
+    const JSONBIN_BIN_ID = '6b194ba475de94618d4e373b';
     const JSONBIN_MASTER_KEY = '$2a$10$SiWF.BgTKllPksz/M2PHBuK1E9eh.PcRuJp50uiHdDo/bFMyUboGG';
-    const JSONBIN_URL = `https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`;
-```[span_2](start_span)[span_2](end_span)[span_3](start_span)[span_3](end_span)
+    const JSONBIN_URL = `[https://api.jsonbin.io/v3/b/$](https://api.jsonbin.io/v3/b/$){JSONBIN_BIN_ID}`;
 
----
-
-### 2. `saveState()` ஃபங்ஷனை மாற்றி Cloud `PUT` சேர்க்கவும்
-இப்போ இருக்குற `saveState()` ஃபங்ஷனுக்குப் பதிலாக இதை மாற்றவும் (இது போன்ல சேமிக்கிறதோட, JSONBin ஆன்லைனுக்கும் உடனே அனுப்பும்):
-
-```javascript
-    async function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      const statusEl = document.getElementById('cloudStatus');
-      if (statusEl) statusEl.textContent = 'Syncing...';
-
-      try {
-        const res = await fetch(JSONBIN_URL, {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Master-Key': JSONBIN_MASTER_KEY
-          },
-          body: JSON.stringify({
-            settings: state.settings,
-            categories: state.categories,
-            products: state.products,
-            orders: state.orders,
-            completedOrders: state.completedOrders,
-            reviews: state.reviews
-          })
-        });
-
-        if (!res.ok) throw new Error('Cloud save failed');
-        if (statusEl) statusEl.textContent = 'Live Cloud Synced (' + new Date().toLocaleTimeString() + ')';
-      } catch (err) {
-        if (statusEl) statusEl.textContent = 'Local Saved (Offline/Retry)';
-      }
-    }
-```[span_4](start_span)[span_4](end_span)[span_5](start_span)[span_5](end_span)
-
----
-
-### 3. ஆன்லைனிலிருந்து டேட்டாவை இழுக்க (`GET`) `loadFromCloud()` சேர்க்கவும்
-உங்க கோடில் `renderAll();` என்ற கடைசி வரிக்கு **மேலே** இந்தப் புதிய ஃபங்ஷனைச் சேர்க்கவும்:
-
-```javascript
-    async function loadFromCloud(showMsg = false) {
-      const statusEl = document.getElementById('cloudStatus');
-      try {
-        const res = await fetch(`${JSONBIN_URL}/latest`, {
-          headers: {
-            'X-Master-Key': JSONBIN_MASTER_KEY
-          }
-        });
-        if (!res.ok) throw new Error('Cloud load failed');
-
-        const data = await res.json();
-        const rec = data.record || {};
-
-        // Cloud-ல் products அல்லது reviews அல்லது orders இருந்தால் அதை எடுத்து state-ஐ புதுப்பிக்கும்
-        const hasCloudData =
-          (Array.isArray(rec.products) && rec.products.length > 0) ||
-          (Array.isArray(rec.reviews) && rec.reviews.length > 0) ||
-          (Array.isArray(rec.orders) && rec.orders.length > 0) ||
-          (Array.isArray(rec.completedOrders) && rec.completedOrders.length > 0);
-
-        if (hasCloudData) {
-          const prodCats = (rec.products || []).map(p => p.category).filter(Boolean);
-          state = {
-            ...DEFAULT_STATE,
-            ...rec,
-            settings: { ...DEFAULT_STATE.settings, ...(rec.settings || {}) },
-            categories: Array.from(new Set([...DEFAULT_CATEGORIES, ...(rec.categories || []), ...prodCats])),
-            products: rec.products || [],
-            orders: rec.orders || [],
-            completedOrders: rec.completedOrders || [],
-            reviews: rec.reviews || []
-          };
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          renderAll();
-        } else if (state.products && state.products.length > 0) {
-          // Bin காலியா இருந்தால் தற்போதைய products-ஐ முதலில் Cloud-க்கு அனுப்பும்
-          await saveState();
-        }
-
-        if (statusEl) statusEl.textContent = 'Live Cloud Synced (' + new Date().toLocaleTimeString() + ')';
-        if (showMsg) showToast('☁️ Cloud sync completed!');
-      } catch (err) {
-        if (statusEl) statusEl.textContent = 'Local Mode';
-        if (showMsg) showToast('⚠️ Could not reach cloud right now.');
-      }
-    }
-```[span_6](start_span)[span_6](end_span)[span_7](start_span)[span_7](end_span)
-
----
-
-### 4. `syncCloud()` மற்றும் `renderAll()`-ஐ இணைக்கவும்
-1. ஏற்கனவே உள்ள `syncCloud()` ஃபங்ஷனுக்குப் பதிலாக இதை வைக்கவும்:
-
-```javascript
-    async function syncCloud() {
-      await loadFromCloud(true);
-    }
     const DEFAULT_CATEGORIES = ['Skincare', 'Makeup', 'Haircare', 'Fragrances'];
 
     const DEFAULT_STATE = {
@@ -821,9 +720,9 @@
           offerPrice: 2450,
           desc: 'Brightening serum with pure Vitamin C & Hyaluronic Acid.',
           images: [
-            'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&q=80',
-            'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=600&q=80',
-            'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=600&q=80'
+            '[https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&q=80](https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&q=80)',
+            '[https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=600&q=80](https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=600&q=80)',
+            '[https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=600&q=80](https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=600&q=80)'
           ]
         },
         {
@@ -834,9 +733,9 @@
           offerPrice: 1990,
           desc: 'Long-lasting waterproof velvet matte shades.',
           images: [
-            'https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&w=600&q=80',
-            'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=600&q=80',
-            'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=600&q=80'
+            '[https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&w=600&q=80](https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&w=600&q=80)',
+            '[https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=600&q=80](https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=600&q=80)',
+            '[https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=600&q=80](https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=600&q=80)'
           ]
         },
         {
@@ -847,9 +746,9 @@
           offerPrice: 1850,
           desc: 'Nourishes dry hair and adds instant silky shine.',
           images: [
-            'https://images.unsplash.com/photo-1526947425960-945c6e72858f?auto=format&fit=crop&w=600&q=80',
-            'https://images.unsplash.com/photo-1535585209827-a15fcbc4c7a0?auto=format&fit=crop&w=600&q=80',
-            'https://images.unsplash.com/photo-1571781926291-c477ebfd024b?auto=format&fit=crop&w=600&q=80'
+            '[https://images.unsplash.com/photo-1526947425960-945c6e72858f?auto=format&fit=crop&w=600&q=80](https://images.unsplash.com/photo-1526947425960-945c6e72858f?auto=format&fit=crop&w=600&q=80)',
+            '[https://images.unsplash.com/photo-1535585209827-a15fcbc4c7a0?auto=format&fit=crop&w=600&q=80](https://images.unsplash.com/photo-1535585209827-a15fcbc4c7a0?auto=format&fit=crop&w=600&q=80)',
+            '[https://images.unsplash.com/photo-1571781926291-c477ebfd024b?auto=format&fit=crop&w=600&q=80](https://images.unsplash.com/photo-1571781926291-c477ebfd024b?auto=format&fit=crop&w=600&q=80)'
           ]
         },
         {
@@ -860,9 +759,9 @@
           offerPrice: 4200,
           desc: 'Luxury floral & woody fragrance lasting up to 12 hours.',
           images: [
-            'https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=600&q=80',
-            'https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=600&q=80',
-            'https://images.unsplash.com/photo-1523293182086-7651a899d37f?auto=format&fit=crop&w=600&q=80'
+            '[https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=600&q=80](https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=600&q=80)',
+            '[https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=600&q=80](https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=600&q=80)',
+            '[https://images.unsplash.com/photo-1523293182086-7651a899d37f?auto=format&fit=crop&w=600&q=80](https://images.unsplash.com/photo-1523293182086-7651a899d37f?auto=format&fit=crop&w=600&q=80)'
           ]
         }
       ],
@@ -903,9 +802,82 @@
       return JSON.parse(JSON.stringify(DEFAULT_STATE));
     }
 
-    function saveState() {
+    async function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      document.getElementById('cloudStatus').textContent = 'Synced (' + new Date().toLocaleTimeString() + ')';
+      const statusEl = document.getElementById('cloudStatus');
+      if (statusEl) statusEl.textContent = 'Syncing...';
+
+      try {
+        const res = await fetch(JSONBIN_URL, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Master-Key': JSONBIN_MASTER_KEY
+          },
+          body: JSON.stringify({
+            settings: state.settings,
+            categories: state.categories,
+            products: state.products,
+            orders: state.orders,
+            completedOrders: state.completedOrders,
+            reviews: state.reviews
+          })
+        });
+
+        if (!res.ok) throw new Error('Cloud save failed');
+        if (statusEl) statusEl.textContent = 'Live Cloud Synced (' + new Date().toLocaleTimeString() + ')';
+      } catch (err) {
+        if (statusEl) statusEl.textContent = 'Local Saved (Offline/Retry)';
+      }
+    }
+
+    async function loadFromCloud(showMsg = false) {
+      const statusEl = document.getElementById('cloudStatus');
+      try {
+        const res = await fetch(`${JSONBIN_URL}/latest`, {
+          headers: {
+            'X-Master-Key': JSONBIN_MASTER_KEY
+          }
+        });
+        if (!res.ok) throw new Error('Cloud load failed');
+
+        const data = await res.json();
+        const rec = data.record || {};
+
+        const hasCloudData =
+          (Array.isArray(rec.products) && rec.products.length > 0) ||
+          (Array.isArray(rec.reviews) && rec.reviews.length > 0) ||
+          (Array.isArray(rec.orders) && rec.orders.length > 0) ||
+          (Array.isArray(rec.completedOrders) && rec.completedOrders.length > 0);
+
+        if (hasCloudData) {
+          const prodCats = (rec.products || []).map(p => p.category).filter(Boolean);
+          state = {
+            ...DEFAULT_STATE,
+            ...rec,
+            settings: { ...DEFAULT_STATE.settings, ...(rec.settings || {}) },
+            categories: Array.from(new Set([...DEFAULT_CATEGORIES, ...(rec.categories || []), ...prodCats])),
+            products: rec.products || [],
+            orders: rec.orders || [],
+            completedOrders: rec.completedOrders || [],
+            reviews: rec.reviews || []
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          renderAll();
+        } else if (state.products && state.products.length > 0) {
+          await saveState();
+        }
+
+        if (statusEl) statusEl.textContent = 'Live Cloud Synced (' + new Date().toLocaleTimeString() + ')';
+        if (showMsg) showToast('☁️ Cloud sync completed!');
+      } catch (err) {
+        if (statusEl) statusEl.textContent = 'Local Mode';
+        if (showMsg) showToast('⚠️ Could not reach cloud right now.');
+      }
+    }
+
+    async function syncCloud() {
+      await loadFromCloud(true);
     }
 
     function showToast(msg) {
@@ -927,7 +899,7 @@
       document.getElementById('footerPhone').textContent = s.phone;
       document.getElementById('heroHeading').textContent = s.shopName + ' — Special Discount Offers';
 
-      const waUrl = 'https://wa.me/' + s.whatsapp.replace(/\D/g, '') + '?text=' + encodeURIComponent(window.location.href);
+      const waUrl = '[https://wa.me/](https://wa.me/)' + s.whatsapp.replace(/\D/g, '') + '?text=' + encodeURIComponent(window.location.href);
       document.getElementById('topWaLink').href = waUrl;
 
       renderCategories();
@@ -939,7 +911,7 @@
       updateOrderBadges();
       updateCartCount();
     }
-    
+
     function getAllCategories() {
       const prodCats = state.products.map(p => p.category).filter(Boolean);
       return Array.from(new Set([...(state.categories || []), ...prodCats]));
@@ -1028,7 +1000,7 @@
       const grid = document.getElementById('productGrid');
       grid.innerHTML = list.map(p => {
         const idx = activePhotoIdx[p.id] || 0;
-        const imgs = (p.images && p.images.length) ? p.images : ['https://via.placeholder.com/400x300?text=Cosmetic'];
+        const imgs = (p.images && p.images.length) ? p.images : ['[https://via.placeholder.com/400x300?text=Cosmetic](https://via.placeholder.com/400x300?text=Cosmetic)'];
         const offPct = p.companyPrice > p.offerPrice ? Math.round(((p.companyPrice - p.offerPrice) / p.companyPrice) * 100) : 0;
         const saveAmt = Math.max(0, p.companyPrice - p.offerPrice);
 
@@ -1313,7 +1285,7 @@
       const url = window.location.href;
       if (navigator.clipboard) navigator.clipboard.writeText(url);
       const waNum = state.settings.whatsapp.replace(/\D/g, '');
-      const waLink = 'https://wa.me/' + waNum + '?text=' + encodeURIComponent(url);
+      const waLink = '[https://wa.me/](https://wa.me/)' + waNum + '?text=' + encodeURIComponent(url);
       showToast('🔗 Customer link copied! Opening WhatsApp...');
       window.open(waLink, '_blank');
     }
@@ -1525,11 +1497,6 @@
       showToast('✅ Shop settings & password saved!');
     }
 
-    function syncCloud() {
-      saveState();
-      showToast('☁️ Cloud sync completed!');
-    }
-
     function exportBackup() {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
@@ -1569,7 +1536,7 @@
     }
 
     renderAll();
-        loadFromCloud(false);
+    loadFromCloud(false);
   </script>
 </body>
 </html>
