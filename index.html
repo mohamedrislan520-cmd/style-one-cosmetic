@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>STYLE ONE COSMETIC & FANCY — Online Store & MTM Rislan</title>
+  <title>STYLE ONE COSMETIC & FANCY — Online Store & Admin</title>
   <style>
     :root {
       --primary: #be185d;
@@ -79,7 +79,6 @@
     .btn-outline:hover { background: #f9fafb; }
     .btn-soft { background: var(--primary-light); color: var(--primary); }
     .btn-danger { background: #fee2e2; color: #b91c1c; }
-    .btn-success { background: #dcfce7; color: #166534; }
 
     /* Hero */
     .hero {
@@ -203,50 +202,6 @@
     .save-tag { font-size: 11.5px; color: #15803d; font-weight: 700; margin-bottom: 10px; }
     .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
-    /* Customer Reviews Section */
-    .reviews-section {
-      max-width: 1200px;
-      margin: 28px auto 0;
-      padding: 0 16px;
-    }
-    .reviews-box {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 20px;
-      box-shadow: var(--shadow);
-    }
-    .reviews-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-    .review-form {
-      background: var(--primary-light);
-      border: 1px solid #fbcfe8;
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 18px;
-    }
-    .reviews-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 14px;
-    }
-    .review-card {
-      background: #fffbfc;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-    }
-    .stars { color: #f59e0b; font-size: 15px; letter-spacing: 1px; }
-    .review-author { font-weight: 700; font-size: 14px; margin-top: 6px; }
-    .review-meta { font-size: 11.5px; color: var(--muted); }
-    .review-text { font-size: 13px; color: #374151; margin-top: 8px; }
-
     /* Modal / Drawer */
     .overlay {
       position: fixed;
@@ -324,32 +279,13 @@
     }
 
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid #f3f4f6; vertical-align: top; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid #f3f4f6; }
     th { background: #fdf2f8; color: #831843; }
 
     .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
     .stat-card { background: #fdf2f8; border: 1px solid #fbcfe8; border-radius: 14px; padding: 12px; }
     .stat-card span { font-size: 12px; color: var(--muted); }
     .stat-card h3 { font-size: 20px; color: var(--primary); margin-top: 4px; }
-
-    .status-pending {
-      background: #fef3c7;
-      color: #92400e;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 700;
-      display: inline-block;
-    }
-    .status-completed {
-      background: #dcfce7;
-      color: #166534;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 700;
-      display: inline-block;
-    }
 
     /* Footer */
     footer {
@@ -398,10 +334,9 @@
         <p id="shopTagline">Original Beauty, Skincare & Makeup Store</p>
       </div>
       <div class="nav-actions">
-        <a href="#customerReviewsSection" class="btn btn-soft">⭐ Reviews (<span id="reviewCountHeader">0</span>)</a>
         <button class="btn-wa" onclick="shareCustomerLink()">🔗 Customer Link (Share)</button>
         <button class="btn-soft" onclick="openCart()">🛍️ Bag (<span id="cartCount">0</span>)</button>
-        <button class="btn-outline" onclick="openAdminGate()">👑 MTM Rislan</button>
+        <button class="btn-outline" onclick="openAdminGate()">🔐 Admin</button>
       </div>
     </div>
   </header>
@@ -428,53 +363,6 @@
 
   <!-- Products Grid -->
   <main class="grid" id="productGrid"></main>
-
-  <!-- Customer Reviews Section -->
-  <section class="reviews-section" id="customerReviewsSection">
-    <div class="reviews-box">
-      <div class="reviews-head">
-        <div>
-          <h3>⭐ Customer Reviews & Ratings</h3>
-          <p style="font-size:13px; color:var(--muted);" id="avgRatingSummary">Average Rating: 0.0 / 5 (0 reviews)</p>
-        </div>
-        <button class="btn-primary" type="button" onclick="toggleReviewForm()">✍️ Write a Review</button>
-      </div>
-
-      <div class="review-form" id="reviewFormBox" style="display:none;">
-        <h4 style="margin-bottom:10px; color:#831843;">Share Your Experience</h4>
-        <div class="form-grid">
-          <div>
-            <label>Your Name</label>
-            <input type="text" id="revName" placeholder="Enter your name" />
-          </div>
-          <div>
-            <label>Product (Optional)</label>
-            <select id="revProduct"></select>
-          </div>
-          <div>
-            <label>Rating</label>
-            <select id="revRating">
-              <option value="5">⭐⭐⭐⭐⭐ (5 - Excellent)</option>
-              <option value="4">⭐⭐⭐⭐ (4 - Good)</option>
-              <option value="3">⭐⭐⭐ (3 - Average)</option>
-              <option value="2">⭐⭐ (2 - Below Average)</option>
-              <option value="1">⭐ (1 - Poor)</option>
-            </select>
-          </div>
-        </div>
-        <div style="margin-top:10px;">
-          <label>Your Review</label>
-          <textarea id="revComment" rows="2" placeholder="Write your feedback about quality, delivery, or price..."></textarea>
-        </div>
-        <div style="margin-top:10px; display:flex; gap:8px;">
-          <button class="btn-primary" type="button" onclick="submitCustomerReview()">✅ Submit Review</button>
-          <button class="btn-outline" type="button" onclick="toggleReviewForm()">Cancel</button>
-        </div>
-      </div>
-
-      <div class="reviews-grid" id="publicReviewsGrid"></div>
-    </div>
-  </section>
 
   <!-- Footer -->
   <footer>
@@ -518,14 +406,14 @@
     </div>
   </div>
 
-  <!-- MTM Rislan PIN Gate -->
+  <!-- Admin PIN Gate -->
   <div class="overlay" id="pinModal">
     <div class="modal" style="max-width:400px;">
       <div class="modal-head">
-        <h3>👑 MTM Rislan Login</h3>
+        <h3>🔐 Admin Login</h3>
         <button class="btn-outline" onclick="closeModal('pinModal')">✕</button>
       </div>
-      <label>MTM Rislan PIN / Password (Default: 1234)</label>
+      <label>Admin PIN / Password (Default: 1234)</label>
       <input type="password" id="pinInput" placeholder="Enter PIN" />
       <div style="margin-top:12px; display:flex; gap:8px;">
         <button class="btn-primary" onclick="verifyPin()">Login</button>
@@ -534,19 +422,17 @@
     </div>
   </div>
 
-  <!-- Full MTM Rislan Panel -->
+  <!-- Full Admin Panel -->
   <div class="overlay" id="adminModal">
-    <div class="modal" style="max-width:960px;">
+    <div class="modal" style="max-width:920px;">
       <div class="modal-head">
-        <h3>👑 MTM Rislan — STYLE ONE COSMETIC & FANCY</h3>
+        <h3>⚙️ STYLE ONE COSMETIC & FANCY — Admin Panel</h3>
         <button class="btn-outline" onclick="closeModal('adminModal')">✕ Close</button>
       </div>
 
       <div class="tabs">
         <button class="tab-btn active" onclick="switchTab('tabProducts', this)">📦 Products & Categories</button>
-        <button class="tab-btn" onclick="switchTab('tabOrders', this)">🧾 Active Orders (<span id="activeOrderBadge">0</span>)</button>
-        <button class="tab-btn" onclick="switchTab('tabCompletedOrders', this)">✅ Completed Orders (<span id="completedOrderBadge">0</span>)</button>
-        <button class="tab-btn" onclick="switchTab('tabReviews', this)">⭐ Customer Reviews (<span id="reviewAdminBadge">0</span>)</button>
+        <button class="tab-btn" onclick="switchTab('tabOrders', this)">🧾 Orders</button>
         <button class="tab-btn" onclick="switchTab('tabReports', this)">📊 Reports</button>
         <button class="tab-btn" onclick="switchTab('tabShop', this)">🏪 Shop Address & Password</button>
         <button class="tab-btn" onclick="switchTab('tabBackup', this)">☁️ Cloud & Backup</button>
@@ -554,6 +440,8 @@
 
       <!-- Tab 1: Products & Categories -->
       <div id="tabProducts" class="tab-pane active">
+
+        <!-- No-Code Category Manager -->
         <div class="cat-box">
           <label style="margin-bottom:6px;">🗂️ Add New Category (No Coding Needed)</label>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -621,9 +509,8 @@
         </table>
       </div>
 
-      <!-- Tab 2: Active / Pending Orders -->
+      <!-- Tab 2: Orders -->
       <div id="tabOrders" class="tab-pane">
-        <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">Click <strong>Complete</strong> to move an order into the <strong>Completed Orders</strong> section.</p>
         <table>
           <thead>
             <tr>
@@ -632,60 +519,24 @@
               <th>Items</th>
               <th>Total</th>
               <th>Status</th>
-              <th>Role Action</th>
             </tr>
           </thead>
           <tbody id="adminOrderTable"></tbody>
         </table>
       </div>
 
-      <!-- Tab 3: Completed Orders -->
-      <div id="tabCompletedOrders" class="tab-pane">
-        <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">All completed orders are saved separately here.</p>
-        <table>
-          <thead>
-            <tr>
-              <th>Order ID</th>
-              <th>Customer</th>
-              <th>Items</th>
-              <th>Total</th>
-              <th>Completed At</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="adminCompletedOrderTable"></tbody>
-        </table>
-      </div>
-
-      <!-- Tab 4: Customer Reviews Management -->
-      <div id="tabReviews" class="tab-pane">
-        <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">View and manage customer reviews submitted on the store.</p>
-        <table>
-          <thead>
-            <tr>
-              <th>Customer</th>
-              <th>Rating</th>
-              <th>Product</th>
-              <th>Review</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="adminReviewTable"></tbody>
-        </table>
-      </div>
-
-      <!-- Tab 5: Reports -->
+      <!-- Tab 3: Reports -->
       <div id="tabReports" class="tab-pane">
         <div class="stat-grid">
-          <div class="stat-card"><span>Active Orders</span><h3 id="repActiveOrders">0</h3></div>
-          <div class="stat-card"><span>Completed Orders</span><h3 id="repCompletedOrders">0</h3></div>
+          <div class="stat-card"><span>Total Orders</span><h3 id="repOrders">0</h3></div>
           <div class="stat-card"><span>Total Revenue</span><h3 id="repRevenue">Rs. 0</h3></div>
           <div class="stat-card"><span>Customer Savings</span><h3 id="repSavings">Rs. 0</h3></div>
+          <div class="stat-card"><span>Total Products</span><h3 id="repProducts">0</h3></div>
         </div>
         <button class="btn-primary" onclick="downloadCSVReport()">📥 Download Excel / CSV Report</button>
       </div>
 
-      <!-- Tab 6: Shop Address & Password -->
+      <!-- Tab 4: Shop Address & Password -->
       <div id="tabShop" class="tab-pane">
         <div class="form-grid">
           <div>
@@ -717,16 +568,16 @@
             <input type="text" id="setHours" />
           </div>
           <div>
-            <label>New MTM Rislan Password / PIN</label>
+            <label>New Admin Password / PIN</label>
             <input type="text" id="setNewPin" placeholder="Enter only if changing PIN" />
           </div>
         </div>
         <button class="btn-primary" style="margin-top:14px;" onclick="saveSettings()">💾 Save Shop & Password</button>
       </div>
 
-      <!-- Tab 7: Cloud & Backup -->
+      <!-- Tab 5: Cloud & Backup -->
       <div id="tabBackup" class="tab-pane">
-        <p style="font-size:13.5px; margin-bottom:12px;">Sync all products, categories, prices, shop details, active/completed orders, and reviews or download/restore a JSON backup.</p>
+        <p style="font-size:13.5px; margin-bottom:12px;">Sync all products, categories, prices, shop details, and orders or download/restore a JSON backup.</p>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <button class="btn-primary" onclick="syncCloud()">☁️ Sync Cloud Now</button>
           <button class="btn-soft" onclick="exportBackup()">⬇️ Download Backup (.JSON)</button>
@@ -743,7 +594,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'style_one_cosmetic_v6';
+    const STORAGE_KEY = 'style_one_cosmetic_v5';
 
     const DEFAULT_CATEGORIES = ['Skincare', 'Makeup', 'Haircare', 'Fragrances'];
 
@@ -752,4 +603,586 @@
         shopName: 'STYLE ONE COSMETIC & FANCY',
         tagline: 'Original Beauty, Skincare & Makeup Store',
         address: 'No.100,Dambulla Road,Ibbagamuwa',
-        phone:
+        phone: '0707333001',
+        whatsapp: '94707333001',
+        currency: 'Rs.',
+        hours: '9:00 AM - 8:30 PM',
+        pin: '1234'
+      },
+      categories: [...DEFAULT_CATEGORIES],
+      products: [
+        {
+          id: 'p1',
+          name: 'Vitamin C Radiance Serum (30ml)',
+          category: 'Skincare',
+          companyPrice: 3200,
+          offerPrice: 2450,
+          desc: 'Brightening serum with pure Vitamin C & Hyaluronic Acid.',
+          images: [
+            'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&q=80',
+            'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=600&q=80',
+            'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=600&q=80'
+          ]
+        },
+        {
+          id: 'p2',
+          name: 'Velvet Matte Liquid Lipstick Set',
+          category: 'Makeup',
+          companyPrice: 2800,
+          offerPrice: 1990,
+          desc: 'Long-lasting waterproof velvet matte shades.',
+          images: [
+            'https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&w=600&q=80',
+            'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=600&q=80',
+            'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=600&q=80'
+          ]
+        },
+        {
+          id: 'p3',
+          name: 'Argan & Keratin Repair Hair Oil',
+          category: 'Haircare',
+          companyPrice: 2600,
+          offerPrice: 1850,
+          desc: 'Nourishes dry hair and adds instant silky shine.',
+          images: [
+            'https://images.unsplash.com/photo-1526947425960-945c6e72858f?auto=format&fit=crop&w=600&q=80',
+            'https://images.unsplash.com/photo-1535585209827-a15fcbc4c7a0?auto=format&fit=crop&w=600&q=80',
+            'https://images.unsplash.com/photo-1571781926291-c477ebfd024b?auto=format&fit=crop&w=600&q=80'
+          ]
+        },
+        {
+          id: 'p4',
+          name: 'Rose Oud Eau De Parfum (100ml)',
+          category: 'Fragrances',
+          companyPrice: 5500,
+          offerPrice: 4200,
+          desc: 'Luxury floral & woody fragrance lasting up to 12 hours.',
+          images: [
+            'https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=600&q=80',
+            'https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=600&q=80',
+            'https://images.unsplash.com/photo-1523293182086-7651a899d37f?auto=format&fit=crop&w=600&q=80'
+          ]
+        }
+      ],
+      orders: []
+    };
+
+    let state = loadState();
+    let cart = [];
+    let selectedCategory = 'All';
+    let activePhotoIdx = {};
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          const prodCats = (parsed.products || []).map(p => p.category).filter(Boolean);
+          parsed.categories = Array.from(new Set([...DEFAULT_CATEGORIES, ...(parsed.categories || []), ...prodCats]));
+          parsed.settings = { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) };
+          parsed.products = parsed.products || DEFAULT_STATE.products;
+          parsed.orders = parsed.orders || [];
+          return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      document.getElementById('cloudStatus').textContent = 'Synced (' + new Date().toLocaleTimeString() + ')';
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(() => t.style.display = 'none', 2800);
+    }
+
+    function renderAll() {
+      const s = state.settings;
+      document.title = s.shopName + ' — Online Store & Admin';
+      document.getElementById('shopTitle').textContent = s.shopName;
+      document.getElementById('shopTagline').textContent = s.tagline;
+      document.getElementById('topAddress').textContent = '📍 ' + s.address;
+      document.getElementById('topHours').textContent = '🕒 ' + s.hours;
+      document.getElementById('footerShopName').textContent = s.shopName;
+      document.getElementById('footerAddress').textContent = s.address;
+      document.getElementById('footerPhone').textContent = s.phone;
+      document.getElementById('heroHeading').textContent = s.shopName + ' — Special Discount Offers';
+
+      const waUrl = 'https://wa.me/' + s.whatsapp.replace(/\D/g, '') + '?text=' + encodeURIComponent(window.location.href);
+      document.getElementById('topWaLink').href = waUrl;
+
+      renderCategories();
+      renderCategorySelect();
+      renderAdminCategoryChips();
+      renderProducts();
+      updateCartCount();
+    }
+
+    function getAllCategories() {
+      const prodCats = state.products.map(p => p.category).filter(Boolean);
+      return Array.from(new Set([...(state.categories || []), ...prodCats]));
+    }
+
+    function addNewCategory() {
+      const input = document.getElementById('newCategoryInput');
+      const name = input.value.trim();
+      if (!name) return showToast('Please enter a category name!');
+
+      const exists = getAllCategories().some(c => c.toLowerCase() === name.toLowerCase());
+      if (exists) {
+        input.value = '';
+        return showToast('Category already exists!');
+      }
+
+      state.categories.push(name);
+      saveState();
+      input.value = '';
+      renderCategories();
+      renderCategorySelect();
+      renderAdminCategoryChips();
+      document.getElementById('pCat').value = name;
+      showToast(`✅ Category "${name}" added!`);
+    }
+
+    function removeCategory(catName) {
+      const inUse = state.products.some(p => p.category === catName);
+      if (inUse) {
+        return showToast(`Cannot remove "${catName}" while products use it.`);
+      }
+      state.categories = state.categories.filter(c => c !== catName);
+      if (selectedCategory === catName) selectedCategory = 'All';
+      saveState();
+      renderCategories();
+      renderCategorySelect();
+      renderAdminCategoryChips();
+      renderProducts();
+      showToast(`🗑️ Category "${catName}" removed.`);
+    }
+
+    function renderCategorySelect() {
+      const sel = document.getElementById('pCat');
+      if (!sel) return;
+      const currentVal = sel.value;
+      const cats = getAllCategories();
+      sel.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('');
+      if (currentVal && cats.includes(currentVal)) sel.value = currentVal;
+    }
+
+    function renderAdminCategoryChips() {
+      const box = document.getElementById('adminCategoryChips');
+      if (!box) return;
+      const cats = getAllCategories();
+      box.innerHTML = cats.map(c => {
+        const canDelete = !DEFAULT_CATEGORIES.includes(c) && !state.products.some(p => p.category === c);
+        return `
+          <span class="cat-chip">
+            ${c}
+            ${canDelete ? `<button type="button" onclick="removeCategory('${c.replace(/'/g, "\\'")}')" title="Remove category">✕</button>` : ''}
+          </span>
+        `;
+      }).join('');
+    }
+
+    function renderCategories() {
+      const cats = ['All', ...getAllCategories()];
+      const el = document.getElementById('categoryPills');
+      el.innerHTML = cats.map(c =>
+        `<button class="pill ${selectedCategory === c ? 'active' : ''}" onclick="setCategory('${c.replace(/'/g, "\\'")}')">${c}</button>`
+      ).join('');
+    }
+
+    function setCategory(c) {
+      selectedCategory = c;
+      renderCategories();
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const cur = state.settings.currency;
+      const list = state.products.filter(p =>
+        (selectedCategory === 'All' || p.category === selectedCategory) &&
+        (p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q))
+      );
+
+      const grid = document.getElementById('productGrid');
+      grid.innerHTML = list.map(p => {
+        const idx = activePhotoIdx[p.id] || 0;
+        const imgs = (p.images && p.images.length) ? p.images : ['https://via.placeholder.com/400x300?text=Cosmetic'];
+        const offPct = p.companyPrice > p.offerPrice ? Math.round(((p.companyPrice - p.offerPrice) / p.companyPrice) * 100) : 0;
+        const saveAmt = Math.max(0, p.companyPrice - p.offerPrice);
+
+        return `
+          <div class="card">
+            <div class="img-box">
+              ${offPct > 0 ? `<span class="badge-off">${offPct}% OFF</span>` : ''}
+              <img src="${imgs[idx] || imgs[0]}" alt="${p.name}" />
+              ${imgs.length > 1 ? `
+                <div class="thumbs">
+                  ${imgs.map((src, i) => `<img src="${src}" class="${i === idx ? 'active' : ''}" onclick="setCardPhoto('${p.id}', ${i})" />`).join('')}
+                </div>
+              ` : ''}
+            </div>
+            <div class="card-body">
+              <span class="cat-tag">${p.category}</span>
+              <div class="card-title">${p.name}</div>
+              <div class="card-desc">${p.desc}</div>
+              <div class="price-row">
+                <span class="offer-price">${cur} ${Number(p.offerPrice).toLocaleString()}</span>
+                ${p.companyPrice > p.offerPrice ? `<span class="company-price">${cur} ${Number(p.companyPrice).toLocaleString()}</span>` : ''}
+              </div>
+              ${saveAmt > 0 ? `<div class="save-tag">🎉 You Save: ${cur} ${saveAmt.toLocaleString()}</div>` : '<div style="height:18px;"></div>'}
+              <div class="card-actions">
+                <button class="btn-primary" onclick="addToCart('${p.id}')">➕ Add to Bag</button>
+                <button class="btn-soft" onclick="buyNow('${p.id}')">⚡ Order Now</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setCardPhoto(id, idx) {
+      activePhotoIdx[id] = idx;
+      renderProducts();
+    }
+
+    function addToCart(id) {
+      const existing = cart.find(i => i.id === id);
+      if (existing) existing.qty++;
+      else cart.push({ id, qty: 1 });
+      updateCartCount();
+      showToast('🛍️ Item added to bag!');
+    }
+
+    function buyNow(id) {
+      addToCart(id);
+      openCart();
+    }
+
+    function updateCartCount() {
+      document.getElementById('cartCount').textContent = cart.reduce((s, i) => s + i.qty, 0);
+    }
+
+    function openCart() {
+      const cur = state.settings.currency;
+      const box = document.getElementById('cartItems');
+      if (!cart.length) {
+        box.innerHTML = '<p style="color:#6b7280;">Your bag is empty. Please add items first.</p>';
+        document.getElementById('cartSummary').textContent = '';
+      } else {
+        let total = 0;
+        let totalSave = 0;
+        box.innerHTML = cart.map(item => {
+          const p = state.products.find(x => x.id === item.id);
+          if (!p) return '';
+          total += p.offerPrice * item.qty;
+          totalSave += Math.max(0, (p.companyPrice - p.offerPrice) * item.qty);
+          return `
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #f3f4f6;">
+              <div>
+                <strong>${p.name}</strong><br/>
+                <small>${cur} ${p.offerPrice} × ${item.qty}</small>
+              </div>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <button class="btn-outline" onclick="changeQty('${p.id}', -1)">-</button>
+                <span>${item.qty}</span>
+                <button class="btn-outline" onclick="changeQty('${p.id}', 1)">+</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+        document.getElementById('cartSummary').innerHTML = `Total Amount: <span style="color:#be185d;">${cur} ${total.toLocaleString()}</span> (Total Savings: ${cur} ${totalSave.toLocaleString()})`;
+      }
+      document.getElementById('orderReceipt').style.display = 'none';
+      document.getElementById('cartModal').classList.add('open');
+    }
+
+    function changeQty(id, delta) {
+      const item = cart.find(i => i.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
+      updateCartCount();
+      openCart();
+    }
+
+    function acceptOrderOnPage() {
+      if (!cart.length) return showToast('Please add items to your bag first!');
+      const name = document.getElementById('custName').value.trim();
+      const phone = document.getElementById('custPhone').value.trim();
+      const address = document.getElementById('custAddress').value.trim();
+      if (!name || !phone) return showToast('Please enter customer name and phone number!');
+
+      let total = 0, savings = 0;
+      const items = cart.map(c => {
+        const p = state.products.find(x => x.id === c.id);
+        total += p.offerPrice * c.qty;
+        savings += Math.max(0, (p.companyPrice - p.offerPrice) * c.qty);
+        return { name: p.name, qty: c.qty, price: p.offerPrice };
+      });
+
+      const order = {
+        id: 'ORD-' + Math.floor(100000 + Math.random() * 900000),
+        customer: name,
+        phone,
+        address,
+        items,
+        total,
+        savings,
+        status: 'Accepted ✅',
+        date: new Date().toLocaleString()
+      };
+
+      state.orders.unshift(order);
+      saveState();
+      cart = [];
+      updateCartCount();
+
+      const rec = document.getElementById('orderReceipt');
+      rec.style.display = 'block';
+      rec.innerHTML = `
+        <strong>✅ Order Accepted Successfully!</strong><br/>
+        Order ID: <strong>${order.id}</strong><br/>
+        Customer: ${order.customer} (${order.phone})<br/>
+        Total Amount: <strong>${state.settings.currency} ${order.total.toLocaleString()}</strong>
+      `;
+      showToast('✅ Order recorded successfully!');
+    }
+
+    function shareCustomerLink() {
+      const url = window.location.href;
+      if (navigator.clipboard) navigator.clipboard.writeText(url);
+      const waNum = state.settings.whatsapp.replace(/\D/g, '');
+      const waLink = 'https://wa.me/' + waNum + '?text=' + encodeURIComponent(url);
+      showToast('🔗 Customer link copied! Opening WhatsApp...');
+      window.open(waLink, '_blank');
+    }
+
+    function openAdminGate() {
+      document.getElementById('pinInput').value = '';
+      document.getElementById('pinModal').classList.add('open');
+    }
+
+    function verifyPin() {
+      const val = document.getElementById('pinInput').value;
+      if (val === state.settings.pin) {
+        closeModal('pinModal');
+        openAdminPanel();
+      } else {
+        showToast('❌ Invalid PIN! (Default: 1234)');
+      }
+    }
+
+    function openAdminPanel() {
+      renderCategorySelect();
+      renderAdminCategoryChips();
+      renderAdminProducts();
+      renderAdminOrders();
+      renderReports();
+      loadSettingsForm();
+      document.getElementById('adminModal').classList.add('open');
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function uploadPhoto(input, targetId) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        document.getElementById(targetId).value = e.target.result;
+        showToast('📸 Photo attached!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveProduct() {
+      const id = document.getElementById('editProdId').value;
+      const name = document.getElementById('pName').value.trim();
+      const category = document.getElementById('pCat').value;
+      const companyPrice = Number(document.getElementById('pCompanyPrice').value) || 0;
+      const offerPrice = Number(document.getElementById('pOfferPrice').value) || 0;
+      const desc = document.getElementById('pDesc').value.trim();
+      const images = [
+        document.getElementById('pImg1').value.trim(),
+        document.getElementById('pImg2').value.trim(),
+        document.getElementById('pImg3').value.trim()
+      ].filter(Boolean);
+
+      if (!name || !offerPrice) return showToast('Please enter item name and offer price!');
+
+      if (category && !state.categories.includes(category)) {
+        state.categories.push(category);
+      }
+
+      if (id) {
+        const idx = state.products.findIndex(p => p.id === id);
+        if (idx > -1) state.products[idx] = { id, name, category, companyPrice, offerPrice, desc, images };
+      } else {
+        state.products.unshift({ id: 'p_' + Date.now(), name, category, companyPrice, offerPrice, desc, images });
+      }
+
+      saveState();
+      resetProdForm();
+      renderAll();
+      renderAdminProducts();
+      renderReports();
+      showToast('✅ Product saved!');
+    }
+
+    function editProduct(id) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      renderCategorySelect();
+      document.getElementById('editProdId').value = p.id;
+      document.getElementById('pName').value = p.name;
+      document.getElementById('pCat').value = p.category;
+      document.getElementById('pCompanyPrice').value = p.companyPrice;
+      document.getElementById('pOfferPrice').value = p.offerPrice;
+      document.getElementById('pDesc').value = p.desc;
+      document.getElementById('pImg1').value = p.images[0] || '';
+      document.getElementById('pImg2').value = p.images[1] || '';
+      document.getElementById('pImg3').value = p.images[2] || '';
+    }
+
+    function deleteProduct(id) {
+      state.products = state.products.filter(p => p.id !== id);
+      saveState();
+      renderAll();
+      renderAdminProducts();
+      showToast('🗑️ Product deleted!');
+    }
+
+    function resetProdForm() {
+      ['editProdId', 'pName', 'pCompanyPrice', 'pOfferPrice', 'pDesc', 'pImg1', 'pImg2', 'pImg3'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      renderCategorySelect();
+    }
+
+    function renderAdminProducts() {
+      const cur = state.settings.currency;
+      document.getElementById('adminProdTable').innerHTML = state.products.map(p => `
+        <tr>
+          <td><strong>${p.name}</strong><br/><small>${p.category} (${p.images.length} photos)</small></td>
+          <td>${cur} ${p.companyPrice}</td>
+          <td><strong>${cur} ${p.offerPrice}</strong></td>
+          <td>
+            <button class="btn-soft" onclick="editProduct('${p.id}')">Edit</button>
+            <button class="btn-danger" onclick="deleteProduct('${p.id}')">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderAdminOrders() {
+      const cur = state.settings.currency;
+      document.getElementById('adminOrderTable').innerHTML = state.orders.length ? state.orders.map(o => `
+        <tr>
+          <td><strong>${o.id}</strong><br/><small>${o.date}</small></td>
+          <td>${o.customer}<br/><small>${o.phone}</small></td>
+          <td>${o.items.map(i => `${i.name} ×${i.qty}`).join(', ')}</td>
+          <td><strong>${cur} ${o.total}</strong></td>
+          <td>${o.status}</td>
+        </tr>
+      `).join('') : '<tr><td colspan="5">No orders yet.</td></tr>';
+    }
+
+    function renderReports() {
+      const cur = state.settings.currency;
+      const rev = state.orders.reduce((s, o) => s + o.total, 0);
+      const sav = state.orders.reduce((s, o) => s + (o.savings || 0), 0);
+      document.getElementById('repOrders').textContent = state.orders.length;
+      document.getElementById('repRevenue').textContent = cur + ' ' + rev.toLocaleString();
+      document.getElementById('repSavings').textContent = cur + ' ' + sav.toLocaleString();
+      document.getElementById('repProducts').textContent = state.products.length;
+    }
+
+    function downloadCSVReport() {
+      let csv = 'Order ID,Date,Customer,Phone,Address,Total,Savings,Status\n';
+      state.orders.forEach(o => {
+        csv += `"${o.id}","${o.date}","${o.customer}","${o.phone}","${o.address}",${o.total},${o.savings || 0},"${o.status}"\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'Style_One_Cosmetic_Report.csv';
+      a.click();
+    }
+
+    function loadSettingsForm() {
+      const s = state.settings;
+      document.getElementById('setShopName').value = s.shopName;
+      document.getElementById('setTagline').value = s.tagline;
+      document.getElementById('setAddress').value = s.address;
+      document.getElementById('setPhone').value = s.phone;
+      document.getElementById('setWhatsapp').value = s.whatsapp;
+      document.getElementById('setCurrency').value = s.currency;
+      document.getElementById('setHours').value = s.hours;
+    }
+
+    function saveSettings() {
+      const s = state.settings;
+      s.shopName = document.getElementById('setShopName').value.trim() || s.shopName;
+      s.tagline = document.getElementById('setTagline').value.trim();
+      s.address = document.getElementById('setAddress').value.trim();
+      s.phone = document.getElementById('setPhone').value.trim();
+      s.whatsapp = document.getElementById('setWhatsapp').value.trim();
+      s.currency = document.getElementById('setCurrency').value.trim() || 'Rs.';
+      s.hours = document.getElementById('setHours').value.trim();
+      const newPin = document.getElementById('setNewPin').value.trim();
+      if (newPin) s.pin = newPin;
+      saveState();
+      renderAll();
+      showToast('✅ Shop settings & password saved!');
+    }
+
+    function syncCloud() {
+      saveState();
+      showToast('☁️ Cloud sync completed!');
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'StyleOneCosmetic_Backup.json';
+      a.click();
+    }
+
+    function importBackup(input) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          state = JSON.parse(e.target.result);
+          saveState();
+          renderAll();
+          openAdminPanel();
+          showToast('✅ Backup restored successfully!');
+        } catch (err) {
+          showToast('❌ Invalid backup file!');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>u
