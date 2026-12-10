@@ -777,6 +777,24 @@
       ]
     };
 
+    const FALLBACK_COSMETIC_IMG = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="600" height="450" viewBox="0 0 600 450">
+        <defs>
+          <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fdf2f8"/>
+            <stop offset="100%" stop-color="#fce7f3"/>
+          </linearGradient>
+        </defs>
+        <rect width="600" height="450" fill="url(#bg)"/>
+        <circle cx="300" cy="185" r="78" fill="#fbcfe8" opacity="0.7"/>
+        <rect x="276" y="135" width="48" height="105" rx="14" fill="#be185d"/>
+        <rect x="282" y="112" width="36" height="26" rx="6" fill="#831843"/>
+        <rect x="284" y="168" width="32" height="40" rx="6" fill="#fff"/>
+        <text x="300" y="295" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="#831843" text-anchor="middle">STYLE ONE COSMETIC</text>
+        <text x="300" y="325" font-family="Arial, sans-serif" font-size="15" fill="#9d174d" text-anchor="middle">Original Beauty &amp; Fancy Collection</text>
+      </svg>
+    `);
+
     let state = loadState();
     let cart = [];
     let selectedCategory = 'All';
@@ -1030,7 +1048,8 @@
       const grid = document.getElementById('productGrid');
       grid.innerHTML = list.map(p => {
         const idx = activePhotoIdx[p.id] || 0;
-        const imgs = (p.images && p.images.length) ? p.images : ['https://via.placeholder.com/400x300?text=Cosmetic'];
+        const imgs = (p.images && p.images.length) ? p.images : [FALLBACK_COSMETIC_IMG];
+        const currentImg = imgs[idx] || imgs[0] || FALLBACK_COSMETIC_IMG;
         const offPct = p.companyPrice > p.offerPrice ? Math.round(((p.companyPrice - p.offerPrice) / p.companyPrice) * 100) : 0;
         const saveAmt = Math.max(0, p.companyPrice - p.offerPrice);
 
@@ -1038,10 +1057,10 @@
           <div class="card">
             <div class="img-box">
               ${offPct > 0 ? `<span class="badge-off">${offPct}% OFF</span>` : ''}
-              <img src="${imgs[idx] || imgs[0]}" alt="${p.name}" />
+              <img src="${currentImg}" alt="${p.name}" onerror="this.onerror=null; this.src='${FALLBACK_COSMETIC_IMG}';" />
               ${imgs.length > 1 ? `
                 <div class="thumbs">
-                  ${imgs.map((src, i) => `<img src="${src}" class="${i === idx ? 'active' : ''}" onclick="setCardPhoto('${p.id}', ${i})" />`).join('')}
+                  ${imgs.map((src, i) => `<img src="${src}" class="${i === idx ? 'active' : ''}" onclick="setCardPhoto('${p.id}', ${i})" onerror="this.onerror=null; this.src='${FALLBACK_COSMETIC_IMG}';" />`).join('')}
                 </div>
               ` : ''}
             </div>
