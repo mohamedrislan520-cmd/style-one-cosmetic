@@ -442,7 +442,7 @@
       📞 <span id="footerPhone">0707333001</span>
     </div>
     <div>
-      ☁️ Cloud Sync: <strong id="cloudStatus">Synced</strong>
+      📊 Sheet Sync: <strong id="cloudStatus">Loading Sheet...</strong>
     </div>
   </footer>
 
@@ -505,7 +505,7 @@
         <button class="tab-btn" onclick="switchTab('tabReviews', this)">⭐ Customer Reviews (<span id="reviewAdminBadge">0</span>)</button>
         <button class="tab-btn" onclick="switchTab('tabReports', this)">📊 Reports</button>
         <button class="tab-btn" onclick="switchTab('tabShop', this)">🏪 Shop Address & Password</button>
-        <button class="tab-btn" onclick="switchTab('tabBackup', this)">☁️ Cloud & Backup</button>
+        <button class="tab-btn" onclick="switchTab('tabBackup', this)">☁️ Sheet & Backup</button>
       </div>
 
       <div id="tabProducts" class="tab-pane active">
@@ -675,9 +675,9 @@
       </div>
 
       <div id="tabBackup" class="tab-pane">
-        <p style="font-size:13.5px; margin-bottom:12px;">Sync all products, categories, prices, shop details, active/completed orders, and reviews or download/restore a JSON backup.</p>
+        <p style="font-size:13.5px; margin-bottom:12px;">Products are loaded live from your Google Sheet CSV. You can reload from Google Sheet anytime or download/restore a JSON backup.</p>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <button class="btn-primary" onclick="syncCloud()">☁️ Sync Cloud Now</button>
+          <button class="btn-primary" onclick="syncCloud()">🔄 Reload from Google Sheet</button>
           <button class="btn-soft" onclick="exportBackup()">⬇️ Download Backup (.JSON)</button>
           <label class="btn btn-outline" style="cursor:pointer;">
             ⬆️ Restore Backup (.JSON)
@@ -692,10 +692,8 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'style_one_cosmetic_v7';
-    const JSONBIN_BIN_ID = '6b194ba475de94618d4e373b';
-    const JSONBIN_MASTER_KEY = '$2a$10$SiWF.BgTKllPksz/M2PHBuK1E9eh.PcRuJp50uiHdDo/bFMyUboGG';
-    const JSONBIN_URL = `https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`;
+    const STORAGE_KEY = 'style_one_cosmetic_v8';
+    const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTrJ7Pn9lm3gIZ7b_XYN25SuxiEpexUimyiHmoEYpoy9dILJTDhx50gB29qOl21CxA1zra0CRPmcNN_/pub?output=csv';
 
     const DEFAULT_CATEGORIES = ['Skincare', 'Makeup', 'Haircare', 'Fragrances'];
 
@@ -802,77 +800,109 @@
       return JSON.parse(JSON.stringify(DEFAULT_STATE));
     }
 
-    async function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      const statusEl = document.getElementById('cloudStatus');
-      if (statusEl) statusEl.textContent = 'Syncing...';
-
+    function saveState() {
       try {
-        const res = await fetch(JSONBIN_URL, {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Master-Key': JSONBIN_MASTER_KEY
-          },
-          body: JSON.stringify({
-            settings: state.settings,
-            categories: state.categories,
-            products: state.products,
-            orders: state.orders,
-            completedOrders: state.completedOrders,
-            reviews: state.reviews
-          })
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function parseCSVLine(line) {
+      const result = [];
+      let current = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        const next = line[i + 1];
+
+        if (ch === '"' && inQuotes && next === '"') {
+          current += '"';
+          i++;
+        } else if (ch === '"') {
+          inQuotes = !inQuotes;
+        } else if (ch === ',' && !inQuotes) {
+          result.push(current.trim());
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    function parseSheetCSV(csvText) {
+      const lines = csvText
+        .split(/\r?\n/)
+        .map(l => l.trim())
+        .filter(Boolean);
+
+      if (lines.length < 2) return [];
+
+      const headers = parseCSVLine(lines[0]).map(h => h.replace(/^\uFEFF/, '').trim());
+      const products = [];
+
+      for (let i = 1; i < lines.length; i++) {
+        const cols = parseCSVLine(lines[i]);
+        const row = {};
+        headers.forEach((h, idx) => {
+          row[h] = (cols[idx] || '').trim();
         });
 
-        if (!res.ok) throw new Error('Cloud save failed');
-        if (statusEl) statusEl.textContent = 'Live Cloud Synced (' + new Date().toLocaleTimeString() + ')';
-      } catch (err) {
-        if (statusEl) statusEl.textContent = 'Local Saved (Offline/Retry)';
+        const name = row.name || row.Name || '';
+        const offerRaw = row.offerPrice || row.offerprice || row.price || '0';
+        const offerPrice = Number(String(offerRaw).replace(/[^0-9.]/g, '')) || 0;
+
+        if (!name && !offerPrice) continue;
+
+        const companyRaw = row.companyPrice || row.companyprice || row.mrp || offerPrice;
+        const companyPrice = Number(String(companyRaw).replace(/[^0-9.]/g, '')) || offerPrice;
+
+        const images = [row.image1, row.image2, row.image3]
+          .map(u => (u || '').trim())
+          .filter(Boolean);
+
+        products.push({
+          id: row.id || ('sheet_p_' + i),
+          name: name || ('Product ' + i),
+          category: row.category || 'Skincare',
+          companyPrice,
+          offerPrice,
+          desc: row.desc || row.description || 'Original cosmetic product from STYLE ONE COSMETIC & FANCY.',
+          images
+        });
       }
+
+      return products;
     }
 
     async function loadFromCloud(showMsg = false) {
       const statusEl = document.getElementById('cloudStatus');
+      if (statusEl) statusEl.textContent = 'Syncing Sheet...';
+
       try {
-        const res = await fetch(`${JSONBIN_URL}/latest`, {
-          headers: {
-            'X-Master-Key': JSONBIN_MASTER_KEY
-          }
-        });
-        if (!res.ok) throw new Error('Cloud load failed');
+        const cacheBuster = (SHEET_CSV_URL.includes('?') ? '&' : '?') + '_t=' + Date.now();
+        const res = await fetch(SHEET_CSV_URL + cacheBuster, { cache: 'no-store' });
+        if (!res.ok) throw new Error('Sheet fetch failed');
 
-        const data = await res.json();
-        const rec = data.record || {};
+        const csvText = await res.text();
+        const sheetProducts = parseSheetCSV(csvText);
 
-        const hasCloudData =
-          (Array.isArray(rec.products) && rec.products.length > 0) ||
-          (Array.isArray(rec.reviews) && rec.reviews.length > 0) ||
-          (Array.isArray(rec.orders) && rec.orders.length > 0) ||
-          (Array.isArray(rec.completedOrders) && rec.completedOrders.length > 0);
-
-        if (hasCloudData) {
-          const prodCats = (rec.products || []).map(p => p.category).filter(Boolean);
-          state = {
-            ...DEFAULT_STATE,
-            ...rec,
-            settings: { ...DEFAULT_STATE.settings, ...(rec.settings || {}) },
-            categories: Array.from(new Set([...DEFAULT_CATEGORIES, ...(rec.categories || []), ...prodCats])),
-            products: rec.products || [],
-            orders: rec.orders || [],
-            completedOrders: rec.completedOrders || [],
-            reviews: rec.reviews || []
-          };
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        if (sheetProducts.length > 0) {
+          state.products = sheetProducts;
+          const prodCats = sheetProducts.map(p => p.category).filter(Boolean);
+          state.categories = Array.from(new Set([...DEFAULT_CATEGORIES, ...(state.categories || []), ...prodCats]));
+          saveState();
           renderAll();
-        } else if (state.products && state.products.length > 0) {
-          await saveState();
+          if (statusEl) statusEl.textContent = 'Sheet Live (' + sheetProducts.length + ' items • ' + new Date().toLocaleTimeString() + ')';
+          if (showMsg) showToast(`✅ Loaded ${sheetProducts.length} products from Google Sheet!`);
+        } else {
+          if (statusEl) statusEl.textContent = 'Sheet Connected (Using Fallback Items)';
+          if (showMsg) showToast('ℹ️ Sheet has no product rows yet; showing default items.');
         }
-
-        if (statusEl) statusEl.textContent = 'Live Cloud Synced (' + new Date().toLocaleTimeString() + ')';
-        if (showMsg) showToast('☁️ Cloud sync completed!');
       } catch (err) {
-        if (statusEl) statusEl.textContent = 'Local Mode';
-        if (showMsg) showToast('⚠️ Could not reach cloud right now.');
+        if (statusEl) statusEl.textContent = 'Local Backup Mode';
+        if (showMsg) showToast('⚠️ Could not fetch Google Sheet right now.');
       }
     }
 
@@ -1367,7 +1397,7 @@
       renderAll();
       renderAdminProducts();
       renderReports();
-      showToast('✅ Product saved!');
+      showToast('✅ Product saved locally (edit Google Sheet for permanent sync).');
     }
 
     function editProduct(id) {
