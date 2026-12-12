@@ -318,6 +318,29 @@
       display: inline-block;
     }
 
+    .bill-sheet {
+      border: 1px dashed #d1d5db;
+      border-radius: 16px;
+      padding: 16px;
+      background: #fffbfc;
+    }
+    .bill-title-box {
+      text-align: center;
+      border-bottom: 1px solid #f3e8ee;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    .bill-link-box {
+      margin-top: 12px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 10px;
+      word-break: break-all;
+      font-size: 12px;
+      color: #374151;
+    }
+
     footer {
       max-width: 1200px;
       margin: 30px auto 0;
@@ -342,6 +365,13 @@
       font-size: 13px;
       display: none;
       z-index: 200;
+    }
+
+    @media print {
+      body > *:not(#billModal) { display: none !important; }
+      #billModal { position: static; background: #fff; display: block !important; padding: 0; }
+      .modal { box-shadow: none; max-width: 100%; max-height: none; }
+      .no-print { display: none !important; }
     }
   </style>
 </head>
@@ -469,10 +499,25 @@
         </div>
       </div>
       <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
-        <button class="btn-primary" onclick="acceptOrderOnPage()">✅ Accept Order</button>
+        <button class="btn-primary" onclick="acceptOrderOnPage()">✅ Accept Order & Create Bill</button>
         <button class="btn-wa" onclick="shareCustomerLink()">🔗 Share Store Link on WhatsApp</button>
       </div>
       <div id="orderReceipt" style="display:none; margin-top:16px; background:#ecfdf5; border:1px solid #a7f3d0; padding:14px; border-radius:12px;"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="billModal">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-head no-print">
+        <h3>🧾 Order Bill Receipt</h3>
+        <button class="btn-outline" onclick="closeModal('billModal')">✕</button>
+      </div>
+      <div id="billContent"></div>
+      <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;">
+        <button class="btn-wa" id="billWaBtn" onclick="openBillInWhatsApp()">📲 Send Bill Link to Shop WhatsApp</button>
+        <button class="btn-soft" onclick="copyCurrentBillLink()">📋 Copy Bill Link</button>
+        <button class="btn-outline" onclick="window.print()">🖨️ Print / Save PDF</button>
+      </div>
     </div>
   </div>
 
@@ -577,7 +622,7 @@
       </div>
 
       <div id="tabOrders" class="tab-pane">
-        <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">Click <strong>Complete</strong> to move an order into the <strong>Completed Orders</strong> section.</p>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">View bill, send to WhatsApp, or click <strong>Complete</strong> to move into <strong>Completed Orders</strong>.</p>
         <table>
           <thead>
             <tr>
@@ -811,6 +856,8 @@
     let cart = [];
     let selectedCategory = 'All';
     let activePhotoIdx = {};
+    let activeBillOrder = null;
+    let activeBillUrl = '';
 
     function loadState() {
       try {
@@ -863,9 +910,9 @@
         const clean = part.trim();
         const match = clean.match(/^(.*?)\s*[×x*]\s*(\d+)$/i);
         if (match) {
-          return { name: match[1].trim(), qty: Number(match[2]) || 1, price: 0 };
+          return { name: match[1].trim(), qty: Number(match[2]) || 1, price: 0, companyPrice: 0 };
         }
-        return { name: clean, qty: 1, price: 0 };
+        return { name: clean, qty: 1, price: 0, companyPrice: 0 };
       }).filter(i => i.name);
     }
 
@@ -1052,7 +1099,7 @@
       document.getElementById('footerPhone').textContent = s.phone;
       document.getElementById('heroHeading').textContent = s.shopName + ' — Special Discount Offers';
 
-      const waUrl = 'https://wa.me/' + s.whatsapp.replace(/\D/g, '') + '?text=' + encodeURIComponent(window.location.href);
+      const waUrl = 'https://wa.me/' + s.whatsapp.replace(/\D/g, '') + '?text=' + encodeURIComponent(window.location.origin + window.location.pathname);
       document.getElementById('topWaLink').href = waUrl;
 
       renderCategories();
@@ -1254,6 +1301,172 @@
       openCart();
     }
 
+    function encodeBillPayload(order) {
+      const compact = {
+        id: order.id,
+        date: order.date,
+        customer: order.customer,
+        phone: order.phone,
+        address: order.address,
+        items: (order.items || []).map(i => ({
+          n: i.name,
+          q: i.qty,
+          p: i.price,
+          m: i.companyPrice || i.price
+        })),
+        total: order.total,
+        savings: order.savings || 0,
+        status: order.status || 'Pending'
+      };
+      const jsonStr = JSON.stringify(compact);
+      const bytes = new TextEncoder().encode(jsonStr);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodeBillPayload(token) {
+      try {
+        let b64 = String(token || '').replace(/-/g, '+').replace(/_/g, '/');
+        while (b64.length % 4) b64 += '=';
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const obj = JSON.parse(new TextDecoder().decode(bytes));
+        return {
+          id: obj.id || 'ORD-BILL',
+          date: obj.date || '',
+          customer: obj.customer || '',
+          phone: obj.phone || '',
+          address: obj.address || '',
+          items: (obj.items || []).map(i => ({
+            name: i.n || i.name || '',
+            qty: Number(i.q || i.qty || 1),
+            price: Number(i.p || i.price || 0),
+            companyPrice: Number(i.m || i.companyPrice || i.p || i.price || 0)
+          })),
+          total: Number(obj.total || 0),
+          savings: Number(obj.savings || 0),
+          status: obj.status || 'Pending'
+        };
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function buildBillUrl(order) {
+      const base = window.location.origin + window.location.pathname;
+      const token = encodeBillPayload(order);
+      return `${base}?bill=${encodeURIComponent(token)}`;
+    }
+
+    function renderBillModal(order) {
+      const cur = state.settings.currency || 'Rs.';
+      const s = state.settings;
+      activeBillOrder = order;
+      activeBillUrl = buildBillUrl(order);
+
+      const itemsRows = (order.items || []).map(i => {
+        const lineTotal = (Number(i.price) || 0) * (Number(i.qty) || 1);
+        const mrpLine = (Number(i.companyPrice || i.price) || 0) * (Number(i.qty) || 1);
+        return `
+          <tr>
+            <td><strong>${i.name}</strong><br/><small>Offer: ${cur} ${Number(i.price || 0).toLocaleString()} × ${i.qty}</small></td>
+            <td style="text-align:right;">
+              <strong>${cur} ${lineTotal.toLocaleString()}</strong>
+              ${mrpLine > lineTotal ? `<br/><small style="color:#15803d;">MRP: ${cur} ${mrpLine.toLocaleString()}</small>` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('billContent').innerHTML = `
+        <div class="bill-sheet">
+          <div class="bill-title-box">
+            <h3 style="color:#831843; font-size:18px;">${s.shopName}</h3>
+            <p style="font-size:12px; color:#6b7280;">${s.address} • 📞 ${s.phone}</p>
+          </div>
+          <div style="font-size:13px; margin-bottom:10px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+            <div><strong>Bill / Order ID:</strong> ${order.id}</div>
+            <div><strong>Date:</strong> ${order.date || ''}</div>
+          </div>
+          <div style="font-size:13px; margin-bottom:12px; background:#fff; padding:10px; border-radius:10px; border:1px solid #f3e8ee;">
+            <div><strong>Customer:</strong> ${order.customer || '-'}</div>
+            <div><strong>Phone:</strong> ${order.phone || '-'}</div>
+            ${order.address ? `<div><strong>Address:</strong> ${order.address}</div>` : ''}
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th style="text-align:right;">Amount</th>
+              </tr>
+            </thead>
+            <tbody>${itemsRows || '<tr><td colspan="2">Order items</td></tr>'}</tbody>
+          </table>
+          <div style="margin-top:12px; padding-top:10px; border-top:1px solid #e5e7eb; font-size:14px;">
+            <div style="display:flex; justify-content:space-between; color:#15803d; font-weight:700;">
+              <span>Total Discount Savings:</span>
+              <span>${cur} ${Number(order.savings || 0).toLocaleString()}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:17px; font-weight:800; color:#be185d; margin-top:6px;">
+              <span>Final Bill Total:</span>
+              <span>${cur} ${Number(order.total || 0).toLocaleString()}</span>
+            </div>
+          </div>
+          <div class="bill-link-box">
+            <strong>Customer &amp; Shop Bill Link:</strong><br/>
+            <a href="${activeBillUrl}" target="_blank" style="color:#be185d; font-weight:600;">${activeBillUrl}</a>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('billModal').classList.add('open');
+    }
+
+    function openBillById(orderId, fromCompleted = false) {
+      const source = fromCompleted ? state.completedOrders : state.orders;
+      let order = source.find(o => o.id === orderId);
+      if (!order) {
+        order = [...state.orders, ...state.completedOrders].find(o => o.id === orderId);
+      }
+      if (!order) return showToast('Bill details not found.');
+      renderBillModal(order);
+    }
+
+    function composeBillWhatsAppMessage(order, billUrl) {
+      const cur = state.settings.currency || 'Rs.';
+      const itemLines = (order.items || [])
+        .map(i => `• ${i.name} ×${i.qty} = ${cur} ${(Number(i.price || 0) * Number(i.qty || 1)).toLocaleString()}`)
+        .join('\n');
+
+      return [
+        `*${state.settings.shopName} — BILL RECEIPT*`,
+        `Order ID: *${order.id}*`,
+        `Customer: ${order.customer} (${order.phone})`,
+        order.address ? `Address: ${order.address}` : '',
+        `\n*Items:*`,
+        itemLines,
+        `\nDiscount Savings: *${cur} ${Number(order.savings || 0).toLocaleString()}*`,
+        `Final Total: *${cur} ${Number(order.total || 0).toLocaleString()}*`,
+        `\n*View Bill Link:*\n${billUrl}`
+      ].filter(Boolean).join('\n');
+    }
+
+    function openBillInWhatsApp() {
+      if (!activeBillOrder || !activeBillUrl) return;
+      const waNum = (state.settings.whatsapp || '94707333001').replace(/\D/g, '');
+      const msg = composeBillWhatsAppMessage(activeBillOrder, activeBillUrl);
+      const waUrl = `https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`;
+      window.open(waUrl, '_blank');
+    }
+
+    function copyCurrentBillLink() {
+      if (!activeBillUrl) return;
+      if (navigator.clipboard) navigator.clipboard.writeText(activeBillUrl);
+      showToast('📋 Bill link copied!');
+    }
+
     async function acceptOrderOnPage() {
       if (!cart.length) return showToast('Please add items to your bag first!');
       const name = document.getElementById('custName').value.trim();
@@ -1266,7 +1479,12 @@
         const p = state.products.find(x => x.id === c.id);
         total += p.offerPrice * c.qty;
         savings += Math.max(0, (p.companyPrice - p.offerPrice) * c.qty);
-        return { name: p.name, qty: c.qty, price: p.offerPrice };
+        return {
+          name: p.name,
+          qty: c.qty,
+          price: p.offerPrice,
+          companyPrice: p.companyPrice || p.offerPrice
+        };
       });
 
       const order = {
@@ -1287,6 +1505,8 @@
       cart = [];
       updateCartCount();
 
+      const billUrl = buildBillUrl(order);
+
       await postToAppsScript({
         action: 'addOrder',
         order: {
@@ -1298,12 +1518,15 @@
       const rec = document.getElementById('orderReceipt');
       rec.style.display = 'block';
       rec.innerHTML = `
-        <strong>✅ Order Accepted & Synced to Google Sheet!</strong><br/>
+        <strong>✅ Order Accepted &amp; Bill Ready!</strong><br/>
         Order ID: <strong>${order.id}</strong><br/>
-        Customer: ${order.customer} (${order.phone})<br/>
-        Total Amount: <strong>${state.settings.currency} ${order.total.toLocaleString()}</strong>
+        Discount Savings: <strong>${state.settings.currency} ${order.savings.toLocaleString()}</strong> • Total: <strong>${state.settings.currency} ${order.total.toLocaleString()}</strong><br/>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+          <button class="btn-primary" type="button" onclick="openBillById('${order.id}', false)">🧾 Open Bill Link</button>
+          <a class="btn btn-wa" href="https://wa.me/${(state.settings.whatsapp || '94707333001').replace(/\D/g, '')}?text=${encodeURIComponent(composeBillWhatsAppMessage(order, billUrl))}" target="_blank">📲 Send Bill to WhatsApp</a>
+        </div>
       `;
-      showToast('✅ Order accepted & saved to Google Sheet!');
+      showToast('✅ Order accepted & bill link created!');
     }
 
     async function completeOrder(orderId) {
@@ -1458,7 +1681,7 @@
     }
 
     function shareCustomerLink() {
-      const url = window.location.href;
+      const url = window.location.origin + window.location.pathname;
       if (navigator.clipboard) navigator.clipboard.writeText(url);
       const waNum = state.settings.whatsapp.replace(/\D/g, '');
       const waLink = 'https://wa.me/' + waNum + '?text=' + encodeURIComponent(url);
@@ -1605,7 +1828,10 @@
           <td>${o.items.map(i => `${i.name} ×${i.qty}`).join(', ')}</td>
           <td><strong>${cur} ${o.total}</strong></td>
           <td><span class="status-pending">Pending</span></td>
-          <td><button class="btn-success" onclick="completeOrder('${o.id}')">✅ Complete</button></td>
+          <td style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn-soft" onclick="openBillById('${o.id}', false)">🧾 Bill</button>
+            <button class="btn-success" onclick="completeOrder('${o.id}')">✅ Complete</button>
+          </td>
         </tr>
       `).join('') : '<tr><td colspan="6">No active orders pending.</td></tr>';
     }
@@ -1619,7 +1845,10 @@
           <td>${o.items.map(i => `${i.name} ×${i.qty}`).join(', ')}</td>
           <td><strong>${cur} ${o.total}</strong></td>
           <td><span class="status-completed">Completed</span><br/><small>${o.completedAt || ''}</small></td>
-          <td><button class="btn-outline" onclick="reopenOrder('${o.id}')">↩️ Move to Active</button></td>
+          <td style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn-soft" onclick="openBillById('${o.id}', true)">🧾 Bill</button>
+            <button class="btn-outline" onclick="reopenOrder('${o.id}')">↩️ Move to Active</button>
+          </td>
         </tr>
       `).join('') : '<tr><td colspan="6">No completed orders yet.</td></tr>';
     }
@@ -1731,7 +1960,19 @@
       document.getElementById(id).classList.remove('open');
     }
 
+    function checkBillQueryParam() {
+      const params = new URLSearchParams(window.location.search);
+      const billToken = params.get('bill');
+      if (billToken) {
+        const decoded = decodeBillPayload(billToken);
+        if (decoded) {
+          setTimeout(() => renderBillModal(decoded), 150);
+        }
+      }
+    }
+
     renderAll();
+    checkBillQueryParam();
     loadFromCloud(false);
   </script>
 </body>
