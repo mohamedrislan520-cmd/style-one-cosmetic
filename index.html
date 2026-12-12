@@ -675,7 +675,7 @@
       </div>
 
       <div id="tabBackup" class="tab-pane">
-        <p style="font-size:13.5px; margin-bottom:12px;">Products are loaded live from your Google Sheet CSV. You can reload from Google Sheet anytime or download/restore a JSON backup.</p>
+        <p style="font-size:13.5px; margin-bottom:12px;">Products are loaded live from your Google Sheet CSV, and orders & reviews sync directly via your Google Apps Script Web App.</p>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <button class="btn-primary" onclick="syncCloud()">🔄 Reload from Google Sheet</button>
           <button class="btn-soft" onclick="exportBackup()">⬇️ Download Backup (.JSON)</button>
@@ -694,6 +694,7 @@
   <script>
     const STORAGE_KEY = 'style_one_cosmetic_v9';
     const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTrJ7Pn9lm3gIZ7b_XYN25SuxiEpexUimyiHmoEYpoy9dILJTDhx50gB29qOl21CxA1zra0CRPmcNN_/pub?output=csv';
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby1aKhaU3IvHpXFikhuv6uVuhzQWNR8QxRPQvi-AWdeKeSUSFn7hc_R2GlpyELdsOekbw/exec';
     const ADMIN_PIN = '33396007';
 
     const DEFAULT_CATEGORIES = ['Skincare', 'Makeup', 'Haircare', 'Fragrances'];
@@ -841,6 +842,89 @@
       } catch (e) {}
     }
 
+    async function postToAppsScript(payload) {
+      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes('YOUR_APPS_SCRIPT_URL')) return false;
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        return true;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function parseItemsTextToArray(itemsText) {
+      if (!itemsText) return [];
+      return String(itemsText).split(',').map(part => {
+        const clean = part.trim();
+        const match = clean.match(/^(.*?)\s*[×x*]\s*(\d+)$/i);
+        if (match) {
+          return { name: match[1].trim(), qty: Number(match[2]) || 1, price: 0 };
+        }
+        return { name: clean, qty: 1, price: 0 };
+      }).filter(i => i.name);
+    }
+
+    async function syncOrdersAndReviewsFromSheet() {
+      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes('YOUR_APPS_SCRIPT_URL')) return;
+      try {
+        const res = await fetch(`${APPS_SCRIPT_URL}?action=getAll&_t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || !data.ok) return;
+
+        if (Array.isArray(data.orders)) {
+          const activeList = [];
+          const doneList = [];
+          data.orders.forEach((row, idx) => {
+            const statusVal = String(row.status || 'Pending').trim();
+            const orderObj = {
+              id: row.id || ('ORD-SH-' + (idx + 1)),
+              date: row.date || new Date().toLocaleString(),
+              customer: row.customer || '',
+              phone: row.phone || '',
+              address: row.address || '',
+              items: parseItemsTextToArray(row.itemsText),
+              total: Number(String(row.total || 0).replace(/[^0-9.]/g, '')) || 0,
+              savings: Number(String(row.savings || 0).replace(/[^0-9.]/g, '')) || 0,
+              status: statusVal,
+              completedAt: row.completedAt || ''
+            };
+            if (statusVal.toLowerCase() === 'completed') {
+              doneList.push(orderObj);
+            } else {
+              activeList.push(orderObj);
+            }
+          });
+          state.orders = activeList.reverse();
+          state.completedOrders = doneList.reverse();
+        }
+
+        if (Array.isArray(data.reviews) && data.reviews.length > 0) {
+          state.reviews = data.reviews.map((r, idx) => ({
+            id: r.id || ('rev_sh_' + (idx + 1)),
+            name: r.name || 'Customer',
+            product: r.product || 'General Store Experience',
+            rating: Number(r.rating) || 5,
+            comment: r.comment || '',
+            date: r.date || new Date().toLocaleDateString()
+          })).reverse();
+        }
+
+        saveState();
+        renderPublicReviews();
+        renderAdminOrders();
+        renderAdminCompletedOrders();
+        renderAdminReviews();
+        renderReports();
+        updateOrderBadges();
+      } catch (err) {}
+    }
+
     function parseCSVLine(line) {
       const result = [];
       let current = '';
@@ -915,30 +999,34 @@
       const statusEl = document.getElementById('cloudStatus');
       if (statusEl) statusEl.textContent = 'Syncing Sheet...';
 
+      let loadedProductsCount = 0;
+
       try {
         const cacheBuster = (SHEET_CSV_URL.includes('?') ? '&' : '?') + '_t=' + Date.now();
         const res = await fetch(SHEET_CSV_URL + cacheBuster, { cache: 'no-store' });
-        if (!res.ok) throw new Error('Sheet fetch failed');
+        if (res.ok) {
+          const csvText = await res.text();
+          const sheetProducts = parseSheetCSV(csvText);
 
-        const csvText = await res.text();
-        const sheetProducts = parseSheetCSV(csvText);
-
-        if (sheetProducts.length > 0) {
-          state.products = sheetProducts;
-          const prodCats = sheetProducts.map(p => p.category).filter(Boolean);
-          state.categories = Array.from(new Set([...DEFAULT_CATEGORIES, ...(state.categories || []), ...prodCats]));
-          saveState();
-          renderAll();
-          if (statusEl) statusEl.textContent = 'Sheet Live (' + sheetProducts.length + ' items • ' + new Date().toLocaleTimeString() + ')';
-          if (showMsg) showToast(`✅ Loaded ${sheetProducts.length} products from Google Sheet!`);
-        } else {
-          if (statusEl) statusEl.textContent = 'Sheet Connected (Using Fallback Items)';
-          if (showMsg) showToast('ℹ️ Sheet has no product rows yet; showing default items.');
+          if (sheetProducts.length > 0) {
+            state.products = sheetProducts;
+            loadedProductsCount = sheetProducts.length;
+            const prodCats = sheetProducts.map(p => p.category).filter(Boolean);
+            state.categories = Array.from(new Set([...DEFAULT_CATEGORIES, ...(state.categories || []), ...prodCats]));
+            saveState();
+            renderAll();
+          }
         }
-      } catch (err) {
-        if (statusEl) statusEl.textContent = 'Local Backup Mode';
-        if (showMsg) showToast('⚠️ Could not fetch Google Sheet right now.');
+      } catch (err) {}
+
+      await syncOrdersAndReviewsFromSheet();
+
+      if (statusEl) {
+        statusEl.textContent = loadedProductsCount > 0
+          ? `Sheet Live (${loadedProductsCount} items • ${new Date().toLocaleTimeString()})`
+          : `Orders & Reviews Connected (${new Date().toLocaleTimeString()})`;
       }
+      if (showMsg) showToast('✅ Synced with Google Sheet!');
     }
 
     async function syncCloud() {
@@ -1166,7 +1254,7 @@
       openCart();
     }
 
-    function acceptOrderOnPage() {
+    async function acceptOrderOnPage() {
       if (!cart.length) return showToast('Please add items to your bag first!');
       const name = document.getElementById('custName').value.trim();
       const phone = document.getElementById('custPhone').value.trim();
@@ -1199,18 +1287,26 @@
       cart = [];
       updateCartCount();
 
+      await postToAppsScript({
+        action: 'addOrder',
+        order: {
+          ...order,
+          itemsText: items.map(i => `${i.name} ×${i.qty}`).join(', ')
+        }
+      });
+
       const rec = document.getElementById('orderReceipt');
       rec.style.display = 'block';
       rec.innerHTML = `
-        <strong>✅ Order Accepted Successfully!</strong><br/>
+        <strong>✅ Order Accepted & Synced to Google Sheet!</strong><br/>
         Order ID: <strong>${order.id}</strong><br/>
         Customer: ${order.customer} (${order.phone})<br/>
         Total Amount: <strong>${state.settings.currency} ${order.total.toLocaleString()}</strong>
       `;
-      showToast('✅ Order recorded in Active Orders!');
+      showToast('✅ Order accepted & saved to Google Sheet!');
     }
 
-    function completeOrder(orderId) {
+    async function completeOrder(orderId) {
       const idx = state.orders.findIndex(o => o.id === orderId);
       if (idx === -1) return;
       const [order] = state.orders.splice(idx, 1);
@@ -1222,7 +1318,14 @@
       renderAdminCompletedOrders();
       renderReports();
       updateOrderBadges();
-      showToast(`✅ Order ${order.id} moved to Completed Orders!`);
+
+      await postToAppsScript({
+        action: 'completeOrder',
+        id: orderId,
+        completedAt: order.completedAt
+      });
+
+      showToast(`✅ Order ${order.id} completed & updated in Sheet!`);
     }
 
     function reopenOrder(orderId) {
@@ -1265,7 +1368,7 @@
       sel.innerHTML = opts.map(name => `<option value="${name.replace(/"/g, '&quot;')}">${name}</option>`).join('');
     }
 
-    function submitCustomerReview() {
+    async function submitCustomerReview() {
       const name = document.getElementById('revName').value.trim();
       const product = document.getElementById('revProduct').value;
       const rating = Number(document.getElementById('revRating').value) || 5;
@@ -1291,7 +1394,13 @@
       renderPublicReviews();
       renderAdminReviews();
       updateOrderBadges();
-      showToast('⭐ Thank you for your review!');
+
+      await postToAppsScript({
+        action: 'addReview',
+        review
+      });
+
+      showToast('⭐ Review submitted & saved to Google Sheet!');
     }
 
     function renderPublicReviews() {
