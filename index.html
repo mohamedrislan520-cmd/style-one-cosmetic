@@ -482,8 +482,8 @@
         <h3>👑 MTM Rislan Login</h3>
         <button class="btn-outline" onclick="closeModal('pinModal')">✕</button>
       </div>
-      <label>MTM Rislan PIN / Password (Default: 1234)</label>
-      <input type="password" id="pinInput" placeholder="Enter PIN" />
+      <label>MTM Rislan PIN / Password</label>
+      <input type="password" id="pinInput" placeholder="Enter PIN" onkeydown="if(event.key==='Enter') verifyPin()" />
       <div style="margin-top:12px; display:flex; gap:8px;">
         <button class="btn-primary" onclick="verifyPin()">Login</button>
         <button class="btn-outline" onclick="closeModal('pinModal')">Cancel</button>
@@ -538,18 +538,18 @@
             <input type="number" id="pOfferPrice" placeholder="1850" />
           </div>
           <div>
-            <label>Photo 1 (URL or File Upload)</label>
-            <input type="text" id="pImg1" placeholder="https://..." />
+            <label>Photo 1 (Direct Link URL or File Upload)</label>
+            <input type="text" id="pImg1" placeholder="https://i.postimg.cc/..." />
             <input type="file" accept="image/*" onchange="uploadPhoto(this, 'pImg1')" style="margin-top:4px;" />
           </div>
           <div>
-            <label>Photo 2 (URL or File Upload)</label>
-            <input type="text" id="pImg2" placeholder="https://..." />
+            <label>Photo 2 (Direct Link URL or File Upload)</label>
+            <input type="text" id="pImg2" placeholder="https://i.postimg.cc/..." />
             <input type="file" accept="image/*" onchange="uploadPhoto(this, 'pImg2')" style="margin-top:4px;" />
           </div>
           <div>
-            <label>Photo 3 (URL or File Upload)</label>
-            <input type="text" id="pImg3" placeholder="https://..." />
+            <label>Photo 3 (Direct Link URL or File Upload)</label>
+            <input type="text" id="pImg3" placeholder="https://i.postimg.cc/..." />
             <input type="file" accept="image/*" onchange="uploadPhoto(this, 'pImg3')" style="margin-top:4px;" />
           </div>
           <div>
@@ -668,7 +668,7 @@
           </div>
           <div>
             <label>New MTM Rislan Password / PIN</label>
-            <input type="text" id="setNewPin" placeholder="Enter only if changing PIN" />
+            <input type="password" id="setNewPin" placeholder="Enter new PIN to change" />
           </div>
         </div>
         <button class="btn-primary" style="margin-top:14px;" onclick="saveSettings()">💾 Save Shop & Password</button>
@@ -795,6 +795,16 @@
       </svg>
     `);
 
+    function normalizeImageUrl(url) {
+      if (!url) return '';
+      const u = String(url).trim();
+      const driveMatch = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([a-zA-Z0-9_-]+)/);
+      if (driveMatch && driveMatch[1]) {
+        return `https://lh3.googleusercontent.com/d/${driveMatch[1]}`;
+      }
+      return u;
+    }
+
     let state = loadState();
     let cart = [];
     let selectedCategory = 'All';
@@ -807,7 +817,14 @@
           const parsed = JSON.parse(saved);
           const prodCats = (parsed.products || []).map(p => p.category).filter(Boolean);
           parsed.categories = Array.from(new Set([...DEFAULT_CATEGORIES, ...(parsed.categories || []), ...prodCats]));
-          parsed.settings = { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) };
+          const savedSettings = parsed.settings || {};
+          parsed.settings = {
+            ...DEFAULT_STATE.settings,
+            ...savedSettings,
+            pin: (savedSettings.pin !== undefined && savedSettings.pin !== null && String(savedSettings.pin).trim() !== '')
+              ? String(savedSettings.pin).trim()
+              : DEFAULT_STATE.settings.pin
+          };
           parsed.products = parsed.products || DEFAULT_STATE.products;
           parsed.orders = parsed.orders || [];
           parsed.completedOrders = parsed.completedOrders || [];
@@ -877,7 +894,7 @@
         const companyPrice = Number(String(companyRaw).replace(/[^0-9.]/g, '')) || offerPrice;
 
         const images = [row.image1, row.image2, row.image3]
-          .map(u => (u || '').trim())
+          .map(u => normalizeImageUrl(u))
           .filter(Boolean);
 
         products.push({
@@ -1048,7 +1065,8 @@
       const grid = document.getElementById('productGrid');
       grid.innerHTML = list.map(p => {
         const idx = activePhotoIdx[p.id] || 0;
-        const imgs = (p.images && p.images.length) ? p.images : [FALLBACK_COSMETIC_IMG];
+        const normalizedImgs = (p.images && p.images.length) ? p.images.map(normalizeImageUrl).filter(Boolean) : [];
+        const imgs = normalizedImgs.length ? normalizedImgs : [FALLBACK_COSMETIC_IMG];
         const currentImg = imgs[idx] || imgs[0] || FALLBACK_COSMETIC_IMG;
         const offPct = p.companyPrice > p.offerPrice ? Math.round(((p.companyPrice - p.offerPrice) / p.companyPrice) * 100) : 0;
         const saveAmt = Math.max(0, p.companyPrice - p.offerPrice);
@@ -1342,15 +1360,24 @@
     function openAdminGate() {
       document.getElementById('pinInput').value = '';
       document.getElementById('pinModal').classList.add('open');
+      setTimeout(() => document.getElementById('pinInput').focus(), 100);
     }
 
     function verifyPin() {
-      const val = document.getElementById('pinInput').value;
-      if (val === state.settings.pin) {
+      const val = document.getElementById('pinInput').value.trim();
+      const savedPin = String(state.settings && state.settings.pin ? state.settings.pin : '').trim();
+
+      if (!savedPin) {
+        showToast('❌ PIN is not configured!');
+        return;
+      }
+
+      if (val === savedPin) {
+        document.getElementById('pinInput').value = '';
         closeModal('pinModal');
         openAdminPanel();
       } else {
-        showToast('❌ Invalid PIN! (Default: 1234)');
+        showToast('❌ Invalid PIN!');
       }
     }
 
@@ -1393,9 +1420,9 @@
       const offerPrice = Number(document.getElementById('pOfferPrice').value) || 0;
       const desc = document.getElementById('pDesc').value.trim();
       const images = [
-        document.getElementById('pImg1').value.trim(),
-        document.getElementById('pImg2').value.trim(),
-        document.getElementById('pImg3').value.trim()
+        normalizeImageUrl(document.getElementById('pImg1').value.trim()),
+        normalizeImageUrl(document.getElementById('pImg2').value.trim()),
+        normalizeImageUrl(document.getElementById('pImg3').value.trim())
       ].filter(Boolean);
 
       if (!name || !offerPrice) return showToast('Please enter item name and offer price!');
@@ -1528,6 +1555,7 @@
       document.getElementById('setWhatsapp').value = s.whatsapp;
       document.getElementById('setCurrency').value = s.currency;
       document.getElementById('setHours').value = s.hours;
+      document.getElementById('setNewPin').value = '';
     }
 
     function saveSettings() {
@@ -1539,8 +1567,13 @@
       s.whatsapp = document.getElementById('setWhatsapp').value.trim();
       s.currency = document.getElementById('setCurrency').value.trim() || 'Rs.';
       s.hours = document.getElementById('setHours').value.trim();
+
       const newPin = document.getElementById('setNewPin').value.trim();
-      if (newPin) s.pin = newPin;
+      if (newPin) {
+        s.pin = newPin;
+        document.getElementById('setNewPin').value = '';
+      }
+
       saveState();
       renderAll();
       showToast('✅ Shop settings & password saved!');
@@ -1561,10 +1594,15 @@
       reader.onload = e => {
         try {
           const parsed = JSON.parse(e.target.result);
+          const parsedSettings = parsed.settings || {};
           state = {
             ...DEFAULT_STATE,
             ...parsed,
-            settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) },
+            settings: {
+              ...DEFAULT_STATE.settings,
+              ...parsedSettings,
+              pin: (parsedSettings.pin && String(parsedSettings.pin).trim()) ? String(parsedSettings.pin).trim() : DEFAULT_STATE.settings.pin
+            },
             orders: parsed.orders || [],
             completedOrders: parsed.completedOrders || [],
             reviews: parsed.reviews || []
