@@ -692,8 +692,9 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'style_one_cosmetic_v8';
+    const STORAGE_KEY = 'style_one_cosmetic_v9';
     const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTrJ7Pn9lm3gIZ7b_XYN25SuxiEpexUimyiHmoEYpoy9dILJTDhx50gB29qOl21CxA1zra0CRPmcNN_/pub?output=csv';
+    const ADMIN_PIN = '33396007';
 
     const DEFAULT_CATEGORIES = ['Skincare', 'Makeup', 'Haircare', 'Fragrances'];
 
@@ -706,7 +707,7 @@
         whatsapp: '94707333001',
         currency: 'Rs.',
         hours: '9:00 AM - 8:30 PM',
-        pin: '1234'
+        pin: ADMIN_PIN
       },
       categories: [...DEFAULT_CATEGORIES],
       products: [
@@ -818,12 +819,11 @@
           const prodCats = (parsed.products || []).map(p => p.category).filter(Boolean);
           parsed.categories = Array.from(new Set([...DEFAULT_CATEGORIES, ...(parsed.categories || []), ...prodCats]));
           const savedSettings = parsed.settings || {};
+          const rawPin = (savedSettings.pin !== undefined && savedSettings.pin !== null) ? String(savedSettings.pin).trim() : '';
           parsed.settings = {
             ...DEFAULT_STATE.settings,
             ...savedSettings,
-            pin: (savedSettings.pin !== undefined && savedSettings.pin !== null && String(savedSettings.pin).trim() !== '')
-              ? String(savedSettings.pin).trim()
-              : DEFAULT_STATE.settings.pin
+            pin: (rawPin && rawPin !== '1234') ? rawPin : ADMIN_PIN
           };
           parsed.products = parsed.products || DEFAULT_STATE.products;
           parsed.orders = parsed.orders || [];
@@ -1365,20 +1365,16 @@
 
     function verifyPin() {
       const val = document.getElementById('pinInput').value.trim();
-      const savedPin = String(state.settings && state.settings.pin ? state.settings.pin : '').trim();
+      const savedPin = String(state.settings && state.settings.pin ? state.settings.pin : ADMIN_PIN).trim();
 
-      if (!savedPin) {
-        showToast('❌ PIN is not configured!');
+      if (!val || val === '1234' || val !== savedPin) {
+        showToast('❌ Invalid PIN!');
         return;
       }
 
-      if (val === savedPin) {
-        document.getElementById('pinInput').value = '';
-        closeModal('pinModal');
-        openAdminPanel();
-      } else {
-        showToast('❌ Invalid PIN!');
-      }
+      document.getElementById('pinInput').value = '';
+      closeModal('pinModal');
+      openAdminPanel();
     }
 
     function openAdminPanel() {
@@ -1569,9 +1565,12 @@
       s.hours = document.getElementById('setHours').value.trim();
 
       const newPin = document.getElementById('setNewPin').value.trim();
-      if (newPin) {
+      if (newPin && newPin !== '1234') {
         s.pin = newPin;
         document.getElementById('setNewPin').value = '';
+      } else if (newPin === '1234') {
+        showToast('❌ 1234 is blocked! Enter another PIN.');
+        return;
       }
 
       saveState();
@@ -1595,13 +1594,14 @@
         try {
           const parsed = JSON.parse(e.target.result);
           const parsedSettings = parsed.settings || {};
+          const restoredPin = (parsedSettings.pin && String(parsedSettings.pin).trim()) ? String(parsedSettings.pin).trim() : ADMIN_PIN;
           state = {
             ...DEFAULT_STATE,
             ...parsed,
             settings: {
               ...DEFAULT_STATE.settings,
               ...parsedSettings,
-              pin: (parsedSettings.pin && String(parsedSettings.pin).trim()) ? String(parsedSettings.pin).trim() : DEFAULT_STATE.settings.pin
+              pin: restoredPin !== '1234' ? restoredPin : ADMIN_PIN
             },
             orders: parsed.orders || [],
             completedOrders: parsed.completedOrders || [],
