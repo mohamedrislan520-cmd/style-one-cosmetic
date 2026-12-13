@@ -143,7 +143,7 @@
       flex-direction: column;
     }
     .img-box { position: relative; height: 220px; background: #fdf2f8; }
-    .img-box img { width: 100%; height: 100%; object-fit: cover; }
+    .img-box > img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; }
     .badge-off {
       position: absolute;
       top: 10px;
@@ -154,7 +154,20 @@
       font-weight: 800;
       padding: 4px 9px;
       border-radius: 999px;
+      z-index: 2;
     }
+    .btn-zoom {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(17, 24, 39, 0.72);
+      color: #fff;
+      font-size: 11px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      z-index: 2;
+    }
+    .btn-zoom:hover { background: rgba(17, 24, 39, 0.9); }
     .thumbs {
       position: absolute;
       bottom: 8px;
@@ -162,9 +175,10 @@
       transform: translateX(-50%);
       display: flex;
       gap: 6px;
-      background: rgba(255,255,255,0.88);
+      background: rgba(255,255,255,0.9);
       padding: 4px 8px;
       border-radius: 999px;
+      z-index: 2;
     }
     .thumbs img {
       width: 28px;
@@ -185,6 +199,87 @@
     .company-price { font-size: 13px; color: #9ca3af; text-decoration: line-through; }
     .save-tag { font-size: 11.5px; color: #15803d; font-weight: 700; margin-bottom: 10px; }
     .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    /* Admin Photo Preview Box */
+    .photo-slot {
+      background: #fffbfc;
+      border: 1px solid #f3e8ee;
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .photo-preview-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .photo-thumb-preview {
+      width: 64px;
+      height: 64px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid #e5e7eb;
+      background: #fdf2f8;
+      flex-shrink: 0;
+    }
+
+    /* Lightbox Viewer for Customer */
+    .lightbox-modal {
+      background: #111827;
+      color: #fff;
+      max-width: 760px;
+      padding: 18px;
+    }
+    .lightbox-stage {
+      position: relative;
+      background: #030712;
+      border-radius: 14px;
+      min-height: 300px;
+      max-height: 65vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .lightbox-stage img {
+      max-width: 100%;
+      max-height: 65vh;
+      object-fit: contain;
+      display: block;
+    }
+    .lb-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 16px;
+    }
+    .lb-nav-btn:hover { background: rgba(255,255,255,0.32); }
+    .lb-prev { left: 10px; }
+    .lb-next { right: 10px; }
+    .lb-thumbs {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .lb-thumbs img {
+      width: 52px;
+      height: 52px;
+      object-fit: cover;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      opacity: 0.7;
+    }
+    .lb-thumbs img.active {
+      border-color: #f472b6;
+      opacity: 1;
+    }
 
     .reviews-section { max-width: 1200px; margin: 28px auto 0; padding: 0 16px; }
     .reviews-box {
@@ -404,7 +499,7 @@
     <div class="hero-box">
       <div>
         <h2 id="heroHeading">STYLE ONE COSMETIC & FANCY — Special Discount Offers</h2>
-        <p id="heroSub">Order directly online at discounted prices lower than company MRP.</p>
+        <p id="heroSub">Order directly online at discounted prices lower than company MRP. Tap any photo to open full view.</p>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn-primary" onclick="openCart()">🛒 Order Now & Accept</button>
@@ -419,6 +514,35 @@
   </div>
 
   <main class="grid" id="productGrid"></main>
+
+  <!-- Customer Photo Open / Lightbox Modal -->
+  <div class="overlay" id="photoViewerModal" onclick="if(event.target===this) closeModal('photoViewerModal')">
+    <div class="modal lightbox-modal">
+      <div class="modal-head" style="border-bottom-color:#374151; margin-bottom:12px;">
+        <div>
+          <h3 id="lbTitle" style="font-size:16px;">Product Photo</h3>
+          <small id="lbCounter" style="color:#d1d5db;"></small>
+        </div>
+        <button class="btn-outline" style="color:#111827;" onclick="closeModal('photoViewerModal')">✕ Close</button>
+      </div>
+
+      <div class="lightbox-stage">
+        <button class="lb-nav-btn lb-prev" id="lbPrevBtn" type="button" onclick="stepLightbox(-1)">‹</button>
+        <img id="lbMainImg" src="" alt="Product Full View" />
+        <button class="lb-nav-btn lb-next" id="lbNextBtn" type="button" onclick="stepLightbox(1)">›</button>
+      </div>
+
+      <div class="lb-thumbs" id="lbThumbs"></div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:14px;">
+        <strong id="lbPrice" style="color:#f472b6; font-size:16px;"></strong>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-primary" id="lbAddBtn" type="button">➕ Add to Bag</button>
+          <button class="btn-soft" id="lbOrderBtn" type="button">⚡ Order Now</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <section class="reviews-section" id="customerReviewsSection">
     <div class="reviews-box">
@@ -582,21 +706,37 @@
             <label>Discount Offer Price</label>
             <input type="number" id="pOfferPrice" placeholder="1850" />
           </div>
-          <div>
-            <label>Photo 1 (Direct Link URL or File Upload)</label>
-            <input type="text" id="pImg1" placeholder="https://i.postimg.cc/..." />
-            <input type="file" accept="image/*" onchange="uploadPhoto(this, 'pImg1')" style="margin-top:4px;" />
+
+          <div class="photo-slot">
+            <label>Photo 1 (URL or Light Upload)</label>
+            <input type="text" id="pImg1" placeholder="https://..." oninput="refreshAdminPhotoPreviews()" />
+            <input type="file" accept="image/*" onchange="uploadPhoto(this, 'pImg1')" style="margin-top:6px;" />
+            <div class="photo-preview-row">
+              <img id="prevImg1" class="photo-thumb-preview" src="" alt="Preview 1" />
+              <small id="metaImg1" style="color:var(--muted);">No photo</small>
+            </div>
           </div>
-          <div>
-            <label>Photo 2 (Direct Link URL or File Upload)</label>
-            <input type="text" id="pImg2" placeholder="https://i.postimg.cc/..." />
-            <input type="file" accept="image/*" onchange="uploadPhoto(this, 'pImg2')" style="margin-top:4px;" />
+
+          <div class="photo-slot">
+            <label>Photo 2 (URL or Light Upload)</label>
+            <input type="text" id="pImg2" placeholder="https://..." oninput="refreshAdminPhotoPreviews()" />
+            <input type="file" accept="image/*" onchange="uploadPhoto(this, 'pImg2')" style="margin-top:6px;" />
+            <div class="photo-preview-row">
+              <img id="prevImg2" class="photo-thumb-preview" src="" alt="Preview 2" />
+              <small id="metaImg2" style="color:var(--muted);">No photo</small>
+            </div>
           </div>
-          <div>
-            <label>Photo 3 (Direct Link URL or File Upload)</label>
-            <input type="text" id="pImg3" placeholder="https://i.postimg.cc/..." />
-            <input type="file" accept="image/*" onchange="uploadPhoto(this, 'pImg3')" style="margin-top:4px;" />
+
+          <div class="photo-slot">
+            <label>Photo 3 (URL or Light Upload)</label>
+            <input type="text" id="pImg3" placeholder="https://..." oninput="refreshAdminPhotoPreviews()" />
+            <input type="file" accept="image/*" onchange="uploadPhoto(this, 'pImg3')" style="margin-top:6px;" />
+            <div class="photo-preview-row">
+              <img id="prevImg3" class="photo-thumb-preview" src="" alt="Preview 3" />
+              <small id="metaImg3" style="color:var(--muted);">No photo</small>
+            </div>
           </div>
+
           <div>
             <label>Description</label>
             <input type="text" id="pDesc" placeholder="Original product details..." />
@@ -737,7 +877,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'style_one_cosmetic_v9';
+    const STORAGE_KEY = 'style_one_cosmetic_v10';
     const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTrJ7Pn9lm3gIZ7b_XYN25SuxiEpexUimyiHmoEYpoy9dILJTDhx50gB29qOl21CxA1zra0CRPmcNN_/pub?output=csv';
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzMNwKk5Zh68hw7iN34pFmjqtRApJXgswpf4rhVtSqrBKx5l1cET4peAkyoqUf7Y1EVqg/exec';
     const ADMIN_PIN = '33396007';
@@ -765,9 +905,9 @@
           offerPrice: 2450,
           desc: 'Brightening serum with pure Vitamin C & Hyaluronic Acid.',
           images: [
-            'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&q=80',
-            'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=600&q=80',
-            'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=600&q=80'
+            'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&q=75',
+            'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=600&q=75',
+            'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=600&q=75'
           ]
         },
         {
@@ -778,9 +918,9 @@
           offerPrice: 1990,
           desc: 'Long-lasting waterproof velvet matte shades.',
           images: [
-            'https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&w=600&q=80',
-            'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=600&q=80',
-            'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=600&q=80'
+            'https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&w=600&q=75',
+            'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=600&q=75',
+            'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=600&q=75'
           ]
         },
         {
@@ -791,9 +931,9 @@
           offerPrice: 1850,
           desc: 'Nourishes dry hair and adds instant silky shine.',
           images: [
-            'https://images.unsplash.com/photo-1526947425960-945c6e72858f?auto=format&fit=crop&w=600&q=80',
-            'https://images.unsplash.com/photo-1535585209827-a15fcbc4c7a0?auto=format&fit=crop&w=600&q=80',
-            'https://images.unsplash.com/photo-1571781926291-c477ebfd024b?auto=format&fit=crop&w=600&q=80'
+            'https://images.unsplash.com/photo-1526947425960-945c6e72858f?auto=format&fit=crop&w=600&q=75',
+            'https://images.unsplash.com/photo-1535585209827-a15fcbc4c7a0?auto=format&fit=crop&w=600&q=75',
+            'https://images.unsplash.com/photo-1571781926291-c477ebfd024b?auto=format&fit=crop&w=600&q=75'
           ]
         },
         {
@@ -804,9 +944,9 @@
           offerPrice: 4200,
           desc: 'Luxury floral & woody fragrance lasting up to 12 hours.',
           images: [
-            'https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=600&q=80',
-            'https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=600&q=80',
-            'https://images.unsplash.com/photo-1523293182086-7651a899d37f?auto=format&fit=crop&w=600&q=80'
+            'https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=600&q=75',
+            'https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=600&q=75',
+            'https://images.unsplash.com/photo-1523293182086-7651a899d37f?auto=format&fit=crop&w=600&q=75'
           ]
         }
       ],
@@ -858,6 +998,7 @@
     let activePhotoIdx = {};
     let activeBillOrder = null;
     let activeBillUrl = '';
+    let lightboxState = { prodId: null, images: [], index: 0 };
 
     function loadState() {
       try {
@@ -886,7 +1027,9 @@
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
+      } catch (e) {
+        showToast('⚠️ Storage limit reached. Use image URLs for heavy photos.');
+      }
     }
 
     async function postToAppsScript(payload) {
@@ -1189,6 +1332,11 @@
       renderProducts();
     }
 
+    function getProductImages(p) {
+      const normalizedImgs = (p.images && p.images.length) ? p.images.map(normalizeImageUrl).filter(Boolean) : [];
+      return normalizedImgs.length ? normalizedImgs : [FALLBACK_COSMETIC_IMG];
+    }
+
     function renderProducts() {
       const q = document.getElementById('searchInput').value.toLowerCase();
       const cur = state.settings.currency;
@@ -1200,8 +1348,7 @@
       const grid = document.getElementById('productGrid');
       grid.innerHTML = list.map(p => {
         const idx = activePhotoIdx[p.id] || 0;
-        const normalizedImgs = (p.images && p.images.length) ? p.images.map(normalizeImageUrl).filter(Boolean) : [];
-        const imgs = normalizedImgs.length ? normalizedImgs : [FALLBACK_COSMETIC_IMG];
+        const imgs = getProductImages(p);
         const currentImg = imgs[idx] || imgs[0] || FALLBACK_COSMETIC_IMG;
         const offPct = p.companyPrice > p.offerPrice ? Math.round(((p.companyPrice - p.offerPrice) / p.companyPrice) * 100) : 0;
         const saveAmt = Math.max(0, p.companyPrice - p.offerPrice);
@@ -1210,10 +1357,11 @@
           <div class="card">
             <div class="img-box">
               ${offPct > 0 ? `<span class="badge-off">${offPct}% OFF</span>` : ''}
-              <img src="${currentImg}" alt="${p.name}" onerror="this.onerror=null; this.src='${FALLBACK_COSMETIC_IMG}';" />
+              <button class="btn-zoom" type="button" onclick="openPhotoViewer('${p.id}', ${idx})">🔍 Open Photo</button>
+              <img src="${currentImg}" alt="${p.name}" loading="lazy" decoding="async" onclick="openPhotoViewer('${p.id}', ${idx})" onerror="this.onerror=null; this.src='${FALLBACK_COSMETIC_IMG}';" />
               ${imgs.length > 1 ? `
                 <div class="thumbs">
-                  ${imgs.map((src, i) => `<img src="${src}" class="${i === idx ? 'active' : ''}" onclick="setCardPhoto('${p.id}', ${i})" onerror="this.onerror=null; this.src='${FALLBACK_COSMETIC_IMG}';" />`).join('')}
+                  ${imgs.map((src, i) => `<img src="${src}" loading="lazy" decoding="async" class="${i === idx ? 'active' : ''}" onclick="event.stopPropagation(); setCardPhoto('${p.id}', ${i})" onerror="this.onerror=null; this.src='${FALLBACK_COSMETIC_IMG}';" />`).join('')}
                 </div>
               ` : ''}
             </div>
@@ -1234,6 +1382,60 @@
           </div>
         `;
       }).join('');
+    }
+
+    function openPhotoViewer(prodId, startIdx = 0) {
+      const p = state.products.find(x => x.id === prodId);
+      if (!p) return;
+      const imgs = getProductImages(p);
+      lightboxState = {
+        prodId: p.id,
+        images: imgs,
+        index: Math.max(0, Math.min(startIdx, imgs.length - 1))
+      };
+
+      const cur = state.settings.currency || 'Rs.';
+      document.getElementById('lbTitle').textContent = p.name;
+      document.getElementById('lbPrice').textContent = `${cur} ${Number(p.offerPrice).toLocaleString()}`;
+      document.getElementById('lbAddBtn').onclick = () => {
+        addToCart(p.id);
+        closeModal('photoViewerModal');
+      };
+      document.getElementById('lbOrderBtn').onclick = () => {
+        closeModal('photoViewerModal');
+        buyNow(p.id);
+      };
+
+      renderLightboxStage();
+      document.getElementById('photoViewerModal').classList.add('open');
+    }
+
+    function renderLightboxStage() {
+      const { images, index } = lightboxState;
+      const imgEl = document.getElementById('lbMainImg');
+      const src = images[index] || FALLBACK_COSMETIC_IMG;
+      imgEl.onerror = () => { imgEl.onerror = null; imgEl.src = FALLBACK_COSMETIC_IMG; };
+      imgEl.src = src;
+
+      document.getElementById('lbCounter').textContent = `Photo ${index + 1} of ${images.length}`;
+      const multi = images.length > 1;
+      document.getElementById('lbPrevBtn').style.display = multi ? 'inline-flex' : 'none';
+      document.getElementById('lbNextBtn').style.display = multi ? 'inline-flex' : 'none';
+
+      const thumbsEl = document.getElementById('lbThumbs');
+      thumbsEl.innerHTML = multi
+        ? images.map((u, i) => `<img src="${u}" class="${i === index ? 'active' : ''}" onclick="setLightboxIndex(${i})" onerror="this.onerror=null; this.src='${FALLBACK_COSMETIC_IMG}';" />`).join('')
+        : '';
+    }
+
+    function setLightboxIndex(i) {
+      if (!lightboxState.images.length) return;
+      lightboxState.index = (i + lightboxState.images.length) % lightboxState.images.length;
+      renderLightboxStage();
+    }
+
+    function stepLightbox(delta) {
+      setLightboxIndex(lightboxState.index + delta);
     }
 
     function setCardPhoto(id, idx) {
@@ -1712,6 +1914,7 @@
     function openAdminPanel() {
       renderCategorySelect();
       renderAdminCategoryChips();
+      refreshAdminPhotoPreviews();
       renderAdminProducts();
       renderAdminOrders();
       renderAdminCompletedOrders();
@@ -1729,15 +1932,75 @@
       btn.classList.add('active');
     }
 
-    function uploadPhoto(input, targetId) {
+    function compressImageFile(file, maxWidth = 800, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            const compressed = canvas.toDataURL('image/jpeg', quality);
+            const approxKB = Math.round((compressed.length * 3) / 4 / 1024);
+            resolve({ dataUrl: compressed, kb: approxKB });
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadPhoto(input, targetId) {
       const file = input.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => {
-        document.getElementById(targetId).value = e.target.result;
-        showToast('📸 Photo attached!');
-      };
-      reader.readAsDataURL(file);
+      try {
+        const { dataUrl, kb } = await compressImageFile(file, 800, 0.78);
+        document.getElementById(targetId).value = dataUrl;
+        refreshAdminPhotoPreviews({ [targetId]: `Light photo (~${kb} KB)` });
+        showToast(`📸 Photo ready (~${kb} KB)`);
+      } catch (err) {
+        showToast('❌ Could not process image.');
+      }
+    }
+
+    function refreshAdminPhotoPreviews(customMeta = {}) {
+      const slots = [
+        { inputId: 'pImg1', prevId: 'prevImg1', metaId: 'metaImg1' },
+        { inputId: 'pImg2', prevId: 'prevImg2', metaId: 'metaImg2' },
+        { inputId: 'pImg3', prevId: 'prevImg3', metaId: 'metaImg3' }
+      ];
+      slots.forEach(({ inputId, prevId, metaId }) => {
+        const inp = document.getElementById(inputId);
+        const img = document.getElementById(prevId);
+        const meta = document.getElementById(metaId);
+        if (!inp || !img || !meta) return;
+        const normalized = normalizeImageUrl(inp.value.trim());
+        img.onerror = () => { img.onerror = null; img.src = FALLBACK_COSMETIC_IMG; };
+        if (normalized) {
+          img.src = normalized;
+          if (customMeta[inputId]) {
+            meta.textContent = customMeta[inputId];
+          } else if (normalized.startsWith('data:image/')) {
+            const kb = Math.round((normalized.length * 3) / 4 / 1024);
+            meta.textContent = `Uploaded (~${kb} KB)`;
+          } else {
+            meta.textContent = 'URL Preview';
+          }
+        } else {
+          img.src = FALLBACK_COSMETIC_IMG;
+          meta.textContent = 'No photo';
+        }
+      });
     }
 
     function saveProduct() {
@@ -1787,6 +2050,7 @@
       document.getElementById('pImg1').value = p.images[0] || '';
       document.getElementById('pImg2').value = p.images[1] || '';
       document.getElementById('pImg3').value = p.images[2] || '';
+      refreshAdminPhotoPreviews();
     }
 
     function deleteProduct(id) {
@@ -1801,6 +2065,7 @@
       ['editProdId', 'pName', 'pCompanyPrice', 'pOfferPrice', 'pDesc', 'pImg1', 'pImg2', 'pImg3'].forEach(id => {
         document.getElementById(id).value = '';
       });
+      refreshAdminPhotoPreviews();
       renderCategorySelect();
     }
 
