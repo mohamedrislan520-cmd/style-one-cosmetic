@@ -470,8 +470,65 @@
         <p>Select shades, sizes or variants with individual prices & photos, zoom any photo, add items to cart, or order directly via WhatsApp from Ibbagamuwa.</p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <a class="btn btn-wa" href="
-            <footer>
+        <a class="btn btn-wa" href="https://wa.me/94707333001?text=Hello%20Style%20One%20Cosmetic%20%26%20Fancy%2C%20I%20would%20like%20to%20order." target="_blank">💬 Chat on WhatsApp</a>
+        <button class="btn btn-outline" onclick="document.getElementById('reviewsSection').scrollIntoView({behavior:'smooth'})">✍️ Write a Review</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="controls">
+    <input type="text" id="searchInput" class="search-input" placeholder="Search cosmetics, shades, creams, perfumes, fancy items..." oninput="renderProducts()" />
+    <div class="cat-pills" id="categoryPills"></div>
+  </div>
+
+  <main class="grid" id="productGrid"></main>
+
+  <section class="reviews-section" id="reviewsSection">
+    <div class="reviews-box">
+      <div class="reviews-head">
+        <div>
+          <h2 style="color:var(--primary);font-size:20px;">Customer Reviews & Ratings</h2>
+          <p style="font-size:13px;color:var(--muted);" id="ratingSummary">No reviews yet — be the first to review!</p>
+        </div>
+        <button class="btn btn-primary" onclick="toggleReviewForm()">✍️ Add Review</button>
+      </div>
+
+      <div class="review-form" id="reviewFormBox" style="display:none;">
+        <h3 style="font-size:15px;color:#831843;margin-bottom:10px;">Leave Your Review</h3>
+        <div class="form-grid">
+          <div>
+            <label>Your Name *</label>
+            <input type="text" id="revName" placeholder="e.g. Fathima / Kasun" />
+          </div>
+          <div>
+            <label>Product Bought (Optional)</label>
+            <input type="text" id="revProduct" placeholder="e.g. Matte Lip Cream / Perfume" />
+          </div>
+          <div>
+            <label>Rating *</label>
+            <select id="revRating">
+              <option value="5">⭐⭐⭐⭐⭐ (5 - Excellent)</option>
+              <option value="4">⭐⭐⭐⭐ (4 - Very Good)</option>
+              <option value="3">⭐⭐⭐ (3 - Good)</option>
+              <option value="2">⭐⭐ (2 - Fair)</option>
+              <option value="1">⭐ (1 - Poor)</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <label>Your Comment *</label>
+          <textarea id="revComment" placeholder="Share product quality, shade, delivery or service experience..."></textarea>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px;justify-content:flex-end;">
+          <button class="btn btn-outline" onclick="toggleReviewForm()">Cancel</button>
+          <button class="btn btn-primary" onclick="submitReview()">Submit Review</button>
+        </div>
+      </div>
+
+      <div class="reviews-grid" id="reviewsList"></div>
+    </div>
+  </section>
+    <footer>
     <p><strong>STYLE ONE COSMETIC & FANCY</strong> · No.100, Dambulla Road, Ibbagamuwa · Tel: 0707333001</p>
     <p style="margin-top:4px;">Founder / Proprietor: MTM Rislan · All Rights Reserved</p>
   </footer>
@@ -662,7 +719,7 @@
     </div>
   </div>
     <script>
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz8hB11tV79N2jF7-25m-464272473784647464734674747467/exec";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxi5VVoc-GA1wefx723RoYs31fyKZRT9khQrCYeg6YsqDQjjEBCJyrU_NIOujaZBYQ/exec";
     const SHOP_PHONE = "94707333001";
     const ADMIN_USER = "admin";
     const ADMIN_PASS = "styleone123";
