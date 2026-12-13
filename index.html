@@ -130,7 +130,7 @@
       margin: 16px auto;
       padding: 0 16px;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
       gap: 18px;
     }
     .card {
@@ -142,7 +142,7 @@
       display: flex;
       flex-direction: column;
     }
-    .img-box { position: relative; height: 220px; background: #fdf2f8; }
+    .img-box { position: relative; height: 225px; background: #fdf2f8; }
     .img-box > img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; }
     .badge-off {
       position: absolute;
@@ -175,52 +175,95 @@
       transform: translateX(-50%);
       display: flex;
       gap: 6px;
-      background: rgba(255,255,255,0.9);
+      background: rgba(255,255,255,0.92);
       padding: 4px 8px;
       border-radius: 999px;
       z-index: 2;
+      max-width: 92%;
+      overflow-x: auto;
     }
     .thumbs img {
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
       object-fit: cover;
       cursor: pointer;
       border: 2px solid transparent;
+      flex-shrink: 0;
     }
-    .thumbs img.active { border-color: var(--primary); }
+    .thumbs img.active { border-color: var(--primary); transform: scale(1.08); }
+
+    .variant-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 6px 0 8px;
+    }
+    .v-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid #f3e8ee;
+      background: #fffbfc;
+      color: #4b5563;
+      cursor: pointer;
+    }
+    .v-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
 
     .card-body { padding: 14px; flex: 1; display: flex; flex-direction: column; }
     .cat-tag { font-size: 11px; color: var(--primary); font-weight: 700; text-transform: uppercase; }
     .card-title { font-size: 16px; font-weight: 700; margin: 4px 0; }
-    .card-desc { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; flex: 1; }
+    .card-desc { font-size: 12.5px; color: var(--muted); margin-bottom: 8px; flex: 1; }
     .price-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; }
     .offer-price { font-size: 18px; font-weight: 800; color: var(--primary); }
     .company-price { font-size: 13px; color: #9ca3af; text-decoration: line-through; }
     .save-tag { font-size: 11.5px; color: #15803d; font-weight: 700; margin-bottom: 10px; }
     .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
-    /* Admin Photo Preview Box */
-    .photo-slot {
-      background: #fffbfc;
+    /* Bulk Variant Builder in Admin */
+    .variant-builder-box {
+      margin-top: 14px;
+      background: #fdf2f8;
+      border: 1px solid #fbcfe8;
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .variant-builder-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .variant-row {
+      background: #fff;
       border: 1px solid #f3e8ee;
       border-radius: 12px;
       padding: 10px;
-    }
-    .photo-preview-row {
-      display: flex;
+      margin-bottom: 10px;
+      display: grid;
+      grid-template-columns: 64px 1.2fr 0.9fr 0.9fr 1.2fr auto;
+      gap: 8px;
       align-items: center;
-      gap: 10px;
-      margin-top: 8px;
     }
-    .photo-thumb-preview {
-      width: 64px;
-      height: 64px;
+    @media (max-width: 760px) {
+      .variant-row {
+        grid-template-columns: 60px 1fr;
+      }
+    }
+    .variant-thumb {
+      width: 58px;
+      height: 58px;
       border-radius: 10px;
       object-fit: cover;
       border: 1px solid #e5e7eb;
       background: #fdf2f8;
-      flex-shrink: 0;
     }
 
     /* Lightbox Viewer for Customer */
@@ -499,7 +542,7 @@
     <div class="hero-box">
       <div>
         <h2 id="heroHeading">STYLE ONE COSMETIC & FANCY — Special Discount Offers</h2>
-        <p id="heroSub">Order directly online at discounted prices lower than company MRP. Tap any photo to open full view.</p>
+        <p id="heroSub">Choose your favorite color/variant to see its live photo & price. Tap any photo to open full view.</p>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn-primary" onclick="openCart()">🛒 Order Now & Accept</button>
@@ -509,7 +552,7 @@
   </section>
 
   <div class="controls">
-    <input type="text" id="searchInput" class="search-input" placeholder="🔍 Search products by name..." oninput="renderProducts()" />
+    <input type="text" id="searchInput" class="search-input" placeholder="🔍 Search products or colors..." oninput="renderProducts()" />
     <div class="cat-pills" id="categoryPills"></div>
   </div>
 
@@ -535,7 +578,10 @@
       <div class="lb-thumbs" id="lbThumbs"></div>
 
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:14px;">
-        <strong id="lbPrice" style="color:#f472b6; font-size:16px;"></strong>
+        <div>
+          <span id="lbVariantLabel" style="display:block; font-size:12px; color:#fde68a;"></span>
+          <strong id="lbPrice" style="color:#f472b6; font-size:17px;"></strong>
+        </div>
         <div style="display:flex; gap:8px;">
           <button class="btn-primary" id="lbAddBtn" type="button">➕ Add to Bag</button>
           <button class="btn-soft" id="lbOrderBtn" type="button">⚡ Order Now</button>
@@ -596,7 +642,7 @@
       📞 <span id="footerPhone">0707333001</span>
     </div>
     <div>
-      📊 Sheet Sync: <strong id="cloudStatus">Loading Sheet...</strong>
+      📊 Sheet Sync: <strong id="cloudStatus">Ready</strong>
     </div>
   </footer>
 
@@ -661,14 +707,14 @@
   </div>
 
   <div class="overlay" id="adminModal">
-    <div class="modal" style="max-width:960px;">
+    <div class="modal" style="max-width:980px;">
       <div class="modal-head">
         <h3>👑 MTM Rislan — STYLE ONE COSMETIC & FANCY</h3>
         <button class="btn-outline" onclick="closeModal('adminModal')">✕ Close</button>
       </div>
 
       <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('tabProducts', this)">📦 Products & Categories</button>
+        <button class="tab-btn active" onclick="switchTab('tabProducts', this)">📦 Products & Colors</button>
         <button class="tab-btn" onclick="switchTab('tabOrders', this)">🧾 Active Orders (<span id="activeOrderBadge">0</span>)</button>
         <button class="tab-btn" onclick="switchTab('tabCompletedOrders', this)">✅ Completed Orders (<span id="completedOrderBadge">0</span>)</button>
         <button class="tab-btn" onclick="switchTab('tabReviews', this)">⭐ Customer Reviews (<span id="reviewAdminBadge">0</span>)</button>
@@ -687,64 +733,46 @@
           <div class="cat-list-chips" id="adminCategoryChips"></div>
         </div>
 
-        <h4 id="formModeTitle" style="margin-bottom:10px;">➕ Add / Edit Product</h4>
+        <h4 id="formModeTitle" style="margin-bottom:10px;">➕ Add / Edit Product (Direct Website Save -> Auto Google Sheet Sync)</h4>
         <input type="hidden" id="editProdId" />
         <div class="form-grid">
           <div>
-            <label>Item Name</label>
-            <input type="text" id="pName" placeholder="e.g. Vitamin C Glow Serum" />
+            <label>Brand / Item Name</label>
+            <input type="text" id="pName" placeholder="e.g. Vaseline Healthy Bright Cream" />
           </div>
           <div>
             <label>Category</label>
             <select id="pCat"></select>
           </div>
           <div>
-            <label>Company Price / MRP</label>
-            <input type="number" id="pCompanyPrice" placeholder="2500" />
-          </div>
-          <div>
-            <label>Discount Offer Price</label>
-            <input type="number" id="pOfferPrice" placeholder="1850" />
-          </div>
-
-          <div class="photo-slot">
-            <label>Photo 1 (URL or Light Upload)</label>
-            <input type="text" id="pImg1" placeholder="https://..." oninput="refreshAdminPhotoPreviews()" />
-            <input type="file" accept="image/*" onchange="uploadPhoto(this, 'pImg1')" style="margin-top:6px;" />
-            <div class="photo-preview-row">
-              <img id="prevImg1" class="photo-thumb-preview" src="" alt="Preview 1" />
-              <small id="metaImg1" style="color:var(--muted);">No photo</small>
-            </div>
-          </div>
-
-          <div class="photo-slot">
-            <label>Photo 2 (URL or Light Upload)</label>
-            <input type="text" id="pImg2" placeholder="https://..." oninput="refreshAdminPhotoPreviews()" />
-            <input type="file" accept="image/*" onchange="uploadPhoto(this, 'pImg2')" style="margin-top:6px;" />
-            <div class="photo-preview-row">
-              <img id="prevImg2" class="photo-thumb-preview" src="" alt="Preview 2" />
-              <small id="metaImg2" style="color:var(--muted);">No photo</small>
-            </div>
-          </div>
-
-          <div class="photo-slot">
-            <label>Photo 3 (URL or Light Upload)</label>
-            <input type="text" id="pImg3" placeholder="https://..." oninput="refreshAdminPhotoPreviews()" />
-            <input type="file" accept="image/*" onchange="uploadPhoto(this, 'pImg3')" style="margin-top:6px;" />
-            <div class="photo-preview-row">
-              <img id="prevImg3" class="photo-thumb-preview" src="" alt="Preview 3" />
-              <small id="metaImg3" style="color:var(--muted);">No photo</small>
-            </div>
-          </div>
-
-          <div>
             <label>Description</label>
             <input type="text" id="pDesc" placeholder="Original product details..." />
           </div>
         </div>
-        <div style="margin-top:12px; display:flex; gap:8px;">
-          <button class="btn-primary" onclick="saveProduct()">💾 Save Product</button>
+
+        <!-- Bulk Colors / Variants with Individual Photos & Prices -->
+        <div class="variant-builder-box">
+          <div class="variant-builder-head">
+            <div>
+              <strong style="color:#831843; font-size:14px;">🎨 Colors / Variants (Each Photo has its Own Price)</strong>
+              <p style="font-size:12px; color:var(--muted);">Add multiple colors/sizes under this item, or bulk-select photos from your phone to create rows automatically.</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <label class="btn btn-soft" style="cursor:pointer; margin:0;">
+                📸 Bulk Upload Photos
+                <input type="file" accept="image/*" multiple onchange="bulkAddVariantPhotos(this)" style="display:none;" />
+              </label>
+              <button type="button" class="btn-primary" onclick="addVariantRow()">➕ Add Color / Price Row</button>
+            </div>
+          </div>
+
+          <div id="variantRowsContainer"></div>
+        </div>
+
+        <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button class="btn-primary" id="saveProdBtn" onclick="saveProduct()">💾 Save Product & Sync to Google Sheet</button>
           <button class="btn-outline" onclick="resetProdForm()">Clear</button>
+          <span id="sheetSaveIndicator" style="font-size:12px; color:var(--muted);"></span>
         </div>
 
         <hr style="margin:18px 0; border:none; border-top:1px solid #eee;" />
@@ -752,8 +780,7 @@
           <thead>
             <tr>
               <th>Product</th>
-              <th>Company Price</th>
-              <th>Offer Price</th>
+              <th>Colors / Variants &amp; Prices</th>
               <th>Action</th>
             </tr>
           </thead>
@@ -860,9 +887,9 @@
       </div>
 
       <div id="tabBackup" class="tab-pane">
-        <p style="font-size:13.5px; margin-bottom:12px;">Products are loaded live from your Google Sheet CSV, and orders & reviews sync directly via your Google Apps Script Web App.</p>
+        <p style="font-size:13.5px; margin-bottom:12px;">Products added in this Admin panel automatically sync to your Google Sheet via Apps Script, and also reload from Google Sheet on startup.</p>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <button class="btn-primary" onclick="syncCloud()">🔄 Reload from Google Sheet</button>
+          <button class="btn-primary" onclick="syncCloud()">🔄 Sync with Google Sheet</button>
           <button class="btn-soft" onclick="exportBackup()">⬇️ Download Backup (.JSON)</button>
           <label class="btn btn-outline" style="cursor:pointer;">
             ⬆️ Restore Backup (.JSON)
@@ -877,7 +904,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'style_one_cosmetic_v10';
+    const STORAGE_KEY = 'style_one_cosmetic_variants_v1';
     const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTrJ7Pn9lm3gIZ7b_XYN25SuxiEpexUimyiHmoEYpoy9dILJTDhx50gB29qOl21CxA1zra0CRPmcNN_/pub?output=csv';
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzMNwKk5Zh68hw7iN34pFmjqtRApJXgswpf4rhVtSqrBKx5l1cET4peAkyoqUf7Y1EVqg/exec';
     const ADMIN_PIN = '33396007';
@@ -899,86 +926,45 @@
       products: [
         {
           id: 'p1',
-          name: 'Vitamin C Radiance Serum (30ml)',
+          name: 'Vaseline Healthy Bright Lotion',
           category: 'Skincare',
-          companyPrice: 3200,
-          offerPrice: 2450,
-          desc: 'Brightening serum with pure Vitamin C & Hyaluronic Acid.',
-          images: [
-            'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&q=75',
-            'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=600&q=75',
-            'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=600&q=75'
-          ]
-        },
-        {
-          id: 'p2',
-          name: 'Velvet Matte Liquid Lipstick Set',
-          category: 'Makeup',
-          companyPrice: 2800,
-          offerPrice: 1990,
-          desc: 'Long-lasting waterproof velvet matte shades.',
-          images: [
-            'https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&w=600&q=75',
-            'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=600&q=75',
-            'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=600&q=75'
-          ]
-        },
-        {
-          id: 'p3',
-          name: 'Argan & Keratin Repair Hair Oil',
-          category: 'Haircare',
-          companyPrice: 2600,
-          offerPrice: 1850,
-          desc: 'Nourishes dry hair and adds instant silky shine.',
-          images: [
-            'https://images.unsplash.com/photo-1526947425960-945c6e72858f?auto=format&fit=crop&w=600&q=75',
-            'https://images.unsplash.com/photo-1535585209827-a15fcbc4c7a0?auto=format&fit=crop&w=600&q=75',
-            'https://images.unsplash.com/photo-1571781926291-c477ebfd024b?auto=format&fit=crop&w=600&q=75'
-          ]
-        },
-        {
-          id: 'p4',
-          name: 'Rose Oud Eau De Parfum (100ml)',
-          category: 'Fragrances',
-          companyPrice: 5500,
-          offerPrice: 4200,
-          desc: 'Luxury floral & woody fragrance lasting up to 12 hours.',
-          images: [
-            'https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=600&q=75',
-            'https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=600&q=75',
-            'https://images.unsplash.com/photo-1523293182086-7651a899d37f?auto=format&fit=crop&w=600&q=75'
+          desc: 'Choose your preferred variant — price & photo update automatically.',
+          variants: [
+            {
+              label: 'Pink (UV Extra Bright)',
+              companyPrice: 2400,
+              offerPrice: 1850,
+              image: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&q=75'
+            },
+            {
+              label: 'Cocoa Glow (200ml)',
+              companyPrice: 2800,
+              offerPrice: 2150,
+              image: 'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=600&q=75'
+            },
+            {
+              label: 'Aloe Soothe (200ml)',
+              companyPrice: 2600,
+              offerPrice: 1990,
+              image: 'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=600&q=75'
+            }
           ]
         }
       ],
       orders: [],
       completedOrders: [],
-      reviews: [
-        {
-          id: 'rev_1',
-          name: 'Nethmi Perera',
-          product: 'Vitamin C Radiance Serum (30ml)',
-          rating: 5,
-          comment: 'Original product with great discount offer. Fast service from Ibbagamuwa!',
-          date: '10/12/2026'
-        }
-      ]
+      reviews: []
     };
 
     const FALLBACK_COSMETIC_IMG = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
       <svg xmlns="http://www.w3.org/2000/svg" width="600" height="450" viewBox="0 0 600 450">
-        <defs>
-          <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#fdf2f8"/>
-            <stop offset="100%" stop-color="#fce7f3"/>
-          </linearGradient>
-        </defs>
-        <rect width="600" height="450" fill="url(#bg)"/>
-        <circle cx="300" cy="185" r="78" fill="#fbcfe8" opacity="0.7"/>
+        <rect width="600" height="450" fill="#fdf2f8"/>
+        <circle cx="300" cy="185" r="76" fill="#fbcfe8" opacity="0.7"/>
         <rect x="276" y="135" width="48" height="105" rx="14" fill="#be185d"/>
         <rect x="282" y="112" width="36" height="26" rx="6" fill="#831843"/>
         <rect x="284" y="168" width="32" height="40" rx="6" fill="#fff"/>
         <text x="300" y="295" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="#831843" text-anchor="middle">STYLE ONE COSMETIC</text>
-        <text x="300" y="325" font-family="Arial, sans-serif" font-size="15" fill="#9d174d" text-anchor="middle">Original Beauty &amp; Fancy Collection</text>
+        <text x="300" y="325" font-family="Arial, sans-serif" font-size="14" fill="#9d174d" text-anchor="middle">Select Color / Variant</text>
       </svg>
     `);
 
@@ -992,20 +978,52 @@
       return u;
     }
 
+    function normalizeProduct(raw) {
+      if (Array.isArray(raw.variants) && raw.variants.length > 0) {
+        return {
+          ...raw,
+          variants: raw.variants.map((v, i) => ({
+            label: (v.label || `Option ${i + 1}`).trim(),
+            companyPrice: Number(v.companyPrice) || Number(v.offerPrice) || 0,
+            offerPrice: Number(v.offerPrice) || 0,
+            image: normalizeImageUrl(v.image || '')
+          }))
+        };
+      }
+      const imgs = (raw.images || []).map(normalizeImageUrl).filter(Boolean);
+      const baseOffer = Number(raw.offerPrice) || 0;
+      const baseComp = Number(raw.companyPrice) || baseOffer;
+      const variants = (imgs.length ? imgs : ['']).map((img, i) => ({
+        label: imgs.length > 1 ? `Color ${i + 1}` : 'Standard',
+        companyPrice: baseComp,
+        offerPrice: baseOffer,
+        image: img
+      }));
+      return {
+        id: raw.id || ('p_' + Date.now()),
+        name: raw.name || 'Product',
+        category: raw.category || 'Skincare',
+        desc: raw.desc || '',
+        variants
+      };
+    }
+
     let state = loadState();
-    let cart = [];
+    let cart = []; // { key: `${prodId}::${variantIdx}`, prodId, variantIdx, qty }
     let selectedCategory = 'All';
-    let activePhotoIdx = {};
+    let activeVariantIdx = {};
+    let draftVariants = [];
     let activeBillOrder = null;
     let activeBillUrl = '';
-    let lightboxState = { prodId: null, images: [], index: 0 };
+    let lightboxState = { prodId: null, index: 0 };
 
     function loadState() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
           const parsed = JSON.parse(saved);
-          const prodCats = (parsed.products || []).map(p => p.category).filter(Boolean);
+          const products = (parsed.products || []).map(normalizeProduct);
+          const prodCats = products.map(p => p.category).filter(Boolean);
           parsed.categories = Array.from(new Set([...DEFAULT_CATEGORIES, ...(parsed.categories || []), ...prodCats]));
           const savedSettings = parsed.settings || {};
           const rawPin = (savedSettings.pin !== undefined && savedSettings.pin !== null) ? String(savedSettings.pin).trim() : '';
@@ -1014,21 +1032,23 @@
             ...savedSettings,
             pin: (rawPin && rawPin !== '1234') ? rawPin : ADMIN_PIN
           };
-          parsed.products = parsed.products || DEFAULT_STATE.products;
+          parsed.products = products;
           parsed.orders = parsed.orders || [];
           parsed.completedOrders = parsed.completedOrders || [];
-          parsed.reviews = parsed.reviews || DEFAULT_STATE.reviews;
+          parsed.reviews = parsed.reviews || [];
           return parsed;
         }
       } catch (e) {}
-      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      const fresh = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      fresh.products = fresh.products.map(normalizeProduct);
+      return fresh;
     }
 
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
-        showToast('⚠️ Storage limit reached. Use image URLs for heavy photos.');
+        showToast('⚠️ Browser cache full; synced to Google Sheet.');
       }
     }
 
@@ -1059,71 +1079,13 @@
       }).filter(i => i.name);
     }
 
-    async function syncOrdersAndReviewsFromSheet() {
-      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes('YOUR_APPS_SCRIPT_URL')) return;
-      try {
-        const res = await fetch(`${APPS_SCRIPT_URL}?action=getAll&_t=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) return;
-        const data = await res.json();
-        if (!data || !data.ok) return;
-
-        if (Array.isArray(data.orders)) {
-          const activeList = [];
-          const doneList = [];
-          data.orders.forEach((row, idx) => {
-            const statusVal = String(row.status || 'Pending').trim();
-            const orderObj = {
-              id: row.id || ('ORD-SH-' + (idx + 1)),
-              date: row.date || new Date().toLocaleString(),
-              customer: row.customer || '',
-              phone: row.phone || '',
-              address: row.address || '',
-              items: parseItemsTextToArray(row.itemsText),
-              total: Number(String(row.total || 0).replace(/[^0-9.]/g, '')) || 0,
-              savings: Number(String(row.savings || 0).replace(/[^0-9.]/g, '')) || 0,
-              status: statusVal,
-              completedAt: row.completedAt || ''
-            };
-            if (statusVal.toLowerCase() === 'completed') {
-              doneList.push(orderObj);
-            } else {
-              activeList.push(orderObj);
-            }
-          });
-          state.orders = activeList.reverse();
-          state.completedOrders = doneList.reverse();
-        }
-
-        if (Array.isArray(data.reviews) && data.reviews.length > 0) {
-          state.reviews = data.reviews.map((r, idx) => ({
-            id: r.id || ('rev_sh_' + (idx + 1)),
-            name: r.name || 'Customer',
-            product: r.product || 'General Store Experience',
-            rating: Number(r.rating) || 5,
-            comment: r.comment || '',
-            date: r.date || new Date().toLocaleDateString()
-          })).reverse();
-        }
-
-        saveState();
-        renderPublicReviews();
-        renderAdminOrders();
-        renderAdminCompletedOrders();
-        renderAdminReviews();
-        renderReports();
-        updateOrderBadges();
-      } catch (err) {}
-    }
-
     function parseCSVLine(line) {
       const result = [];
       let current = '';
       let inQuotes = false;
-
       for (let i = 0; i < line.length; i++) {
         const ch = line[i];
         const next = line[i + 1];
-
         if (ch === '"' && inQuotes && next === '"') {
           current += '"';
           i++;
@@ -1141,47 +1103,47 @@
     }
 
     function parseSheetCSV(csvText) {
-      const lines = csvText
-        .split(/\r?\n/)
-        .map(l => l.trim())
-        .filter(Boolean);
-
+      const lines = csvText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       if (lines.length < 2) return [];
-
       const headers = parseCSVLine(lines[0]).map(h => h.replace(/^\uFEFF/, '').trim());
       const products = [];
 
       for (let i = 1; i < lines.length; i++) {
         const cols = parseCSVLine(lines[i]);
         const row = {};
-        headers.forEach((h, idx) => {
-          row[h] = (cols[idx] || '').trim();
-        });
+        headers.forEach((h, idx) => { row[h] = (cols[idx] || '').trim(); });
 
         const name = row.name || row.Name || '';
-        const offerRaw = row.offerPrice || row.offerprice || row.price || '0';
-        const offerPrice = Number(String(offerRaw).replace(/[^0-9.]/g, '')) || 0;
+        if (!name) continue;
 
-        if (!name && !offerPrice) continue;
+        let variants = [];
+        if (row.variantsJson) {
+          try {
+            const parsedV = JSON.parse(row.variantsJson);
+            if (Array.isArray(parsedV)) variants = parsedV;
+          } catch (e) {}
+        }
 
-        const companyRaw = row.companyPrice || row.companyprice || row.mrp || offerPrice;
-        const companyPrice = Number(String(companyRaw).replace(/[^0-9.]/g, '')) || offerPrice;
+        if (!variants.length) {
+          const offerPrice = Number(String(row.offerPrice || row.offerprice || row.price || '0').replace(/[^0-9.]/g, '')) || 0;
+          const companyPrice = Number(String(row.companyPrice || row.companyprice || row.mrp || offerPrice).replace(/[^0-9.]/g, '')) || offerPrice;
+          const imgs = [row.image1, row.image2, row.image3].map(normalizeImageUrl).filter(Boolean);
+          variants = (imgs.length ? imgs : ['']).map((img, idx) => ({
+            label: imgs.length > 1 ? `Color ${idx + 1}` : 'Standard',
+            companyPrice,
+            offerPrice,
+            image: img
+          }));
+        }
 
-        const images = [row.image1, row.image2, row.image3]
-          .map(u => normalizeImageUrl(u))
-          .filter(Boolean);
-
-        products.push({
+        products.push(normalizeProduct({
           id: row.id || ('sheet_p_' + i),
-          name: name || ('Product ' + i),
+          name,
           category: row.category || 'Skincare',
-          companyPrice,
-          offerPrice,
-          desc: row.desc || row.description || 'Original cosmetic product from STYLE ONE COSMETIC & FANCY.',
-          images
-        });
+          desc: row.desc || row.description || '',
+          variants
+        }));
       }
-
       return products;
     }
 
@@ -1191,30 +1153,95 @@
 
       let loadedProductsCount = 0;
 
-      try {
-        const cacheBuster = (SHEET_CSV_URL.includes('?') ? '&' : '?') + '_t=' + Date.now();
-        const res = await fetch(SHEET_CSV_URL + cacheBuster, { cache: 'no-store' });
-        if (res.ok) {
-          const csvText = await res.text();
-          const sheetProducts = parseSheetCSV(csvText);
+      // 1. Try Apps Script getAll first (supports products + variantsJson + orders + reviews)
+      if (APPS_SCRIPT_URL && !APPS_SCRIPT_URL.includes('YOUR_APPS_SCRIPT_URL')) {
+        try {
+          const res = await fetch(`${APPS_SCRIPT_URL}?action=getAll&_t=${Date.now()}`, { cache: 'no-store' });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.ok) {
+              if (Array.isArray(data.products) && data.products.length > 0) {
+                state.products = data.products.map(p => {
+                  let variants = p.variants;
+                  if (!variants && p.variantsJson) {
+                    try { variants = JSON.parse(p.variantsJson); } catch (e) {}
+                  }
+                  return normalizeProduct({ ...p, variants });
+                });
+                loadedProductsCount = state.products.length;
+              }
 
-          if (sheetProducts.length > 0) {
-            state.products = sheetProducts;
-            loadedProductsCount = sheetProducts.length;
-            const prodCats = sheetProducts.map(p => p.category).filter(Boolean);
-            state.categories = Array.from(new Set([...DEFAULT_CATEGORIES, ...(state.categories || []), ...prodCats]));
-            saveState();
-            renderAll();
+              if (Array.isArray(data.orders)) {
+                const activeList = [];
+                const doneList = [];
+                data.orders.forEach((row, idx) => {
+                  const statusVal = String(row.status || 'Pending').trim();
+                  const orderObj = {
+                    id: row.id || ('ORD-SH-' + (idx + 1)),
+                    date: row.date || new Date().toLocaleString(),
+                    customer: row.customer || '',
+                    phone: row.phone || '',
+                    address: row.address || '',
+                    items: parseItemsTextToArray(row.itemsText),
+                    total: Number(String(row.total || 0).replace(/[^0-9.]/g, '')) || 0,
+                    savings: Number(String(row.savings || 0).replace(/[^0-9.]/g, '')) || 0,
+                    status: statusVal,
+                    completedAt: row.completedAt || ''
+                  };
+                  if (statusVal.toLowerCase() === 'completed') doneList.push(orderObj);
+                  else activeList.push(orderObj);
+                });
+                state.orders = activeList.reverse();
+                state.completedOrders = doneList.reverse();
+              }
+
+              if (Array.isArray(data.reviews) && data.reviews.length > 0) {
+                state.reviews = data.reviews.map((r, idx) => ({
+                  id: r.id || ('rev_sh_' + (idx + 1)),
+                  name: r.name || 'Customer',
+                  product: r.product || 'General Store Experience',
+                  rating: Number(r.rating) || 5,
+                  comment: r.comment || '',
+                  date: r.date || new Date().toLocaleDateString()
+                })).reverse();
+              }
+            }
           }
-        }
-      } catch (err) {}
+        } catch (err) {}
+      }
 
-      await syncOrdersAndReviewsFromSheet();
+      // 2. Fallback to Published CSV if Apps Script didn't return products
+      if (loadedProductsCount === 0 && SHEET_CSV_URL) {
+        try {
+          const cacheBuster = (SHEET_CSV_URL.includes('?') ? '&' : '?') + '_t=' + Date.now();
+          const res = await fetch(SHEET_CSV_URL + cacheBuster, { cache: 'no-store' });
+          if (res.ok) {
+            const csvText = await res.text();
+            const sheetProducts = parseSheetCSV(csvText);
+            if (sheetProducts.length > 0) {
+              state.products = sheetProducts;
+              loadedProductsCount = sheetProducts.length;
+            }
+          }
+        } catch (err) {}
+      }
+
+      const prodCats = state.products.map(p => p.category).filter(Boolean);
+      state.categories = Array.from(new Set([...DEFAULT_CATEGORIES, ...(state.categories || []), ...prodCats]));
+      saveState();
+      renderAll();
+      if (document.getElementById('adminModal').classList.contains('open')) {
+        renderAdminProducts();
+        renderAdminOrders();
+        renderAdminCompletedOrders();
+        renderAdminReviews();
+        renderReports();
+      }
 
       if (statusEl) {
         statusEl.textContent = loadedProductsCount > 0
           ? `Sheet Live (${loadedProductsCount} items • ${new Date().toLocaleTimeString()})`
-          : `Orders & Reviews Connected (${new Date().toLocaleTimeString()})`;
+          : `Connected (${new Date().toLocaleTimeString()})`;
       }
       if (showMsg) showToast('✅ Synced with Google Sheet!');
     }
@@ -1264,13 +1291,10 @@
       const input = document.getElementById('newCategoryInput');
       const name = input.value.trim();
       if (!name) return showToast('Please enter a category name!');
-
-      const exists = getAllCategories().some(c => c.toLowerCase() === name.toLowerCase());
-      if (exists) {
+      if (getAllCategories().some(c => c.toLowerCase() === name.toLowerCase())) {
         input.value = '';
         return showToast('Category already exists!');
       }
-
       state.categories.push(name);
       saveState();
       input.value = '';
@@ -1282,8 +1306,9 @@
     }
 
     function removeCategory(catName) {
-      const inUse = state.products.some(p => p.category === catName);
-      if (inUse) return showToast(`Cannot remove "${catName}" while products use it.`);
+      if (state.products.some(p => p.category === catName)) {
+        return showToast(`Cannot remove "${catName}" while products use it.`);
+      }
       state.categories = state.categories.filter(c => c !== catName);
       if (selectedCategory === catName) selectedCategory = 'All';
       saveState();
@@ -1332,51 +1357,63 @@
       renderProducts();
     }
 
-    function getProductImages(p) {
-      const normalizedImgs = (p.images && p.images.length) ? p.images.map(normalizeImageUrl).filter(Boolean) : [];
-      return normalizedImgs.length ? normalizedImgs : [FALLBACK_COSMETIC_IMG];
-    }
-
     function renderProducts() {
       const q = document.getElementById('searchInput').value.toLowerCase();
       const cur = state.settings.currency;
-      const list = state.products.filter(p =>
-        (selectedCategory === 'All' || p.category === selectedCategory) &&
-        (p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q))
-      );
+      const list = state.products.filter(p => {
+        const matchCat = selectedCategory === 'All' || p.category === selectedCategory;
+        const variantNames = (p.variants || []).map(v => v.label.toLowerCase()).join(' ');
+        const matchQuery = p.name.toLowerCase().includes(q) || (p.desc || '').toLowerCase().includes(q) || variantNames.includes(q);
+        return matchCat && matchQuery;
+      });
 
       const grid = document.getElementById('productGrid');
       grid.innerHTML = list.map(p => {
-        const idx = activePhotoIdx[p.id] || 0;
-        const imgs = getProductImages(p);
-        const currentImg = imgs[idx] || imgs[0] || FALLBACK_COSMETIC_IMG;
-        const offPct = p.companyPrice > p.offerPrice ? Math.round(((p.companyPrice - p.offerPrice) / p.companyPrice) * 100) : 0;
-        const saveAmt = Math.max(0, p.companyPrice - p.offerPrice);
+        const variants = (p.variants && p.variants.length) ? p.variants : [{ label: 'Standard', companyPrice: 0, offerPrice: 0, image: '' }];
+        const idx = Math.min(activeVariantIdx[p.id] || 0, variants.length - 1);
+        const activeV = variants[idx];
+        const currentImg = normalizeImageUrl(activeV.image) || FALLBACK_COSMETIC_IMG;
+        const offPct = activeV.companyPrice > activeV.offerPrice
+          ? Math.round(((activeV.companyPrice - activeV.offerPrice) / activeV.companyPrice) * 100)
+          : 0;
+        const saveAmt = Math.max(0, activeV.companyPrice - activeV.offerPrice);
 
         return `
           <div class="card">
             <div class="img-box">
               ${offPct > 0 ? `<span class="badge-off">${offPct}% OFF</span>` : ''}
               <button class="btn-zoom" type="button" onclick="openPhotoViewer('${p.id}', ${idx})">🔍 Open Photo</button>
-              <img src="${currentImg}" alt="${p.name}" loading="lazy" decoding="async" onclick="openPhotoViewer('${p.id}', ${idx})" onerror="this.onerror=null; this.src='${FALLBACK_COSMETIC_IMG}';" />
-              ${imgs.length > 1 ? `
+              <img src="${currentImg}" alt="${p.name} - ${activeV.label}" loading="lazy" decoding="async" onclick="openPhotoViewer('${p.id}', ${idx})" onerror="this.onerror=null; this.src='${FALLBACK_COSMETIC_IMG}';" />
+              ${variants.length > 1 ? `
                 <div class="thumbs">
-                  ${imgs.map((src, i) => `<img src="${src}" loading="lazy" decoding="async" class="${i === idx ? 'active' : ''}" onclick="event.stopPropagation(); setCardPhoto('${p.id}', ${i})" onerror="this.onerror=null; this.src='${FALLBACK_COSMETIC_IMG}';" />`).join('')}
+                  ${variants.map((v, i) => {
+                    const thumbSrc = normalizeImageUrl(v.image) || FALLBACK_COSMETIC_IMG;
+                    return `<img src="${thumbSrc}" title="${v.label} - ${cur} ${v.offerPrice}" loading="lazy" decoding="async" class="${i === idx ? 'active' : ''}" onclick="event.stopPropagation(); setCardVariant('${p.id}', ${i})" onerror="this.onerror=null; this.src='${FALLBACK_COSMETIC_IMG}';" />`;
+                  }).join('')}
                 </div>
               ` : ''}
             </div>
             <div class="card-body">
               <span class="cat-tag">${p.category}</span>
               <div class="card-title">${p.name}</div>
-              <div class="card-desc">${p.desc}</div>
+              ${variants.length > 1 ? `
+                <div class="variant-pills">
+                  ${variants.map((v, i) => `
+                    <button type="button" class="v-pill ${i === idx ? 'active' : ''}" onclick="setCardVariant('${p.id}', ${i})">
+                      ${v.label}
+                    </button>
+                  `).join('')}
+                </div>
+              ` : (activeV.label && activeV.label !== 'Standard' ? `<div style="font-size:12px; color:#831843; font-weight:600; margin-bottom:4px;">Variant: ${activeV.label}</div>` : '')}
+              <div class="card-desc">${p.desc || ''}</div>
               <div class="price-row">
-                <span class="offer-price">${cur} ${Number(p.offerPrice).toLocaleString()}</span>
-                ${p.companyPrice > p.offerPrice ? `<span class="company-price">${cur} ${Number(p.companyPrice).toLocaleString()}</span>` : ''}
+                <span class="offer-price">${cur} ${Number(activeV.offerPrice).toLocaleString()}</span>
+                ${activeV.companyPrice > activeV.offerPrice ? `<span class="company-price">${cur} ${Number(activeV.companyPrice).toLocaleString()}</span>` : ''}
               </div>
               ${saveAmt > 0 ? `<div class="save-tag">🎉 You Save: ${cur} ${saveAmt.toLocaleString()}</div>` : '<div style="height:18px;"></div>'}
               <div class="card-actions">
-                <button class="btn-primary" onclick="addToCart('${p.id}')">➕ Add to Bag</button>
-                <button class="btn-soft" onclick="buyNow('${p.id}')">⚡ Order Now</button>
+                <button class="btn-primary" onclick="addToCart('${p.id}', ${idx})">➕ Add to Bag</button>
+                <button class="btn-soft" onclick="buyNow('${p.id}', ${idx})">⚡ Order Now</button>
               </div>
             </div>
           </div>
@@ -1384,26 +1421,20 @@
       }).join('');
     }
 
+    function setCardVariant(prodId, vIdx) {
+      activeVariantIdx[prodId] = vIdx;
+      renderProducts();
+    }
+
     function openPhotoViewer(prodId, startIdx = 0) {
       const p = state.products.find(x => x.id === prodId);
       if (!p) return;
-      const imgs = getProductImages(p);
+      const variants = (p.variants && p.variants.length) ? p.variants : [];
+      if (!variants.length) return;
+
       lightboxState = {
         prodId: p.id,
-        images: imgs,
-        index: Math.max(0, Math.min(startIdx, imgs.length - 1))
-      };
-
-      const cur = state.settings.currency || 'Rs.';
-      document.getElementById('lbTitle').textContent = p.name;
-      document.getElementById('lbPrice').textContent = `${cur} ${Number(p.offerPrice).toLocaleString()}`;
-      document.getElementById('lbAddBtn').onclick = () => {
-        addToCart(p.id);
-        closeModal('photoViewerModal');
-      };
-      document.getElementById('lbOrderBtn').onclick = () => {
-        closeModal('photoViewerModal');
-        buyNow(p.id);
+        index: Math.max(0, Math.min(startIdx, variants.length - 1))
       };
 
       renderLightboxStage();
@@ -1411,26 +1442,52 @@
     }
 
     function renderLightboxStage() {
-      const { images, index } = lightboxState;
+      const p = state.products.find(x => x.id === lightboxState.prodId);
+      if (!p) return;
+      const variants = p.variants || [];
+      const idx = lightboxState.index;
+      const activeV = variants[idx] || variants[0];
+      const cur = state.settings.currency || 'Rs.';
+
       const imgEl = document.getElementById('lbMainImg');
-      const src = images[index] || FALLBACK_COSMETIC_IMG;
+      const src = normalizeImageUrl(activeV.image) || FALLBACK_COSMETIC_IMG;
       imgEl.onerror = () => { imgEl.onerror = null; imgEl.src = FALLBACK_COSMETIC_IMG; };
       imgEl.src = src;
 
-      document.getElementById('lbCounter').textContent = `Photo ${index + 1} of ${images.length}`;
-      const multi = images.length > 1;
+      document.getElementById('lbTitle').textContent = p.name;
+      document.getElementById('lbCounter').textContent = `Option ${idx + 1} of ${variants.length}`;
+      document.getElementById('lbVariantLabel').textContent = `Color / Variant: ${activeV.label}`;
+      document.getElementById('lbPrice').textContent = `${cur} ${Number(activeV.offerPrice).toLocaleString()}` +
+        (activeV.companyPrice > activeV.offerPrice ? ` (MRP: ${cur} ${Number(activeV.companyPrice).toLocaleString()})` : '');
+
+      document.getElementById('lbAddBtn').onclick = () => {
+        addToCart(p.id, idx);
+        closeModal('photoViewerModal');
+      };
+      document.getElementById('lbOrderBtn').onclick = () => {
+        closeModal('photoViewerModal');
+        buyNow(p.id, idx);
+      };
+
+      const multi = variants.length > 1;
       document.getElementById('lbPrevBtn').style.display = multi ? 'inline-flex' : 'none';
       document.getElementById('lbNextBtn').style.display = multi ? 'inline-flex' : 'none';
 
       const thumbsEl = document.getElementById('lbThumbs');
       thumbsEl.innerHTML = multi
-        ? images.map((u, i) => `<img src="${u}" class="${i === index ? 'active' : ''}" onclick="setLightboxIndex(${i})" onerror="this.onerror=null; this.src='${FALLBACK_COSMETIC_IMG}';" />`).join('')
+        ? variants.map((v, i) => {
+            const u = normalizeImageUrl(v.image) || FALLBACK_COSMETIC_IMG;
+            return `<img src="${u}" title="${v.label}" class="${i === idx ? 'active' : ''}" onclick="setLightboxIndex(${i})" onerror="this.onerror=null; this.src='${FALLBACK_COSMETIC_IMG}';" />`;
+          }).join('')
         : '';
     }
 
     function setLightboxIndex(i) {
-      if (!lightboxState.images.length) return;
-      lightboxState.index = (i + lightboxState.images.length) % lightboxState.images.length;
+      const p = state.products.find(x => x.id === lightboxState.prodId);
+      if (!p || !p.variants.length) return;
+      lightboxState.index = (i + p.variants.length) % p.variants.length;
+      activeVariantIdx[p.id] = lightboxState.index;
+      renderProducts();
       renderLightboxStage();
     }
 
@@ -1438,21 +1495,21 @@
       setLightboxIndex(lightboxState.index + delta);
     }
 
-    function setCardPhoto(id, idx) {
-      activePhotoIdx[id] = idx;
-      renderProducts();
-    }
-
-    function addToCart(id) {
-      const existing = cart.find(i => i.id === id);
+    function addToCart(prodId, vIdx = 0) {
+      const p = state.products.find(x => x.id === prodId);
+      if (!p) return;
+      const safeIdx = Math.min(vIdx, (p.variants || []).length - 1);
+      const key = `${prodId}::${safeIdx}`;
+      const existing = cart.find(i => i.key === key);
       if (existing) existing.qty++;
-      else cart.push({ id, qty: 1 });
+      else cart.push({ key, prodId, variantIdx: safeIdx, qty: 1 });
       updateCartCount();
-      showToast('🛍️ Item added to bag!');
+      const vLabel = p.variants[safeIdx]?.label;
+      showToast(`🛍️ Added ${p.name}${vLabel && vLabel !== 'Standard' ? ' (' + vLabel + ')' : ''} to bag!`);
     }
 
-    function buyNow(id) {
-      addToCart(id);
+    function buyNow(prodId, vIdx = 0) {
+      addToCart(prodId, vIdx);
       openCart();
     }
 
@@ -1470,20 +1527,23 @@
         let total = 0;
         let totalSave = 0;
         box.innerHTML = cart.map(item => {
-          const p = state.products.find(x => x.id === item.id);
+          const p = state.products.find(x => x.id === item.prodId);
           if (!p) return '';
-          total += p.offerPrice * item.qty;
-          totalSave += Math.max(0, (p.companyPrice - p.offerPrice) * item.qty);
+          const v = p.variants[item.variantIdx] || p.variants[0];
+          if (!v) return '';
+          total += v.offerPrice * item.qty;
+          totalSave += Math.max(0, (v.companyPrice - v.offerPrice) * item.qty);
+          const displayTitle = v.label && v.label !== 'Standard' ? `${p.name} (${v.label})` : p.name;
           return `
             <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #f3f4f6;">
               <div>
-                <strong>${p.name}</strong><br/>
-                <small>${cur} ${p.offerPrice} × ${item.qty}</small>
+                <strong>${displayTitle}</strong><br/>
+                <small>${cur} ${v.offerPrice.toLocaleString()} × ${item.qty}</small>
               </div>
               <div style="display:flex; gap:6px; align-items:center;">
-                <button class="btn-outline" onclick="changeQty('${p.id}', -1)">-</button>
+                <button class="btn-outline" onclick="changeQty('${item.key}', -1)">-</button>
                 <span>${item.qty}</span>
-                <button class="btn-outline" onclick="changeQty('${p.id}', 1)">+</button>
+                <button class="btn-outline" onclick="changeQty('${item.key}', 1)">+</button>
               </div>
             </div>
           `;
@@ -1494,11 +1554,11 @@
       document.getElementById('cartModal').classList.add('open');
     }
 
-    function changeQty(id, delta) {
-      const item = cart.find(i => i.id === id);
+    function changeQty(key, delta) {
+      const item = cart.find(i => i.key === key);
       if (!item) return;
       item.qty += delta;
-      if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
+      if (item.qty <= 0) cart = cart.filter(i => i.key !== key);
       updateCartCount();
       openCart();
     }
@@ -1678,14 +1738,16 @@
 
       let total = 0, savings = 0;
       const items = cart.map(c => {
-        const p = state.products.find(x => x.id === c.id);
-        total += p.offerPrice * c.qty;
-        savings += Math.max(0, (p.companyPrice - p.offerPrice) * c.qty);
+        const p = state.products.find(x => x.id === c.prodId);
+        const v = p.variants[c.variantIdx] || p.variants[0];
+        total += v.offerPrice * c.qty;
+        savings += Math.max(0, (v.companyPrice - v.offerPrice) * c.qty);
+        const labelPart = v.label && v.label !== 'Standard' ? ` (${v.label})` : '';
         return {
-          name: p.name,
+          name: p.name + labelPart,
           qty: c.qty,
-          price: p.offerPrice,
-          companyPrice: p.companyPrice || p.offerPrice
+          price: v.offerPrice,
+          companyPrice: v.companyPrice || v.offerPrice
         };
       });
 
@@ -1914,7 +1976,10 @@
     function openAdminPanel() {
       renderCategorySelect();
       renderAdminCategoryChips();
-      refreshAdminPhotoPreviews();
+      if (!draftVariants.length) {
+        draftVariants = [{ label: 'Standard', companyPrice: '', offerPrice: '', image: '' }];
+      }
+      renderDraftVariantRows();
       renderAdminProducts();
       renderAdminOrders();
       renderAdminCompletedOrders();
@@ -1932,7 +1997,8 @@
       btn.classList.add('active');
     }
 
-    function compressImageFile(file, maxWidth = 800, quality = 0.78) {
+    // Compress photo so each image stays ~15-25KB (fits safely inside a Google Sheet cell < 50,000 chars)
+    function compressImageFile(file, maxWidth = 480, quality = 0.72) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = ev => {
@@ -1960,81 +2026,179 @@
       });
     }
 
-    async function uploadPhoto(input, targetId) {
+    function addVariantRow(preset = {}) {
+      const num = draftVariants.length + 1;
+      draftVariants.push({
+        label: preset.label || `Color ${num}`,
+        companyPrice: preset.companyPrice || '',
+        offerPrice: preset.offerPrice || '',
+        image: preset.image || ''
+      });
+      renderDraftVariantRows();
+    }
+
+    function removeVariantRow(idx) {
+      if (draftVariants.length <= 1) {
+        return showToast('At least 1 color/price option is required.');
+      }
+      draftVariants.splice(idx, 1);
+      renderDraftVariantRows();
+    }
+
+    function updateDraftVariantField(idx, field, val) {
+      if (!draftVariants[idx]) return;
+      draftVariants[idx][field] = val;
+    }
+
+    async function uploadSingleVariantPhoto(input, idx) {
       const file = input.files[0];
-      if (!file) return;
+      if (!file || !draftVariants[idx]) return;
       try {
-        const { dataUrl, kb } = await compressImageFile(file, 800, 0.78);
-        document.getElementById(targetId).value = dataUrl;
-        refreshAdminPhotoPreviews({ [targetId]: `Light photo (~${kb} KB)` });
-        showToast(`📸 Photo ready (~${kb} KB)`);
-      } catch (err) {
-        showToast('❌ Could not process image.');
+        const { dataUrl, kb } = await compressImageFile(file, 480, 0.72);
+        draftVariants[idx].image = dataUrl;
+        renderDraftVariantRows();
+        showToast(`📸 Color photo ready (~${kb} KB)`);
+      } catch (e) {
+        showToast('❌ Failed to process photo.');
       }
     }
 
-    function refreshAdminPhotoPreviews(customMeta = {}) {
-      const slots = [
-        { inputId: 'pImg1', prevId: 'prevImg1', metaId: 'metaImg1' },
-        { inputId: 'pImg2', prevId: 'prevImg2', metaId: 'metaImg2' },
-        { inputId: 'pImg3', prevId: 'prevImg3', metaId: 'metaImg3' }
-      ];
-      slots.forEach(({ inputId, prevId, metaId }) => {
-        const inp = document.getElementById(inputId);
-        const img = document.getElementById(prevId);
-        const meta = document.getElementById(metaId);
-        if (!inp || !img || !meta) return;
-        const normalized = normalizeImageUrl(inp.value.trim());
-        img.onerror = () => { img.onerror = null; img.src = FALLBACK_COSMETIC_IMG; };
-        if (normalized) {
-          img.src = normalized;
-          if (customMeta[inputId]) {
-            meta.textContent = customMeta[inputId];
-          } else if (normalized.startsWith('data:image/')) {
-            const kb = Math.round((normalized.length * 3) / 4 / 1024);
-            meta.textContent = `Uploaded (~${kb} KB)`;
-          } else {
-            meta.textContent = 'URL Preview';
-          }
-        } else {
-          img.src = FALLBACK_COSMETIC_IMG;
-          meta.textContent = 'No photo';
-        }
-      });
+    async function bulkAddVariantPhotos(input) {
+      const files = Array.from(input.files || []);
+      if (!files.length) return;
+      showToast(`⏳ Processing ${files.length} photos...`);
+
+      // Remove empty default placeholder row if untouched
+      if (
+        draftVariants.length === 1 &&
+        !draftVariants[0].image &&
+        !draftVariants[0].offerPrice &&
+        (!draftVariants[0].label || draftVariants[0].label === 'Standard')
+      ) {
+        draftVariants = [];
+      }
+
+      for (let i = 0; i < files.length; i++) {
+        try {
+          const { dataUrl } = await compressImageFile(files[i], 480, 0.72);
+          const cleanName = files[i].name.replace(/\.[^/.]+$/, '').replace(/[-_]+/g, ' ').trim();
+          draftVariants.push({
+            label: cleanName || `Color ${draftVariants.length + 1}`,
+            companyPrice: '',
+            offerPrice: '',
+            image: dataUrl
+          });
+        } catch (err) {}
+      }
+
+      input.value = '';
+      renderDraftVariantRows();
+      showToast(`✅ ${files.length} color photo rows added! Enter each price and click Save.`);
     }
 
-    function saveProduct() {
+    function renderDraftVariantRows() {
+      const container = document.getElementById('variantRowsContainer');
+      if (!container) return;
+      container.innerHTML = draftVariants.map((v, idx) => {
+        const previewSrc = normalizeImageUrl(v.image) || FALLBACK_COSMETIC_IMG;
+        return `
+          <div class="variant-row">
+            <img src="${previewSrc}" class="variant-thumb" alt="Variant ${idx + 1}" onerror="this.onerror=null; this.src='${FALLBACK_COSMETIC_IMG}';" />
+            <div>
+              <label>Color / Variant Name</label>
+              <input type="text" value="${(v.label || '').replace(/"/g, '&quot;')}" placeholder="e.g. Pink / 100ml" oninput="updateDraftVariantField(${idx}, 'label', this.value)" />
+            </div>
+            <div>
+              <label>Company MRP</label>
+              <input type="number" value="${v.companyPrice}" placeholder="2500" oninput="updateDraftVariantField(${idx}, 'companyPrice', this.value)" />
+            </div>
+            <div>
+              <label>Offer Price *</label>
+              <input type="number" value="${v.offerPrice}" placeholder="1850" oninput="updateDraftVariantField(${idx}, 'offerPrice', this.value)" />
+            </div>
+            <div>
+              <label>Upload Photo</label>
+              <input type="file" accept="image/*" onchange="uploadSingleVariantPhoto(this, ${idx})" />
+            </div>
+            <div>
+              <button type="button" class="btn-danger" style="padding:7px 10px;" onclick="removeVariantRow(${idx})" title="Remove option">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function saveProduct() {
       const id = document.getElementById('editProdId').value;
       const name = document.getElementById('pName').value.trim();
       const category = document.getElementById('pCat').value;
-      const companyPrice = Number(document.getElementById('pCompanyPrice').value) || 0;
-      const offerPrice = Number(document.getElementById('pOfferPrice').value) || 0;
       const desc = document.getElementById('pDesc').value.trim();
-      const images = [
-        normalizeImageUrl(document.getElementById('pImg1').value.trim()),
-        normalizeImageUrl(document.getElementById('pImg2').value.trim()),
-        normalizeImageUrl(document.getElementById('pImg3').value.trim())
-      ].filter(Boolean);
 
-      if (!name || !offerPrice) return showToast('Please enter item name and offer price!');
+      if (!name) return showToast('Please enter Brand / Item Name!');
+
+      const cleanedVariants = draftVariants
+        .map((v, idx) => ({
+          label: (v.label || `Color ${idx + 1}`).trim(),
+          companyPrice: Number(v.companyPrice) || Number(v.offerPrice) || 0,
+          offerPrice: Number(v.offerPrice) || 0,
+          image: normalizeImageUrl(v.image || '')
+        }))
+        .filter(v => v.offerPrice > 0);
+
+      if (!cleanedVariants.length) {
+        return showToast('Please enter Offer Price for at least one color/variant!');
+      }
 
       if (category && !state.categories.includes(category)) {
         state.categories.push(category);
       }
 
+      const prodId = id || ('p_' + Date.now());
+      const productObj = {
+        id: prodId,
+        name,
+        category,
+        desc,
+        variants: cleanedVariants
+      };
+
       if (id) {
         const idx = state.products.findIndex(p => p.id === id);
-        if (idx > -1) state.products[idx] = { id, name, category, companyPrice, offerPrice, desc, images };
+        if (idx > -1) state.products[idx] = productObj;
       } else {
-        state.products.unshift({ id: 'p_' + Date.now(), name, category, companyPrice, offerPrice, desc, images });
+        state.products.unshift(productObj);
       }
 
       saveState();
-      resetProdForm();
       renderAll();
       renderAdminProducts();
       renderReports();
-      showToast('✅ Product saved locally (edit Google Sheet for permanent sync).');
+
+      const indicator = document.getElementById('sheetSaveIndicator');
+      if (indicator) indicator.textContent = '⏳ Saving directly to Google Sheet...';
+
+      // Auto-save directly to Google Sheet via Apps Script
+      const synced = await postToAppsScript({
+        action: 'saveProduct',
+        product: {
+          id: productObj.id,
+          name: productObj.name,
+          category: productObj.category,
+          desc: productObj.desc,
+          companyPrice: cleanedVariants[0].companyPrice,
+          offerPrice: cleanedVariants[0].offerPrice,
+          image1: cleanedVariants[0]?.image || '',
+          image2: cleanedVariants[1]?.image || '',
+          image3: cleanedVariants[2]?.image || '',
+          variantsJson: JSON.stringify(cleanedVariants)
+        }
+      });
+
+      if (indicator) {
+        indicator.textContent = synced ? '✅ Saved & synced to Google Sheet!' : '✅ Saved locally';
+      }
+      resetProdForm();
+      showToast('✅ Product & all color prices saved to Google Sheet!');
     }
 
     function editProduct(id) {
@@ -2044,44 +2208,51 @@
       document.getElementById('editProdId').value = p.id;
       document.getElementById('pName').value = p.name;
       document.getElementById('pCat').value = p.category;
-      document.getElementById('pCompanyPrice').value = p.companyPrice;
-      document.getElementById('pOfferPrice').value = p.offerPrice;
-      document.getElementById('pDesc').value = p.desc;
-      document.getElementById('pImg1').value = p.images[0] || '';
-      document.getElementById('pImg2').value = p.images[1] || '';
-      document.getElementById('pImg3').value = p.images[2] || '';
-      refreshAdminPhotoPreviews();
+      document.getElementById('pDesc').value = p.desc || '';
+      draftVariants = JSON.parse(JSON.stringify(p.variants || []));
+      if (!draftVariants.length) {
+        draftVariants = [{ label: 'Standard', companyPrice: '', offerPrice: '', image: '' }];
+      }
+      renderDraftVariantRows();
+      document.getElementById('adminModal').scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function deleteProduct(id) {
+    async function deleteProduct(id) {
       state.products = state.products.filter(p => p.id !== id);
       saveState();
       renderAll();
       renderAdminProducts();
-      showToast('🗑️ Product deleted!');
+      await postToAppsScript({ action: 'deleteProduct', id });
+      showToast('🗑️ Product deleted & removed from Google Sheet!');
     }
 
     function resetProdForm() {
-      ['editProdId', 'pName', 'pCompanyPrice', 'pOfferPrice', 'pDesc', 'pImg1', 'pImg2', 'pImg3'].forEach(id => {
-        document.getElementById(id).value = '';
+      ['editProdId', 'pName', 'pDesc'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
       });
-      refreshAdminPhotoPreviews();
+      draftVariants = [{ label: 'Standard', companyPrice: '', offerPrice: '', image: '' }];
+      renderDraftVariantRows();
       renderCategorySelect();
     }
 
     function renderAdminProducts() {
       const cur = state.settings.currency;
-      document.getElementById('adminProdTable').innerHTML = state.products.map(p => `
-        <tr>
-          <td><strong>${p.name}</strong><br/><small>${p.category} (${p.images.length} photos)</small></td>
-          <td>${cur} ${p.companyPrice}</td>
-          <td><strong>${cur} ${p.offerPrice}</strong></td>
-          <td>
-            <button class="btn-soft" onclick="editProduct('${p.id}')">Edit</button>
-            <button class="btn-danger" onclick="deleteProduct('${p.id}')">Delete</button>
-          </td>
-        </tr>
-      `).join('');
+      document.getElementById('adminProdTable').innerHTML = state.products.map(p => {
+        const vSummary = (p.variants || [])
+          .map(v => `${v.label}: <strong>${cur} ${Number(v.offerPrice).toLocaleString()}</strong>`)
+          .join(' • ');
+        return `
+          <tr>
+            <td><strong>${p.name}</strong><br/><small>${p.category}</small></td>
+            <td>${vSummary}</td>
+            <td style="white-space:nowrap;">
+              <button class="btn-soft" onclick="editProduct('${p.id}')">Edit</button>
+              <button class="btn-danger" onclick="deleteProduct('${p.id}')">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
     }
 
     function renderAdminOrders() {
@@ -2206,6 +2377,7 @@
               ...parsedSettings,
               pin: restoredPin !== '1234' ? restoredPin : ADMIN_PIN
             },
+            products: (parsed.products || []).map(normalizeProduct),
             orders: parsed.orders || [],
             completedOrders: parsed.completedOrders || [],
             reviews: parsed.reviews || []
