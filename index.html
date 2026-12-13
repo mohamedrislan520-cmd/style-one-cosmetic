@@ -179,6 +179,8 @@
       padding: 4px 8px;
       border-radius: 999px;
       z-index: 2;
+      max-width: 92%;
+      overflow-x: auto;
     }
     .thumbs img {
       width: 28px;
@@ -187,6 +189,7 @@
       object-fit: cover;
       cursor: pointer;
       border: 2px solid transparent;
+      flex-shrink: 0;
     }
     .thumbs img.active { border-color: var(--primary); }
 
@@ -268,17 +271,40 @@
       margin-top: 12px;
     }
     .lb-thumbs img {
-      width: 52px;
-      height: 52px;
+      width: 56px;
+      height: 56px;
       object-fit: cover;
       border-radius: 8px;
       cursor: pointer;
       border: 2px solid transparent;
-      opacity: 0.7;
+      opacity: 0.72;
     }
     .lb-thumbs img.active {
       border-color: #f472b6;
       opacity: 1;
+      transform: scale(1.05);
+    }
+    .lb-variant-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 10px;
+    }
+    .lb-var-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #1f2937;
+      color: #f9fafb;
+      border: 1px solid #4b5563;
+      cursor: pointer;
+    }
+    .lb-var-chip.active {
+      background: var(--primary);
+      border-color: #f472b6;
+      color: #fff;
     }
 
     .reviews-section { max-width: 1200px; margin: 28px auto 0; padding: 0 16px; }
@@ -533,9 +559,14 @@
       </div>
 
       <div class="lb-thumbs" id="lbThumbs"></div>
+      <div class="lb-variant-bar" id="lbVariants"></div>
 
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:14px;">
-        <strong id="lbPrice" style="color:#f472b6; font-size:16px;"></strong>
+        <div>
+          <strong id="lbPrice" style="color:#f472b6; font-size:17px;"></strong>
+          <span id="lbMrp" style="color:#9ca3af; font-size:13px; text-decoration:line-through; margin-left:6px;"></span>
+          <div id="lbSubInfo" style="color:#d1d5db; font-size:12px;"></div>
+        </div>
         <div style="display:flex; gap:8px;">
           <button class="btn-primary" id="lbAddBtn" type="button">➕ Add to Bag</button>
           <button class="btn-soft" id="lbOrderBtn" type="button">⚡ Order Now</button>
@@ -908,7 +939,8 @@
             'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&q=75',
             'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=600&q=75',
             'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=600&q=75'
-          ]
+          ],
+          variants: []
         },
         {
           id: 'p2',
@@ -921,7 +953,8 @@
             'https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&w=600&q=75',
             'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=600&q=75',
             'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=600&q=75'
-          ]
+          ],
+          variants: []
         },
         {
           id: 'p3',
@@ -934,7 +967,8 @@
             'https://images.unsplash.com/photo-1526947425960-945c6e72858f?auto=format&fit=crop&w=600&q=75',
             'https://images.unsplash.com/photo-1535585209827-a15fcbc4c7a0?auto=format&fit=crop&w=600&q=75',
             'https://images.unsplash.com/photo-1571781926291-c477ebfd024b?auto=format&fit=crop&w=600&q=75'
-          ]
+          ],
+          variants: []
         },
         {
           id: 'p4',
@@ -947,7 +981,8 @@
             'https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=600&q=75',
             'https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=600&q=75',
             'https://images.unsplash.com/photo-1523293182086-7651a899d37f?auto=format&fit=crop&w=600&q=75'
-          ]
+          ],
+          variants: []
         }
       ],
       orders: [],
@@ -992,13 +1027,29 @@
       return u;
     }
 
+    function parseSheetVariants(raw, baseOffer, baseCompany, fallbackImg) {
+      if (!raw) return [];
+      try {
+        const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        if (!Array.isArray(parsed)) return [];
+        return parsed.map((v, i) => ({
+          name: String(v.name || v.label || `Option ${i + 1}`).trim(),
+          offerPrice: Number(String(v.offerPrice || v.price || baseOffer).replace(/[^0-9.]/g, '')) || baseOffer,
+          companyPrice: Number(String(v.companyPrice || v.mrp || baseCompany || v.offerPrice || baseOffer).replace(/[^0-9.]/g, '')) || baseCompany,
+          image: normalizeImageUrl(v.image || v.img || fallbackImg || '')
+        }));
+      } catch (e) {
+        return [];
+      }
+    }
+
     let state = loadState();
     let cart = [];
     let selectedCategory = 'All';
     let activePhotoIdx = {};
     let activeBillOrder = null;
     let activeBillUrl = '';
-    let lightboxState = { prodId: null, images: [], index: 0 };
+    let lightboxState = { prodId: null, images: [], index: 0, variants: [], selectedVariantIdx: -1 };
 
     function loadState() {
       try {
@@ -1014,7 +1065,10 @@
             ...savedSettings,
             pin: (rawPin && rawPin !== '1234') ? rawPin : ADMIN_PIN
           };
-          parsed.products = parsed.products || DEFAULT_STATE.products;
+          parsed.products = (parsed.products || DEFAULT_STATE.products).map(p => ({
+            ...p,
+            variants: Array.isArray(p.variants) ? p.variants : []
+          }));
           parsed.orders = parsed.orders || [];
           parsed.completedOrders = parsed.completedOrders || [];
           parsed.reviews = parsed.reviews || DEFAULT_STATE.reviews;
@@ -1171,6 +1225,15 @@
           .map(u => normalizeImageUrl(u))
           .filter(Boolean);
 
+        const variants = parseSheetVariants(
+          row.variants || row.variantsJson || '',
+          offerPrice,
+          companyPrice,
+          images[0] || ''
+        );
+
+        const mergedImages = [...new Set([...images, ...variants.map(v => v.image).filter(Boolean)])];
+
         products.push({
           id: row.id || ('sheet_p_' + i),
           name: name || ('Product ' + i),
@@ -1178,7 +1241,8 @@
           companyPrice,
           offerPrice,
           desc: row.desc || row.description || 'Original cosmetic product from STYLE ONE COSMETIC & FANCY.',
-          images
+          images: mergedImages,
+          variants
         });
       }
 
@@ -1333,8 +1397,10 @@
     }
 
     function getProductImages(p) {
-      const normalizedImgs = (p.images && p.images.length) ? p.images.map(normalizeImageUrl).filter(Boolean) : [];
-      return normalizedImgs.length ? normalizedImgs : [FALLBACK_COSMETIC_IMG];
+      const varImgs = Array.isArray(p.variants) ? p.variants.map(v => normalizeImageUrl(v.image)).filter(Boolean) : [];
+      const baseImgs = (p.images && p.images.length) ? p.images.map(normalizeImageUrl).filter(Boolean) : [];
+      const merged = [...new Set([...baseImgs, ...varImgs])];
+      return merged.length ? merged : [FALLBACK_COSMETIC_IMG];
     }
 
     function renderProducts() {
@@ -1384,19 +1450,44 @@
       }).join('');
     }
 
+    function getActiveLightboxPricing() {
+      const p = state.products.find(x => x.id === lightboxState.prodId);
+      const cur = state.settings.currency || 'Rs.';
+      const currentSrc = lightboxState.images[lightboxState.index] || '';
+      const vars = Array.isArray(p && p.variants) ? p.variants : [];
+
+      let matchedVar = null;
+      if (lightboxState.selectedVariantIdx >= 0 && vars[lightboxState.selectedVariantIdx]) {
+        matchedVar = vars[lightboxState.selectedVariantIdx];
+      } else if (vars.length && currentSrc) {
+        matchedVar = vars.find(v => normalizeImageUrl(v.image) === currentSrc) || null;
+      }
+
+      const offerPrice = matchedVar ? (Number(matchedVar.offerPrice) || Number(p.offerPrice) || 0) : (Number(p && p.offerPrice) || 0);
+      const companyPrice = matchedVar ? (Number(matchedVar.companyPrice) || Number(p.companyPrice) || offerPrice) : (Number(p && p.companyPrice) || offerPrice);
+      const label = matchedVar ? matchedVar.name : `Photo ${lightboxState.index + 1} of ${lightboxState.images.length}`;
+
+      return { p, cur, offerPrice, companyPrice, label };
+    }
+
     function openPhotoViewer(prodId, startIdx = 0) {
       const p = state.products.find(x => x.id === prodId);
       if (!p) return;
       const imgs = getProductImages(p);
+      const safeIdx = Math.max(0, Math.min(startIdx, imgs.length - 1));
+      const vars = Array.isArray(p.variants) ? p.variants : [];
+      const currentImg = imgs[safeIdx] || '';
+      const foundVarIdx = vars.findIndex(v => normalizeImageUrl(v.image) === currentImg);
+
       lightboxState = {
         prodId: p.id,
         images: imgs,
-        index: Math.max(0, Math.min(startIdx, imgs.length - 1))
+        index: safeIdx,
+        variants: vars,
+        selectedVariantIdx: foundVarIdx
       };
 
-      const cur = state.settings.currency || 'Rs.';
       document.getElementById('lbTitle').textContent = p.name;
-      document.getElementById('lbPrice').textContent = `${cur} ${Number(p.offerPrice).toLocaleString()}`;
       document.getElementById('lbAddBtn').onclick = () => {
         addToCart(p.id);
         closeModal('photoViewerModal');
@@ -1410,8 +1501,22 @@
       document.getElementById('photoViewerModal').classList.add('open');
     }
 
+    function selectLightboxVariant(varIdx) {
+      const v = lightboxState.variants[varIdx];
+      if (!v) return;
+      lightboxState.selectedVariantIdx = varIdx;
+      const vImg = normalizeImageUrl(v.image);
+      if (vImg) {
+        const foundImgIdx = lightboxState.images.indexOf(vImg);
+        if (foundImgIdx >= 0) {
+          lightboxState.index = foundImgIdx;
+        }
+      }
+      renderLightboxStage();
+    }
+
     function renderLightboxStage() {
-      const { images, index } = lightboxState;
+      const { images, index, variants, selectedVariantIdx } = lightboxState;
       const imgEl = document.getElementById('lbMainImg');
       const src = images[index] || FALLBACK_COSMETIC_IMG;
       imgEl.onerror = () => { imgEl.onerror = null; imgEl.src = FALLBACK_COSMETIC_IMG; };
@@ -1426,11 +1531,30 @@
       thumbsEl.innerHTML = multi
         ? images.map((u, i) => `<img src="${u}" class="${i === index ? 'active' : ''}" onclick="setLightboxIndex(${i})" onerror="this.onerror=null; this.src='${FALLBACK_COSMETIC_IMG}';" />`).join('')
         : '';
+
+      const varBar = document.getElementById('lbVariants');
+      varBar.innerHTML = variants.length
+        ? variants.map((v, i) => `<button type="button" class="lb-var-chip ${i === selectedVariantIdx ? 'active' : ''}" onclick="selectLightboxVariant(${i})">${v.name} · ${state.settings.currency || 'Rs.'} ${Number(v.offerPrice).toLocaleString()}</button>`).join('')
+        : '';
+
+      const { cur, offerPrice, companyPrice, label } = getActiveLightboxPricing();
+      document.getElementById('lbPrice').textContent = `${cur} ${Number(offerPrice).toLocaleString()}`;
+      const mrpEl = document.getElementById('lbMrp');
+      if (companyPrice > offerPrice) {
+        mrpEl.style.display = 'inline';
+        mrpEl.textContent = `${cur} ${Number(companyPrice).toLocaleString()}`;
+      } else {
+        mrpEl.style.display = 'none';
+      }
+      document.getElementById('lbSubInfo').textContent = label;
     }
 
     function setLightboxIndex(i) {
       if (!lightboxState.images.length) return;
       lightboxState.index = (i + lightboxState.images.length) % lightboxState.images.length;
+      const currentSrc = lightboxState.images[lightboxState.index] || '';
+      const foundVarIdx = lightboxState.variants.findIndex(v => normalizeImageUrl(v.image) === currentSrc);
+      lightboxState.selectedVariantIdx = foundVarIdx;
       renderLightboxStage();
     }
 
@@ -2024,9 +2148,9 @@
 
       if (id) {
         const idx = state.products.findIndex(p => p.id === id);
-        if (idx > -1) state.products[idx] = { id, name, category, companyPrice, offerPrice, desc, images };
+        if (idx > -1) state.products[idx] = { ...state.products[idx], id, name, category, companyPrice, offerPrice, desc, images };
       } else {
-        state.products.unshift({ id: 'p_' + Date.now(), name, category, companyPrice, offerPrice, desc, images });
+        state.products.unshift({ id: 'p_' + Date.now(), name, category, companyPrice, offerPrice, desc, images, variants: [] });
       }
 
       saveState();
