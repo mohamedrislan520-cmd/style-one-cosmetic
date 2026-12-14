@@ -209,7 +209,7 @@
     .photo-slots-wrapper {
       grid-column: 1 / -1;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
       gap: 12px;
       margin-top: 4px;
     }
@@ -320,6 +320,15 @@
       background: var(--primary);
       border-color: #f472b6;
       color: #fff;
+    }
+    .lb-desc-box {
+      margin-top: 12px;
+      background: #1f2937;
+      border: 1px solid #374151;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: #f3f4f6;
     }
 
     .reviews-section { max-width: 1200px; margin: 28px auto 0; padding: 0 16px; }
@@ -466,6 +475,15 @@
       padding-bottom: 10px;
       margin-bottom: 12px;
     }
+    .bill-photo-preview {
+      width: 100%;
+      max-height: 440px;
+      object-fit: contain;
+      border-radius: 12px;
+      border: 1px solid #fbcfe8;
+      background: #fff;
+      display: block;
+    }
     .bill-link-box {
       margin-top: 12px;
       background: #f9fafb;
@@ -540,7 +558,7 @@
     <div class="hero-box">
       <div>
         <h2 id="heroHeading">STYLE ONE COSMETIC & FANCY — Special Discount Offers</h2>
-        <p id="heroSub">Order directly online at discounted prices lower than company MRP. Tap any photo to open full view & see photo-wise offer price.</p>
+        <p id="heroSub">Order directly online at discounted prices lower than company MRP. Tap any photo to open full view & see photo-wise description & offer price.</p>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn-primary" onclick="openCart()">🛒 Order Now & Accept</button>
@@ -588,6 +606,8 @@
 
       <div class="lb-thumbs" id="lbThumbs"></div>
       <div class="lb-variant-bar" id="lbVariants"></div>
+
+      <div class="lb-desc-box" id="lbPhotoDesc"></div>
 
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:14px;">
         <div>
@@ -688,25 +708,26 @@
         </div>
       </div>
       <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
-        <button class="btn-primary" onclick="acceptOrderOnPage()">✅ Accept Order & Create Bill</button>
+        <button class="btn-primary" onclick="acceptOrderOnPage()">✅ Accept Order & Create Bill Photo</button>
         <button class="btn-wa" onclick="shareCustomerLink()">🔗 Share Store Link on WhatsApp</button>
       </div>
       <div id="orderReceipt" style="display:none; margin-top:16px; background:#ecfdf5; border:1px solid #a7f3d0; padding:14px; border-radius:12px;"></div>
     </div>
   </div>
 
-  <!-- Bill Receipt Modal -->
+  <!-- Bill Photo & Short Link Receipt Modal -->
   <div class="overlay" id="billModal">
     <div class="modal" style="max-width:560px;">
       <div class="modal-head no-print">
-        <h3>🧾 Order Bill Receipt</h3>
+        <h3>🧾 Order Bill Photo</h3>
         <button class="btn-outline" onclick="closeModal('billModal')">✕</button>
       </div>
       <div id="billContent"></div>
       <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;">
-        <button class="btn-wa" id="billWaBtn" onclick="openBillInWhatsApp()">📲 Send Bill Link to Shop WhatsApp</button>
-        <button class="btn-soft" onclick="copyCurrentBillLink()">📋 Copy Bill Link</button>
-        <button class="btn-outline" onclick="window.print()">🖨️ Print / Save PDF</button>
+        <button class="btn-primary" onclick="downloadCurrentBillPhoto()">🖼️ Download Bill Photo</button>
+        <button class="btn-wa" id="billWaBtn" onclick="openBillInWhatsApp()">📲 Send Bill Link to WhatsApp</button>
+        <button class="btn-soft" onclick="copyCurrentBillLink()">📋 Copy Short Link</button>
+        <button class="btn-outline" onclick="window.print()">🖨️ Print</button>
       </div>
     </div>
   </div>
@@ -755,7 +776,7 @@
           <div class="cat-list-chips" id="adminCategoryChips"></div>
         </div>
 
-        <h4 id="formModeTitle" style="margin-bottom:10px;">➕ Add / Edit Product & Multiple Photos</h4>
+        <h4 id="formModeTitle" style="margin-bottom:10px;">➕ Add / Edit Product, Multiple Photos &amp; Photo Descriptions</h4>
         <input type="hidden" id="editProdId" />
         <div class="form-grid">
           <div>
@@ -775,13 +796,13 @@
             <input type="number" id="pOfferPrice" placeholder="1850" />
           </div>
           <div style="grid-column: 1 / -1;">
-            <label>Description</label>
-            <input type="text" id="pDesc" placeholder="Original product details..." />
+            <label>General Product Description (Fallback when photo has no separate description)</label>
+            <input type="text" id="pDesc" placeholder="General product details..." />
           </div>
 
           <!-- Dynamic Multiple Photos Container -->
           <div style="grid-column: 1 / -1; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:4px;">
-            <label style="margin-bottom:0; font-size:13px; color:#831843;">📸 Product Photos &amp; Options (<span id="photoSlotsCount">1</span> Photos)</label>
+            <label style="margin-bottom:0; font-size:13px; color:#831843;">📸 Product Photos, Options &amp; Photo-wise Descriptions (<span id="photoSlotsCount">1</span> Photos)</label>
             <button type="button" class="btn-soft" onclick="addPhotoSlot()">➕ Add More Photo / Option</button>
           </div>
           <div class="photo-slots-wrapper" id="dynamicPhotoSlots"></div>
@@ -808,7 +829,7 @@
       </div>
 
       <div id="tabOrders" class="tab-pane">
-        <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">View bill, send to WhatsApp, or click <strong>Complete</strong> to move into <strong>Completed Orders</strong>.</p>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">View bill photo, send link to WhatsApp, or click <strong>Complete</strong> to move into <strong>Completed Orders</strong>.</p>
         <table>
           <thead>
             <tr>
@@ -960,16 +981,16 @@
           category: 'Skincare',
           companyPrice: 3200,
           offerPrice: 2450,
-          desc: 'Tap photos or options to see separate price & discount.',
+          desc: 'Tap photos or options to see separate description, price & discount.',
           images: [
             'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&q=75',
             'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=600&q=75',
             'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=600&q=75'
           ],
           variants: [
-            { name: '30ml Pack', companyPrice: 3200, offerPrice: 2450, image: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&q=75' },
-            { name: '50ml Value', companyPrice: 4800, offerPrice: 3600, image: 'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=600&q=75' },
-            { name: '100ml Salon', companyPrice: 8500, offerPrice: 6200, image: 'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=600&q=75' }
+            { name: '30ml Pack', desc: 'Daily travel & starter size for glowing skin.', companyPrice: 3200, offerPrice: 2450, image: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&q=75' },
+            { name: '50ml Value', desc: 'Best value family pack with extra bright boost.', companyPrice: 4800, offerPrice: 3600, image: 'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=600&q=75' },
+            { name: '100ml Salon', desc: 'Large salon pack with maximum savings.', companyPrice: 8500, offerPrice: 6200, image: 'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=600&q=75' }
           ]
         }
       ],
@@ -994,6 +1015,7 @@
     let activePhotoIdx = {};
     let activeBillOrder = null;
     let activeBillUrl = '';
+    let activeBillPhotoDataUrl = '';
     let lightboxState = { prodId: null, images: [], index: 0, variants: [], selectedVariantIdx: -1 };
     let adminPhotoSlots = [];
 
@@ -1053,42 +1075,47 @@
         ? matchedVar.name
         : `Photo ${imgIndex + 1} Option`;
 
+      const photoDesc = (matchedVar && String(matchedVar.desc || '').trim())
+        || String(p.desc || '').trim()
+        || `${p.name} — ${label}`;
+
       const rawCompany = matchedVar && matchedVar.companyPrice ? matchedVar.companyPrice : p.companyPrice;
       const rawOffer = matchedVar && matchedVar.offerPrice ? matchedVar.offerPrice : p.offerPrice;
       const { company, offer, saveAmt, offPct } = getPriceInfo(rawCompany, rawOffer);
 
-      return { label, company, offer, saveAmt, offPct, matchedVar };
+      return { label, photoDesc, company, offer, saveAmt, offPct, matchedVar };
     }
 
-    /* === DYNAMIC MULTIPLE PHOTO SLOTS (UNLIMITED) === */
+    /* === DYNAMIC MULTIPLE PHOTO SLOTS WITH PHOTO DESCRIPTION === */
     function initAdminPhotoSlots(slotsData = null) {
       if (Array.isArray(slotsData) && slotsData.length > 0) {
         adminPhotoSlots = slotsData.map(s => ({
           img: s.img || '',
           opt: s.opt || '',
+          desc: s.desc || '',
           mrp: s.mrp || '',
           off: s.off || '',
           meta: s.img ? (String(s.img).startsWith('data:image/') ? `Uploaded (~${Math.round((s.img.length * 3) / 4 / 1024)} KB)` : 'URL Preview') : 'No photo'
         }));
       } else {
         adminPhotoSlots = [
-          { img: '', opt: '', mrp: '', off: '', meta: 'No photo' },
-          { img: '', opt: '', mrp: '', off: '', meta: 'No photo' },
-          { img: '', opt: '', mrp: '', off: '', meta: 'No photo' }
+          { img: '', opt: '', desc: '', mrp: '', off: '', meta: 'No photo' },
+          { img: '', opt: '', desc: '', mrp: '', off: '', meta: 'No photo' },
+          { img: '', opt: '', desc: '', mrp: '', off: '', meta: 'No photo' }
         ];
       }
       renderAdminPhotoSlots();
     }
 
     function addPhotoSlot() {
-      adminPhotoSlots.push({ img: '', opt: '', mrp: '', off: '', meta: 'No photo' });
+      adminPhotoSlots.push({ img: '', opt: '', desc: '', mrp: '', off: '', meta: 'No photo' });
       renderAdminPhotoSlots();
       showToast(`📸 Photo slot ${adminPhotoSlots.length} added!`);
     }
 
     function removePhotoSlot(index) {
       if (adminPhotoSlots.length <= 1) {
-        adminPhotoSlots[0] = { img: '', opt: '', mrp: '', off: '', meta: 'No photo' };
+        adminPhotoSlots[0] = { img: '', opt: '', desc: '', mrp: '', off: '', meta: 'No photo' };
       } else {
         adminPhotoSlots.splice(index, 1);
       }
@@ -1147,6 +1174,7 @@
               <input type="text" value="${String(slot.opt || '').replace(/"/g, '&quot;')}" placeholder="Option ${idx + 1} Name (e.g. Shade ${idx + 1})" oninput="updateSlotField(${idx}, 'opt', this.value)" />
               <input type="number" value="${slot.mrp || ''}" placeholder="Photo ${idx + 1} MRP" oninput="updateSlotField(${idx}, 'mrp', this.value)" />
               <input type="number" value="${slot.off || ''}" placeholder="Photo ${idx + 1} Offer Price" oninput="updateSlotField(${idx}, 'off', this.value)" />
+              <textarea rows="2" style="grid-column: 1 / -1;" placeholder="Photo ${idx + 1} Description (shown when selected)..." oninput="updateSlotField(${idx}, 'desc', this.value)">${String(slot.desc || '').replace(/</g, '&lt;')}</textarea>
             </div>
             <div class="photo-preview-row">
               <img id="dynPrevImg_${idx}" class="photo-thumb-preview" src="${normSrc}" alt="Preview ${idx + 1}" onerror="this.onerror=null; this.src='${FALLBACK_COSMETIC_IMG}';" />
@@ -1366,7 +1394,7 @@
         const imgs = getProductImages(p);
         const idx = Math.max(0, Math.min(activePhotoIdx[p.id] || 0, imgs.length - 1));
         const currentImg = imgs[idx] || FALLBACK_COSMETIC_IMG;
-        const { label, company, offer, saveAmt, offPct } = getPhotoPricing(p, idx);
+        const { label, photoDesc, company, offer, saveAmt, offPct } = getPhotoPricing(p, idx);
 
         return `
           <div class="card">
@@ -1383,7 +1411,7 @@
             <div class="card-body">
               <span class="cat-tag">${p.category}</span>
               <div class="card-title">${p.name}</div>
-              <div class="card-desc">${p.desc || ''}</div>
+              <div class="card-desc">${photoDesc}</div>
               <div class="photo-option-label">${label}</div>
               <div class="price-row">
                 <span class="offer-price">${cur} ${offer.toLocaleString()}</span>
@@ -1424,6 +1452,8 @@
       lightboxState.selectedVariantIdx = varIdx;
       if (varIdx >= 0 && varIdx < lightboxState.images.length) {
         lightboxState.index = varIdx;
+        activePhotoIdx[lightboxState.prodId] = varIdx;
+        renderProducts();
       }
       renderLightboxStage();
     }
@@ -1456,8 +1486,9 @@
         : '';
 
       const activeIdx = selectedVariantIdx >= 0 ? selectedVariantIdx : index;
-      const { label, company, offer, saveAmt, offPct } = getPhotoPricing(p, activeIdx);
+      const { label, photoDesc, company, offer, saveAmt, offPct } = getPhotoPricing(p, activeIdx);
 
+      document.getElementById('lbPhotoDesc').innerHTML = `<strong style="color:#f9a8d4;">${label} Description:</strong> ${photoDesc}`;
       document.getElementById('lbPrice').textContent = `${cur} ${offer.toLocaleString()}`;
       const mrpEl = document.getElementById('lbMrp');
       if (company > offer) {
@@ -1485,6 +1516,8 @@
       if (!lightboxState.images.length) return;
       lightboxState.index = (i + lightboxState.images.length) % lightboxState.images.length;
       lightboxState.selectedVariantIdx = lightboxState.index;
+      activePhotoIdx[lightboxState.prodId] = lightboxState.index;
+      renderProducts();
       renderLightboxStage();
     }
 
@@ -1593,62 +1626,153 @@
       );
     }
 
-    function encodeBillPayload(order) {
-      const compact = {
-        id: order.id,
-        date: order.date,
-        customer: order.customer,
-        phone: order.phone,
-        address: order.address,
-        items: (order.items || []).map(i => ({ n: i.name, q: i.qty, p: i.price, m: i.companyPrice || i.price })),
-        total: order.total,
-        savings: order.savings || 0,
-        status: order.status || 'Pending'
-      };
-      const bytes = new TextEncoder().encode(JSON.stringify(compact));
-      let bin = '';
-      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    /* === SHORT LINK & BILL PHOTO GENERATOR === */
+    function buildShortBillUrl(order) {
+      const base = `${window.location.origin}${window.location.pathname}`;
+      return `${base}?order=${encodeURIComponent(order.id)}`;
     }
 
-    function decodeBillPayload(token) {
-      try {
-        let b64 = String(token || '').replace(/-/g, '+').replace(/_/g, '/');
-        while (b64.length % 4) b64 += '=';
-        const bin = atob(b64);
-        const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        const obj = JSON.parse(new TextDecoder().decode(bytes));
-        return {
-          id: obj.id || 'ORD-BILL',
-          date: obj.date || '',
-          customer: obj.customer || '',
-          phone: obj.phone || '',
-          address: obj.address || '',
-          items: (obj.items || []).map(i => ({
-            name: i.n || i.name || '',
-            qty: Number(i.q || i.qty || 1),
-            price: Number(i.p || i.price || 0),
-            companyPrice: Number(i.m || i.companyPrice || i.p || i.price || 0)
-          })),
-          total: Number(obj.total || 0),
-          savings: Number(obj.savings || 0),
-          status: obj.status || 'Pending'
-        };
-      } catch (err) {
-        return null;
+    function wrapCanvasText(ctx, text, maxWidth) {
+      const words = String(text || '').split(/\s+/);
+      const lines = [];
+      let current = '';
+      for (const word of words) {
+        const testLine = current ? `${current} ${word}` : word;
+        if (ctx.measureText(testLine).width > maxWidth && current) {
+          lines.push(current);
+          current = word;
+        } else {
+          current = testLine;
+        }
       }
+      if (current) lines.push(current);
+      return lines.length ? lines : [''];
     }
 
-    function buildBillUrl(order) {
-      return `${window.location.origin}${window.location.pathname}?bill=${encodeURIComponent(encodeBillPayload(order))}`;
+    function generateBillPhotoDataUrl(order) {
+      const s = state.settings;
+      const cur = s.currency || 'Rs.';
+      const items = order.items || [];
+      const width = 760;
+      const rowHeight = 44;
+      const height = 430 + Math.max(1, items.length) * rowHeight;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+
+      // Background
+      ctx.fillStyle = '#fffbfc';
+      ctx.fillRect(0, 0, width, height);
+
+      // Top Header Banner
+      ctx.fillStyle = '#be185d';
+      ctx.fillRect(0, 0, width, 112);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 26px "Segoe UI", Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(s.shopName || 'STYLE ONE COSMETIC & FANCY', width / 2, 46);
+
+      ctx.font = '15px "Segoe UI", Arial, sans-serif';
+      ctx.fillStyle = '#fce7f3';
+      ctx.fillText(`${s.address || ''}  •  Tel: ${s.phone || ''}`, width / 2, 78);
+
+      // Order Meta
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#1f2937';
+      ctx.font = 'bold 16px "Segoe UI", Arial, sans-serif';
+      ctx.fillText(`Bill / Order ID: ${order.id}`, 36, 146);
+
+      ctx.textAlign = 'right';
+      ctx.font = '14px "Segoe UI", Arial, sans-serif';
+      ctx.fillStyle = '#6b7280';
+      ctx.fillText(`${order.date || ''}`, width - 36, 146);
+
+      // Customer Card
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#fdf2f8';
+      ctx.fillRect(36, 162, width - 72, 86);
+      ctx.strokeStyle = '#fbcfe8';
+      ctx.strokeRect(36, 162, width - 72, 86);
+
+      ctx.fillStyle = '#831843';
+      ctx.font = 'bold 15px "Segoe UI", Arial, sans-serif';
+      ctx.fillText(`Customer: ${order.customer || '-'}   |   Phone: ${order.phone || '-'}`, 50, 190);
+
+      ctx.fillStyle = '#374151';
+      ctx.font = '13.5px "Segoe UI", Arial, sans-serif';
+      const addrLines = wrapCanvasText(ctx, `Address / Location: ${order.address || 'Pickup / Not specified'}`, width - 100);
+      ctx.fillText(addrLines[0] || '', 50, 216);
+      if (addrLines[1]) ctx.fillText(addrLines[1], 50, 236);
+
+      // Table Header
+      let y = 276;
+      ctx.fillStyle = '#831843';
+      ctx.fillRect(36, y, width - 72, 34);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 14px "Segoe UI", Arial, sans-serif';
+      ctx.fillText('Item Name & Qty', 50, y + 22);
+      ctx.textAlign = 'right';
+      ctx.fillText('Amount', width - 50, y + 22);
+
+      // Items
+      y += 34;
+      ctx.font = '14px "Segoe UI", Arial, sans-serif';
+      items.forEach((item, idx) => {
+        const lineY = y + idx * rowHeight;
+        if (idx % 2 === 1) {
+          ctx.fillStyle = '#fff5f8';
+          ctx.fillRect(36, lineY, width - 72, rowHeight);
+        }
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#1f2937';
+        const lineAmt = (Number(item.price) || 0) * (Number(item.qty) || 1);
+        const itemText = wrapCanvasText(ctx, `${item.name}  (×${item.qty})`, width - 220)[0];
+        ctx.fillText(itemText, 50, lineY + 27);
+
+        ctx.textAlign = 'right';
+        ctx.font = 'bold 14px "Segoe UI", Arial, sans-serif';
+        ctx.fillText(`${cur} ${lineAmt.toLocaleString()}`, width - 50, lineY + 27);
+        ctx.font = '14px "Segoe UI", Arial, sans-serif';
+      });
+
+      const summaryY = y + Math.max(1, items.length) * rowHeight + 16;
+      ctx.strokeStyle = '#e5e7eb';
+      ctx.beginPath();
+      ctx.moveTo(36, summaryY);
+      ctx.lineTo(width - 36, summaryY);
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#15803d';
+      ctx.font = 'bold 15px "Segoe UI", Arial, sans-serif';
+      ctx.fillText('Discount Savings:', 50, summaryY + 28);
+      ctx.textAlign = 'right';
+      ctx.fillText(`${cur} ${Number(order.savings || 0).toLocaleString()}`, width - 50, summaryY + 28);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#be185d';
+      ctx.font = 'bold 21px "Segoe UI", Arial, sans-serif';
+      ctx.fillText('Final Bill Total:', 50, summaryY + 64);
+      ctx.textAlign = 'right';
+      ctx.fillText(`${cur} ${Number(order.total || 0).toLocaleString()}`, width - 50, summaryY + 64);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#6b7280';
+      ctx.font = '13px "Segoe UI", Arial, sans-serif';
+      ctx.fillText('Thank you for shopping with STYLE ONE COSMETIC & FANCY!', width / 2, height - 24);
+
+      return canvas.toDataURL('image/png');
     }
 
     function renderBillModal(order) {
       const cur = state.settings.currency || 'Rs.';
       const s = state.settings;
       activeBillOrder = order;
-      activeBillUrl = buildBillUrl(order);
+      activeBillUrl = buildShortBillUrl(order);
+      activeBillPhotoDataUrl = generateBillPhotoDataUrl(order);
 
       const itemsRows = (order.items || []).map(i => {
         const lineTotal = (Number(i.price) || 0) * (Number(i.qty) || 1);
@@ -1666,6 +1790,11 @@
 
       document.getElementById('billContent').innerHTML = `
         <div class="bill-sheet">
+          <div style="margin-bottom:14px;">
+            <div style="font-size:12.5px; font-weight:700; color:#831843; margin-bottom:6px;">📸 Generated Bill Photo:</div>
+            <img src="${activeBillPhotoDataUrl}" alt="Bill Photo ${order.id}" class="bill-photo-preview" />
+          </div>
+
           <div class="bill-title-box">
             <h3 style="color:#831843; font-size:18px;">${s.shopName}</h3>
             <p style="font-size:12px; color:#6b7280;">${s.address} • 📞 ${s.phone}</p>
@@ -1696,12 +1825,21 @@
             </div>
           </div>
           <div class="bill-link-box">
-            <strong>Bill Link:</strong><br/>
+            <strong>Short Bill Link:</strong><br/>
             <a href="${activeBillUrl}" target="_blank" style="color:#be185d; font-weight:600;">${activeBillUrl}</a>
           </div>
         </div>
       `;
       document.getElementById('billModal').classList.add('open');
+    }
+
+    function downloadCurrentBillPhoto() {
+      if (!activeBillPhotoDataUrl || !activeBillOrder) return;
+      const a = document.createElement('a');
+      a.href = activeBillPhotoDataUrl;
+      a.download = `${activeBillOrder.id}_Bill.png`;
+      a.click();
+      showToast('🖼️ Bill photo downloaded!');
     }
 
     function openBillById(orderId, fromCompleted = false) {
@@ -1718,20 +1856,26 @@
         .join('\n');
 
       return [
-        `*${state.settings.shopName} — BILL RECEIPT*`,
+        `*${state.settings.shopName} — ORDER BILL*`,
         `Order ID: *${order.id}*`,
         `Customer: ${order.customer} (${order.phone})`,
         order.address ? `Address/Location: ${order.address}` : '',
         `\n*Items:*`,
         itemLines,
-        `\nDiscount Savings: *${cur} ${Number(order.savings || 0).toLocaleString()}*`,
-        `Final Total: *${cur} ${Number(order.total || 0).toLocaleString()}*`,
-        `\n*Bill Link:*\n${billUrl}`
+        `\nSavings: *${cur} ${Number(order.savings || 0).toLocaleString()}*`,
+        `Total: *${cur} ${Number(order.total || 0).toLocaleString()}*`,
+        `\nBill Link: ${billUrl}`
       ].filter(Boolean).join('\n');
     }
 
     function openBillInWhatsApp() {
       if (!activeBillOrder || !activeBillUrl) return;
+      if (activeBillPhotoDataUrl) {
+        const a = document.createElement('a');
+        a.href = activeBillPhotoDataUrl;
+        a.download = `${activeBillOrder.id}_Bill.png`;
+        a.click();
+      }
       const waNum = String(state.settings.whatsapp || '94707333001').replace(/\D/g, '');
       window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(composeBillWhatsAppMessage(activeBillOrder, activeBillUrl))}`, '_blank');
     }
@@ -1739,7 +1883,7 @@
     function copyCurrentBillLink() {
       if (!activeBillUrl) return;
       if (navigator.clipboard) navigator.clipboard.writeText(activeBillUrl);
-      showToast('📋 Bill link copied!');
+      showToast('📋 Short bill link copied!');
     }
 
     async function acceptOrderOnPage() {
@@ -1797,20 +1941,21 @@
       cart = [];
       updateCartCount();
 
-      const billUrl = buildBillUrl(order);
+      const billUrl = buildShortBillUrl(order);
+      const billPhotoUrl = generateBillPhotoDataUrl(order);
       const waNum = String(state.settings.whatsapp || '94707333001').replace(/\D/g, '');
       const rec = document.getElementById('orderReceipt');
       rec.style.display = 'block';
       rec.innerHTML = `
-        <strong>✅ Order Accepted &amp; Saved to Cloud!</strong><br/>
-        Order ID: <strong>${order.id}</strong><br/>
-        Discount Savings: <strong>${state.settings.currency} ${order.savings.toLocaleString()}</strong> • Total: <strong>${state.settings.currency} ${order.total.toLocaleString()}</strong><br/>
+        <strong>✅ Order Accepted &amp; Bill Photo Ready!</strong><br/>
+        Order ID: <strong>${order.id}</strong> • Short Link: <a href="${billUrl}" target="_blank" style="color:#be185d; font-weight:600;">${billUrl}</a><br/>
+        <img src="${billPhotoUrl}" alt="Order Bill" style="max-width:260px; width:100%; border-radius:10px; border:1px solid #a7f3d0; margin-top:10px; display:block;" />
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
-          <button class="btn-primary" type="button" onclick="openBillById('${order.id}', false)">🧾 Open Bill Link</button>
-          <a class="btn btn-wa" href="https://wa.me/${waNum}?text=${encodeURIComponent(composeBillWhatsAppMessage(order, billUrl))}" target="_blank">📲 Send Bill to WhatsApp</a>
+          <button class="btn-primary" type="button" onclick="openBillById('${order.id}', false)">🧾 View Bill &amp; Photo</button>
+          <a class="btn btn-wa" href="https://wa.me/${waNum}?text=${encodeURIComponent(composeBillWhatsAppMessage(order, billUrl))}" target="_blank">📲 Send to WhatsApp</a>
         </div>
       `;
-      showToast('✅ Order accepted & bill ready!');
+      showToast('✅ Order accepted & bill photo generated!');
     }
 
     async function completeOrder(orderId) {
@@ -1966,50 +2111,10 @@
 
     function shareCustomerLink() {
       const base = window.location.origin + window.location.pathname;
-      let shareUrl = base;
-      if (cart && cart.length > 0) {
-        const compactBag = cart.map(i => ({
-          id: i.id,
-          name: i.name,
-          price: i.price,
-          companyPrice: i.companyPrice || i.price,
-          qty: i.qty || 1
-        }));
-        const bytes = new TextEncoder().encode(JSON.stringify(compactBag));
-        let bin = '';
-        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-        const token = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-        shareUrl = `${base}?bag=${encodeURIComponent(token)}`;
-      }
-      if (navigator.clipboard) navigator.clipboard.writeText(shareUrl);
+      if (navigator.clipboard) navigator.clipboard.writeText(base);
       const waNum = String(state.settings.whatsapp || '').replace(/\D/g, '');
-      showToast('🔗 Customer link copied! Opening WhatsApp...');
-      window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(shareUrl)}`, '_blank');
-    }
-
-    function checkSharedBagParam() {
-      const token = new URLSearchParams(window.location.search).get('bag');
-      if (!token) return;
-      try {
-        let b64 = String(token).replace(/-/g, '+').replace(/_/g, '/');
-        while (b64.length % 4) b64 += '=';
-        const bin = atob(b64);
-        const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        const parsed = JSON.parse(new TextDecoder().decode(bytes));
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          cart = parsed.map((item, idx) => ({
-            key: `${item.id || 'item'}__${idx}`,
-            id: item.id,
-            name: item.name,
-            price: Number(item.price) || 0,
-            companyPrice: Number(item.companyPrice || item.price) || 0,
-            qty: Number(item.qty) || 1
-          }));
-          updateCartCount();
-          showToast('🛍️ Shared bag items loaded!');
-        }
-      } catch (e) {}
+      showToast('🔗 Short store link copied! Opening WhatsApp...');
+      window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(base)}`, '_blank');
     }
 
     function openAdminGate() {
@@ -2086,15 +2191,17 @@
       const cleanedSlots = adminPhotoSlots.map(s => ({
         img: normalizeImageUrl(String(s.img || '').trim()),
         opt: String(s.opt || '').trim(),
+        desc: String(s.desc || '').trim(),
         mrp: Number(s.mrp) || 0,
         off: Number(s.off) || 0
       }));
 
       const images = cleanedSlots.map(s => s.img).filter(Boolean);
       const variants = cleanedSlots
-        .filter(s => s.img || s.opt || s.off > 0 || s.mrp > 0)
+        .filter(s => s.img || s.opt || s.desc || s.off > 0 || s.mrp > 0)
         .map((s, idx) => ({
           name: s.opt || `Option ${idx + 1}`,
+          desc: s.desc || desc || '',
           companyPrice: s.mrp || companyPrice || s.off || offerPrice,
           offerPrice: s.off || offerPrice || s.mrp,
           image: s.img || images[0] || ''
@@ -2102,6 +2209,7 @@
 
       const finalOffer = offerPrice || (variants[0] && variants[0].offerPrice) || 0;
       const finalCompany = companyPrice || (variants[0] && variants[0].companyPrice) || finalOffer;
+      const finalDesc = desc || (variants.find(v => v.desc) && variants.find(v => v.desc).desc) || '';
 
       if (!name || !finalOffer) return showToast('Please enter item name and offer price!');
       if (category && !state.categories.includes(category)) state.categories.push(category);
@@ -2112,7 +2220,7 @@
         category,
         companyPrice: finalCompany,
         offerPrice: finalOffer,
-        desc,
+        desc: finalDesc,
         images,
         variants
       };
@@ -2151,7 +2259,7 @@
       renderAll();
       renderAdminProducts();
       renderReports();
-      showToast('✅ Product saved to Cloud!');
+      showToast('✅ Product & photo descriptions saved to Cloud!');
     }
 
     function editProduct(id) {
@@ -2173,6 +2281,7 @@
         slots.push({
           img: imgs[i] || (vars[i] && vars[i].image) || '',
           opt: (vars[i] && vars[i].name) || '',
+          desc: (vars[i] && vars[i].desc) || '',
           mrp: (vars[i] && vars[i].companyPrice) || '',
           off: (vars[i] && vars[i].offerPrice) || ''
         });
@@ -2225,7 +2334,7 @@
           <td><strong>${cur} ${Number(o.total || 0).toLocaleString()}</strong></td>
           <td><span class="status-pending">Pending</span></td>
           <td style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="btn-soft" onclick="openBillById('${o.id}', false)">🧾 Bill</button>
+            <button class="btn-soft" onclick="openBillById('${o.id}', false)">🧾 Bill Photo</button>
             <button class="btn-success" onclick="completeOrder('${o.id}')">✅ Complete</button>
           </td>
         </tr>
@@ -2242,7 +2351,7 @@
           <td><strong>${cur} ${Number(o.total || 0).toLocaleString()}</strong></td>
           <td><span class="status-completed">Completed</span><br/><small>${o.completedAt || ''}</small></td>
           <td style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="btn-soft" onclick="openBillById('${o.id}', true)">🧾 Bill</button>
+            <button class="btn-soft" onclick="openBillById('${o.id}', true)">🧾 Bill Photo</button>
             <button class="btn-outline" onclick="reopenOrder('${o.id}')">↩️ Move to Active</button>
           </td>
         </tr>
@@ -2355,19 +2464,17 @@
       document.getElementById(id).classList.remove('open');
     }
 
-    function checkBillQueryParam() {
-      const billToken = new URLSearchParams(window.location.search).get('bill');
-      if (billToken) {
-        const decoded = decodeBillPayload(billToken);
-        if (decoded) setTimeout(() => renderBillModal(decoded), 150);
-      }
+    function checkOrderQueryParam() {
+      const orderId = new URLSearchParams(window.location.search).get('order');
+      if (!orderId) return;
+      const found = [...state.orders, ...state.completedOrders].find(o => String(o.id) === String(orderId));
+      if (found) setTimeout(() => renderBillModal(found), 250);
     }
 
     initAdminPhotoSlots();
     renderAll();
-    checkSharedBagParam();
-    checkBillQueryParam();
-    loadFromCloud(false);
+    checkOrderQueryParam();
+    loadFromCloud(false).then(() => checkOrderQueryParam());
   </script>
 </body>
 </html>
