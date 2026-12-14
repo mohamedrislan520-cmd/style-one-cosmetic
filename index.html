@@ -176,7 +176,7 @@
       transform: translateX(-50%);
       display: flex;
       gap: 6px;
-      background: rgba(255,255,255,0.9);
+      background: rgba(255,255,255,0.92);
       padding: 4px 8px;
       border-radius: 999px;
       z-index: 2;
@@ -205,11 +205,26 @@
     .save-tag { font-size: 11.5px; color: #15803d; font-weight: 700; margin-bottom: 10px; }
     .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
+    /* Dynamic Photo Slots in Admin */
+    .photo-slots-wrapper {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 12px;
+      margin-top: 4px;
+    }
     .photo-slot {
       background: #fffbfc;
       border: 1px solid #f3e8ee;
       border-radius: 12px;
       padding: 10px;
+      position: relative;
+    }
+    .photo-slot-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
     }
     .photo-preview-row {
       display: flex;
@@ -554,7 +569,7 @@
     const DEFAULT_CATEGORIES = ['Skincare', 'Makeup', 'Haircare', 'Fragrances'];
   </script>
 
-  <!-- Customer Photo Open / Lightbox Modal (Photo-wise Price & Variant Switch) -->
+  <!-- Customer Photo Open / Lightbox Modal -->
   <div class="overlay" id="photoViewerModal" onclick="if(event.target===this) closeModal('photoViewerModal')">
     <div class="modal lightbox-modal">
       <div class="modal-head" style="border-bottom-color:#374151; margin-bottom:12px;">
@@ -645,7 +660,7 @@
     </div>
   </footer>
 
-  <!-- Cart / Order & Accept Modal with Live Location -->
+  <!-- Cart / Order & Accept Modal -->
   <div class="overlay" id="cartModal">
     <div class="modal">
       <div class="modal-head">
@@ -712,7 +727,7 @@
     </div>
   </div>
 
-  <!-- MTM Rislan 7-Tab Admin Panel -->
+  <!-- MTM Rislan Admin Panel -->
   <div class="overlay" id="adminModal">
     <div class="modal" style="max-width:960px;">
       <div class="modal-head">
@@ -740,7 +755,7 @@
           <div class="cat-list-chips" id="adminCategoryChips"></div>
         </div>
 
-        <h4 id="formModeTitle" style="margin-bottom:10px;">➕ Add / Edit Product & Photo-wise Prices</h4>
+        <h4 id="formModeTitle" style="margin-bottom:10px;">➕ Add / Edit Product & Multiple Photos</h4>
         <input type="hidden" id="editProdId" />
         <div class="form-grid">
           <div>
@@ -759,59 +774,22 @@
             <label>Default Discount Offer Price</label>
             <input type="number" id="pOfferPrice" placeholder="1850" />
           </div>
-
-          <div class="photo-slot">
-            <label>Photo 1 (URL or Light Upload)</label>
-            <input type="text" id="pImg1" placeholder="https://..." oninput="refreshAdminPhotoPreviews()" />
-            <input type="file" accept="image/*" onchange="uploadPhoto(this, 'pImg1')" style="margin-top:6px;" />
-            <div class="form-grid" style="margin-top:6px; gap:6px;">
-              <input type="text" id="pOpt1" placeholder="Option 1 Name (e.g. 30ml / Shade 1)" />
-              <input type="number" id="pMrp1" placeholder="Photo 1 MRP" />
-              <input type="number" id="pOff1" placeholder="Photo 1 Offer Price" />
-            </div>
-            <div class="photo-preview-row">
-              <img id="prevImg1" class="photo-thumb-preview" src="" alt="Preview 1" />
-              <small id="metaImg1" style="color:var(--muted);">No photo</small>
-            </div>
-          </div>
-
-          <div class="photo-slot">
-            <label>Photo 2 (URL or Light Upload)</label>
-            <input type="text" id="pImg2" placeholder="https://..." oninput="refreshAdminPhotoPreviews()" />
-            <input type="file" accept="image/*" onchange="uploadPhoto(this, 'pImg2')" style="margin-top:6px;" />
-            <div class="form-grid" style="margin-top:6px; gap:6px;">
-              <input type="text" id="pOpt2" placeholder="Option 2 Name (e.g. 50ml / Shade 2)" />
-              <input type="number" id="pMrp2" placeholder="Photo 2 MRP" />
-              <input type="number" id="pOff2" placeholder="Photo 2 Offer Price" />
-            </div>
-            <div class="photo-preview-row">
-              <img id="prevImg2" class="photo-thumb-preview" src="" alt="Preview 2" />
-              <small id="metaImg2" style="color:var(--muted);">No photo</small>
-            </div>
-          </div>
-
-          <div class="photo-slot">
-            <label>Photo 3 (URL or Light Upload)</label>
-            <input type="text" id="pImg3" placeholder="https://..." oninput="refreshAdminPhotoPreviews()" />
-            <input type="file" accept="image/*" onchange="uploadPhoto(this, 'pImg3')" style="margin-top:6px;" />
-            <div class="form-grid" style="margin-top:6px; gap:6px;">
-              <input type="text" id="pOpt3" placeholder="Option 3 Name (e.g. 100ml / Shade 3)" />
-              <input type="number" id="pMrp3" placeholder="Photo 3 MRP" />
-              <input type="number" id="pOff3" placeholder="Photo 3 Offer Price" />
-            </div>
-            <div class="photo-preview-row">
-              <img id="prevImg3" class="photo-thumb-preview" src="" alt="Preview 3" />
-              <small id="metaImg3" style="color:var(--muted);">No photo</small>
-            </div>
-          </div>
-
-          <div>
+          <div style="grid-column: 1 / -1;">
             <label>Description</label>
             <input type="text" id="pDesc" placeholder="Original product details..." />
           </div>
+
+          <!-- Dynamic Multiple Photos Container -->
+          <div style="grid-column: 1 / -1; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:4px;">
+            <label style="margin-bottom:0; font-size:13px; color:#831843;">📸 Product Photos &amp; Options (<span id="photoSlotsCount">1</span> Photos)</label>
+            <button type="button" class="btn-soft" onclick="addPhotoSlot()">➕ Add More Photo / Option</button>
+          </div>
+          <div class="photo-slots-wrapper" id="dynamicPhotoSlots"></div>
         </div>
-        <div style="margin-top:12px; display:flex; gap:8px;">
+
+        <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn-primary" onclick="saveProduct()">💾 Save Product to Cloud</button>
+          <button class="btn-soft" type="button" onclick="addPhotoSlot()">➕ Add Photo</button>
           <button class="btn-outline" onclick="resetProdForm()">Clear</button>
         </div>
 
@@ -1017,6 +995,7 @@
     let activeBillOrder = null;
     let activeBillUrl = '';
     let lightboxState = { prodId: null, images: [], index: 0, variants: [], selectedVariantIdx: -1 };
+    let adminPhotoSlots = [];
 
     function loadState() {
       try {
@@ -1079,6 +1058,103 @@
       const { company, offer, saveAmt, offPct } = getPriceInfo(rawCompany, rawOffer);
 
       return { label, company, offer, saveAmt, offPct, matchedVar };
+    }
+
+    /* === DYNAMIC MULTIPLE PHOTO SLOTS (UNLIMITED) === */
+    function initAdminPhotoSlots(slotsData = null) {
+      if (Array.isArray(slotsData) && slotsData.length > 0) {
+        adminPhotoSlots = slotsData.map(s => ({
+          img: s.img || '',
+          opt: s.opt || '',
+          mrp: s.mrp || '',
+          off: s.off || '',
+          meta: s.img ? (String(s.img).startsWith('data:image/') ? `Uploaded (~${Math.round((s.img.length * 3) / 4 / 1024)} KB)` : 'URL Preview') : 'No photo'
+        }));
+      } else {
+        adminPhotoSlots = [
+          { img: '', opt: '', mrp: '', off: '', meta: 'No photo' },
+          { img: '', opt: '', mrp: '', off: '', meta: 'No photo' },
+          { img: '', opt: '', mrp: '', off: '', meta: 'No photo' }
+        ];
+      }
+      renderAdminPhotoSlots();
+    }
+
+    function addPhotoSlot() {
+      adminPhotoSlots.push({ img: '', opt: '', mrp: '', off: '', meta: 'No photo' });
+      renderAdminPhotoSlots();
+      showToast(`📸 Photo slot ${adminPhotoSlots.length} added!`);
+    }
+
+    function removePhotoSlot(index) {
+      if (adminPhotoSlots.length <= 1) {
+        adminPhotoSlots[0] = { img: '', opt: '', mrp: '', off: '', meta: 'No photo' };
+      } else {
+        adminPhotoSlots.splice(index, 1);
+      }
+      renderAdminPhotoSlots();
+    }
+
+    function updateSlotField(index, field, value) {
+      if (!adminPhotoSlots[index]) return;
+      adminPhotoSlots[index][field] = value;
+      if (field === 'img') {
+        const norm = normalizeImageUrl(value);
+        adminPhotoSlots[index].meta = norm
+          ? (norm.startsWith('data:image/') ? `Uploaded (~${Math.round((norm.length * 3) / 4 / 1024)} KB)` : 'URL Preview')
+          : 'No photo';
+        const prevImg = document.getElementById(`dynPrevImg_${index}`);
+        const prevMeta = document.getElementById(`dynMetaImg_${index}`);
+        if (prevImg) {
+          prevImg.onerror = () => { prevImg.onerror = null; prevImg.src = FALLBACK_COSMETIC_IMG; };
+          prevImg.src = norm || FALLBACK_COSMETIC_IMG;
+        }
+        if (prevMeta) prevMeta.textContent = adminPhotoSlots[index].meta;
+      }
+    }
+
+    async function uploadDynamicSlotPhoto(input, index) {
+      const file = input.files[0];
+      if (!file || !adminPhotoSlots[index]) return;
+      try {
+        const { dataUrl, kb } = await compressImageFile(file, 800, 0.78);
+        adminPhotoSlots[index].img = dataUrl;
+        adminPhotoSlots[index].meta = `Light photo (~${kb} KB)`;
+        renderAdminPhotoSlots();
+        showToast(`📸 Photo ${index + 1} ready (~${kb} KB)`);
+      } catch (err) {
+        showToast('❌ Could not process image.');
+      }
+    }
+
+    function renderAdminPhotoSlots() {
+      const container = document.getElementById('dynamicPhotoSlots');
+      const countEl = document.getElementById('photoSlotsCount');
+      if (!container) return;
+      if (countEl) countEl.textContent = adminPhotoSlots.length;
+
+      container.innerHTML = adminPhotoSlots.map((slot, idx) => {
+        const normSrc = normalizeImageUrl(slot.img) || FALLBACK_COSMETIC_IMG;
+        return `
+          <div class="photo-slot">
+            <div class="photo-slot-head">
+              <label style="margin-bottom:0; color:#831843;">Photo ${idx + 1} (URL or Light Upload)</label>
+              <button type="button" class="btn-danger" style="padding:3px 8px; font-size:11px;" onclick="removePhotoSlot(${idx})">✕ Remove</button>
+            </div>
+            <input type="text" value="${String(slot.img || '').replace(/"/g, '&quot;')}" placeholder="https://..." oninput="updateSlotField(${idx}, 'img', this.value)" />
+            <input type="file" accept="image/*" onchange="uploadDynamicSlotPhoto(this, ${idx})" style="margin-top:6px;" />
+            <div class="form-grid" style="margin-top:6px; gap:6px;">
+              <input type="text" value="${String(slot.opt || '').replace(/"/g, '&quot;')}" placeholder="Option ${idx + 1} Name (e.g. Shade ${idx + 1})" oninput="updateSlotField(${idx}, 'opt', this.value)" />
+              <input type="number" value="${slot.mrp || ''}" placeholder="Photo ${idx + 1} MRP" oninput="updateSlotField(${idx}, 'mrp', this.value)" />
+              <input type="number" value="${slot.off || ''}" placeholder="Photo ${idx + 1} Offer Price" oninput="updateSlotField(${idx}, 'off', this.value)" />
+            </div>
+            <div class="photo-preview-row">
+              <img id="dynPrevImg_${idx}" class="photo-thumb-preview" src="${normSrc}" alt="Preview ${idx + 1}" onerror="this.onerror=null; this.src='${FALLBACK_COSMETIC_IMG}';" />
+              <small id="dynMetaImg_${idx}" style="color:var(--muted);">${slot.meta || 'No photo'}</small>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     async function loadFromCloud(showMsg = false) {
@@ -1296,7 +1372,7 @@
           <div class="card">
             <div class="img-box">
               ${offPct > 0 ? `<span class="badge-off">${offPct}% OFF</span>` : ''}
-              <button class="btn-zoom" type="button" onclick="openPhotoViewer('${p.id}', ${idx})">🔍 Open Photo</button>
+              <button class="btn-zoom" type="button" onclick="openPhotoViewer('${p.id}', ${idx})">🔍 Open (${imgs.length})</button>
               <img src="${currentImg}" alt="${p.name}" loading="lazy" decoding="async" onclick="openPhotoViewer('${p.id}', ${idx})" onerror="this.onerror=null; this.src='${FALLBACK_COSMETIC_IMG}';" />
               ${imgs.length > 1 ? `
                 <div class="thumbs">
@@ -1954,7 +2030,7 @@
     function openAdminPanel() {
       renderCategorySelect();
       renderAdminCategoryChips();
-      refreshAdminPhotoPreviews();
+      if (!adminPhotoSlots.length) initAdminPhotoSlots();
       renderAdminProducts();
       renderAdminOrders();
       renderAdminCompletedOrders();
@@ -1999,44 +2075,6 @@
       });
     }
 
-    async function uploadPhoto(input, targetId) {
-      const file = input.files[0];
-      if (!file) return;
-      try {
-        const { dataUrl, kb } = await compressImageFile(file, 800, 0.78);
-        document.getElementById(targetId).value = dataUrl;
-        refreshAdminPhotoPreviews({ [targetId]: `Light photo (~${kb} KB)` });
-        showToast(`📸 Photo ready (~${kb} KB)`);
-      } catch (err) {
-        showToast('❌ Could not process image.');
-      }
-    }
-
-    function refreshAdminPhotoPreviews(customMeta = {}) {
-      const slots = [
-        { inputId: 'pImg1', prevId: 'prevImg1', metaId: 'metaImg1' },
-        { inputId: 'pImg2', prevId: 'prevImg2', metaId: 'metaImg2' },
-        { inputId: 'pImg3', prevId: 'prevImg3', metaId: 'metaImg3' }
-      ];
-      slots.forEach(({ inputId, prevId, metaId }) => {
-        const inp = document.getElementById(inputId);
-        const img = document.getElementById(prevId);
-        const meta = document.getElementById(metaId);
-        if (!inp || !img || !meta) return;
-        const normalized = normalizeImageUrl(inp.value.trim());
-        img.onerror = () => { img.onerror = null; img.src = FALLBACK_COSMETIC_IMG; };
-        if (normalized) {
-          img.src = normalized;
-          if (customMeta[inputId]) meta.textContent = customMeta[inputId];
-          else if (normalized.startsWith('data:image/')) meta.textContent = `Uploaded (~${Math.round((normalized.length * 3) / 4 / 1024)} KB)`;
-          else meta.textContent = 'URL Preview';
-        } else {
-          img.src = FALLBACK_COSMETIC_IMG;
-          meta.textContent = 'No photo';
-        }
-      });
-    }
-
     async function saveProduct() {
       const id = document.getElementById('editProdId').value;
       const name = document.getElementById('pName').value.trim();
@@ -2045,29 +2083,15 @@
       const offerPrice = Number(document.getElementById('pOfferPrice').value) || 0;
       const desc = document.getElementById('pDesc').value.trim();
 
-      const rawSlots = [
-        {
-          img: normalizeImageUrl(document.getElementById('pImg1').value.trim()),
-          opt: document.getElementById('pOpt1').value.trim(),
-          mrp: Number(document.getElementById('pMrp1').value) || 0,
-          off: Number(document.getElementById('pOff1').value) || 0
-        },
-        {
-          img: normalizeImageUrl(document.getElementById('pImg2').value.trim()),
-          opt: document.getElementById('pOpt2').value.trim(),
-          mrp: Number(document.getElementById('pMrp2').value) || 0,
-          off: Number(document.getElementById('pOff2').value) || 0
-        },
-        {
-          img: normalizeImageUrl(document.getElementById('pImg3').value.trim()),
-          opt: document.getElementById('pOpt3').value.trim(),
-          mrp: Number(document.getElementById('pMrp3').value) || 0,
-          off: Number(document.getElementById('pOff3').value) || 0
-        }
-      ];
+      const cleanedSlots = adminPhotoSlots.map(s => ({
+        img: normalizeImageUrl(String(s.img || '').trim()),
+        opt: String(s.opt || '').trim(),
+        mrp: Number(s.mrp) || 0,
+        off: Number(s.off) || 0
+      }));
 
-      const images = rawSlots.map(s => s.img).filter(Boolean);
-      const variants = rawSlots
+      const images = cleanedSlots.map(s => s.img).filter(Boolean);
+      const variants = cleanedSlots
         .filter(s => s.img || s.opt || s.off > 0 || s.mrp > 0)
         .map((s, idx) => ({
           name: s.opt || `Option ${idx + 1}`,
@@ -2143,14 +2167,17 @@
 
       const imgs = p.images || [];
       const vars = p.variants || [];
-      [0, 1, 2].forEach(i => {
-        const slotNum = i + 1;
-        document.getElementById(`pImg${slotNum}`).value = imgs[i] || (vars[i] && vars[i].image) || '';
-        document.getElementById(`pOpt${slotNum}`).value = (vars[i] && vars[i].name) || '';
-        document.getElementById(`pMrp${slotNum}`).value = (vars[i] && vars[i].companyPrice) || '';
-        document.getElementById(`pOff${slotNum}`).value = (vars[i] && vars[i].offerPrice) || '';
-      });
-      refreshAdminPhotoPreviews();
+      const maxLen = Math.max(3, imgs.length, vars.length);
+      const slots = [];
+      for (let i = 0; i < maxLen; i++) {
+        slots.push({
+          img: imgs[i] || (vars[i] && vars[i].image) || '',
+          opt: (vars[i] && vars[i].name) || '',
+          mrp: (vars[i] && vars[i].companyPrice) || '',
+          off: (vars[i] && vars[i].offerPrice) || ''
+        });
+      }
+      initAdminPhotoSlots(slots);
     }
 
     async function deleteProduct(id) {
@@ -2165,14 +2192,11 @@
     }
 
     function resetProdForm() {
-      ['editProdId', 'pName', 'pCompanyPrice', 'pOfferPrice', 'pDesc',
-       'pImg1', 'pOpt1', 'pMrp1', 'pOff1',
-       'pImg2', 'pOpt2', 'pMrp2', 'pOff2',
-       'pImg3', 'pOpt3', 'pMrp3', 'pOff3'].forEach(id => {
+      ['editProdId', 'pName', 'pCompanyPrice', 'pOfferPrice', 'pDesc'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
       });
-      refreshAdminPhotoPreviews();
+      initAdminPhotoSlots();
       renderCategorySelect();
     }
 
@@ -2339,6 +2363,7 @@
       }
     }
 
+    initAdminPhotoSlots();
     renderAll();
     checkSharedBagParam();
     checkBillQueryParam();
