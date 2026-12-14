@@ -542,9 +542,9 @@
   <main class="grid" id="productGrid"></main>
 
   <script>
-    // === SUPABASE CONFIG (உங்கள் Project URL & Anon Key இங்கே போடவும்) ===
-    const SUPABASE_URL = 'YOUR_SUPABASE_PROJECT_URL';
-    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+    // === SUPABASE CONFIG ===
+    const SUPABASE_URL = 'https://zfrzkpwvgavojanfrezc.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_n0wu5gjwwKintCZnlIaZHg_gzmyy8ph';
     const sbClient = (window.supabase && SUPABASE_URL.startsWith('http'))
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
@@ -1084,7 +1084,7 @@
     async function loadFromCloud(showMsg = false) {
       const statusEl = document.getElementById('cloudStatus');
       if (!sbClient) {
-        if (statusEl) statusEl.textContent = 'Local Mode (Add Supabase URL & Key)';
+        if (statusEl) statusEl.textContent = 'Local Mode (Add Supabase URL)';
         return;
       }
 
