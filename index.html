@@ -1864,4 +1864,849 @@
 
       ctx.textAlign = 'left';
       ctx.fillStyle = '#1f2937';
-      ctx.font = 'bold
+      ctx.font = 'bold 16px "Segoe UI", Arial, sans-serif';
+      ctx.fillText(`Bill / Order ID: ${order.id}`, 36, 146);
+
+      ctx.textAlign = 'right';
+      ctx.font = '14px "Segoe UI", Arial, sans-serif';
+      ctx.fillStyle = '#6b7280';
+      ctx.fillText(`${order.date || ''}`, width - 36, 146);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#fdf2f8';
+      ctx.fillRect(36, 162, width - 72, 86);
+      ctx.strokeStyle = '#fbcfe8';
+      ctx.strokeRect(36, 162, width - 72, 86);
+
+      ctx.fillStyle = '#831843';
+      ctx.font = 'bold 15px "Segoe UI", Arial, sans-serif';
+      ctx.fillText(`Customer: ${order.customer || '-'}   |   Phone: ${order.phone || '-'}`, 50, 190);
+
+      ctx.fillStyle = '#374151';
+      ctx.font = '13.5px "Segoe UI", Arial, sans-serif';
+      const addrLines = wrapCanvasText(ctx, `Address / Location: ${order.address || 'Pickup / Not specified'}`, width - 100);
+      ctx.fillText(addrLines[0] || '', 50, 216);
+      if (addrLines[1]) ctx.fillText(addrLines[1], 50, 236);
+
+      let y = 276;
+      ctx.fillStyle = '#831843';
+      ctx.fillRect(36, y, width - 72, 34);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 14px "Segoe UI", Arial, sans-serif';
+      ctx.fillText('Item Name & Qty', 50, y + 22);
+      ctx.textAlign = 'right';
+      ctx.fillText('Amount', width - 50, y + 22);
+
+      y += 34;
+      ctx.font = '14px "Segoe UI", Arial, sans-serif';
+      items.forEach((item, idx) => {
+        const lineY = y + idx * rowHeight;
+        if (idx % 2 === 1) {
+          ctx.fillStyle = '#fff5f8';
+          ctx.fillRect(36, lineY, width - 72, rowHeight);
+        }
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#1f2937';
+        const lineAmt = (Number(item.price) || 0) * (Number(item.qty) || 1);
+        const itemText = wrapCanvasText(ctx, `${item.name}  (×${item.qty})`, width - 220)[0];
+        ctx.fillText(itemText, 50, lineY + 27);
+
+        ctx.textAlign = 'right';
+        ctx.font = 'bold 14px "Segoe UI", Arial, sans-serif';
+        ctx.fillText(`${cur} ${lineAmt.toLocaleString()}`, width - 50, lineY + 27);
+        ctx.font = '14px "Segoe UI", Arial, sans-serif';
+      });
+
+      const summaryY = y + Math.max(1, items.length) * rowHeight + 16;
+      ctx.strokeStyle = '#e5e7eb';
+      ctx.beginPath();
+      ctx.moveTo(36, summaryY);
+      ctx.lineTo(width - 36, summaryY);
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#15803d';
+      ctx.font = 'bold 15px "Segoe UI", Arial, sans-serif';
+      ctx.fillText('Discount Savings:', 50, summaryY + 28);
+      ctx.textAlign = 'right';
+      ctx.fillText(`${cur} ${Number(order.savings || 0).toLocaleString()}`, width - 50, summaryY + 28);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#be185d';
+      ctx.font = 'bold 21px "Segoe UI", Arial, sans-serif';
+      ctx.fillText('Final Bill Total:', 50, summaryY + 64);
+      ctx.textAlign = 'right';
+      ctx.fillText(`${cur} ${Number(order.total || 0).toLocaleString()}`, width - 50, summaryY + 64);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#6b7280';
+      ctx.font = '13px "Segoe UI", Arial, sans-serif';
+      ctx.fillText('Thank you for shopping with STYLE ONE COSMETIC & FANCY!', width / 2, height - 24);
+
+      return canvas.toDataURL('image/png');
+    }
+
+    function composeReviewRequestMessage(order) {
+      const storeUrl = window.location.origin + window.location.pathname;
+      const itemsSummary = (order.items || []).map(i => `${i.name} (×${i.qty})`).join(', ');
+      return [
+        `Vanakkam ${order.customer || 'Customer'}!`,
+        `Your order (*${order.id}*) from *${state.settings.shopName}* has been completed.`,
+        itemsSummary ? `Items: ${itemsSummary}` : '',
+        `\nKindly send your *Review & Rating (1-5 stars)* back here on WhatsApp so we can add it to our store!`,
+        `Store: ${storeUrl}`
+      ].filter(Boolean).join('\n');
+    }
+
+    function sendReviewRequestToCustomer(customOrder = null) {
+      const order = customOrder || activeBillOrder;
+      if (!order) return showToast('Order details not found.');
+      const rawPhone = String(order.phone || state.settings.whatsapp || '').replace(/\D/g, '');
+      const waTarget = rawPhone.startsWith('0') && rawPhone.length === 10 ? '94' + rawPhone.slice(1) : rawPhone;
+      const msg = composeReviewRequestMessage(order);
+      if (navigator.clipboard) navigator.clipboard.writeText(msg);
+      window.open(`https://wa.me/${waTarget}?text=${encodeURIComponent(msg)}`, '_blank');
+      showToast('⭐ Review request message prepared for WhatsApp!');
+    }
+
+    function renderBillModal(order) {
+      const cur = state.settings.currency || 'Rs.';
+      const s = state.settings;
+      activeBillOrder = order;
+      activeBillUrl = buildShortBillUrl(order);
+      activeBillPhotoDataUrl = generateBillPhotoDataUrl(order);
+
+      const itemsRows = (order.items || []).map(i => {
+        const lineTotal = (Number(i.price) || 0) * (Number(i.qty) || 1);
+        const mrpLine = (Number(i.companyPrice || i.price) || 0) * (Number(i.qty) || 1);
+        return `
+          <tr>
+            <td><strong>${i.name}</strong><br/><small>Offer: ${cur} ${Number(i.price || 0).toLocaleString()} × ${i.qty}</small></td>
+            <td style="text-align:right;">
+              <strong>${cur} ${lineTotal.toLocaleString()}</strong>
+              ${mrpLine > lineTotal ? `<br/><small style="color:#15803d;">MRP: ${cur} ${mrpLine.toLocaleString()}</small>` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('billContent').innerHTML = `
+        <div class="bill-sheet">
+          <div style="margin-bottom:14px;">
+            <div style="font-size:12.5px; font-weight:700; color:#831843; margin-bottom:6px;">📸 Generated Bill Photo:</div>
+            <img src="${activeBillPhotoDataUrl}" alt="Bill Photo ${order.id}" class="bill-photo-preview" />
+          </div>
+
+          <div class="bill-title-box">
+            <h3 style="color:#831843; font-size:18px;">${s.shopName}</h3>
+            <p style="font-size:12px; color:#6b7280;">${s.address} • 📞 ${s.phone}</p>
+          </div>
+          <div style="font-size:13px; margin-bottom:10px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+            <div><strong>Bill / Order ID:</strong> ${order.id}</div>
+            <div><strong>Date:</strong> ${order.date || ''}</div>
+          </div>
+          <div style="font-size:13px; margin-bottom:12px; background:#fff; padding:10px; border-radius:10px; border:1px solid #f3e8ee;">
+            <div><strong>Customer:</strong> ${order.customer || '-'}</div>
+            <div><strong>Phone:</strong> ${order.phone || '-'}</div>
+            ${order.address ? `<div><strong>Address / Location:</strong> ${order.address}</div>` : ''}
+          </div>
+          <table>
+            <thead>
+              <tr><th>Item</th><th style="text-align:right;">Amount</th></tr>
+            </thead>
+            <tbody>${itemsRows || '<tr><td colspan="2">Order items</td></tr>'}</tbody>
+          </table>
+          <div style="margin-top:12px; padding-top:10px; border-top:1px solid #e5e7eb; font-size:14px;">
+            <div style="display:flex; justify-content:space-between; color:#15803d; font-weight:700;">
+              <span>Total Discount Savings:</span>
+              <span>${cur} ${Number(order.savings || 0).toLocaleString()}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:17px; font-weight:800; color:#be185d; margin-top:6px;">
+              <span>Final Bill Total:</span>
+              <span>${cur} ${Number(order.total || 0).toLocaleString()}</span>
+            </div>
+          </div>
+          <div class="bill-link-box">
+            <strong>Short Bill Link:</strong><br/>
+            <a href="${activeBillUrl}" target="_blank" style="color:#be185d; font-weight:600;">${activeBillUrl}</a>
+          </div>
+          <div class="review-request-box">
+            <strong>⭐ Customer Review Message Ready:</strong><br/>
+            Tap "Send Review Request to Customer" below to send a WhatsApp message asking for their review. Once they reply on WhatsApp, add it in <strong>Customer Reviews</strong> tab.
+          </div>
+        </div>
+      `;
+      document.getElementById('billModal').classList.add('open');
+    }
+
+    function downloadCurrentBillPhoto() {
+      if (!activeBillPhotoDataUrl || !activeBillOrder) return;
+      const a = document.createElement('a');
+      a.href = activeBillPhotoDataUrl;
+      a.download = `${activeBillOrder.id}_Bill.png`;
+      a.click();
+      showToast('🖼️ Bill photo downloaded!');
+    }
+
+    function openBillById(orderId, fromCompleted = false) {
+      const source = fromCompleted ? state.completedOrders : state.orders;
+      const order = source.find(o => o.id === orderId) || [...state.orders, ...state.completedOrders].find(o => o.id === orderId);
+      if (!order) return showToast('Bill details not found.');
+      renderBillModal(order);
+    }
+
+    function composeBillWhatsAppMessage(order, billUrl) {
+      const cur = state.settings.currency || 'Rs.';
+      const itemLines = (order.items || [])
+        .map(i => `• ${i.name} ×${i.qty} = ${cur} ${(Number(i.price || 0) * Number(i.qty || 1)).toLocaleString()}`)
+        .join('\n');
+
+      return [
+        `*${state.settings.shopName} — ORDER BILL*`,
+        `Order ID: *${order.id}*`,
+        `Customer: ${order.customer} (${order.phone})`,
+        order.address ? `Address/Location: ${order.address}` : '',
+        `\n*Items:*`,
+        itemLines,
+        `\nSavings: *${cur} ${Number(order.savings || 0).toLocaleString()}*`,
+        `Total: *${cur} ${Number(order.total || 0).toLocaleString()}*`,
+        `\nBill Link: ${billUrl}`
+      ].filter(Boolean).join('\n');
+    }
+
+    function openBillInWhatsApp() {
+      if (!activeBillOrder || !activeBillUrl) return;
+      if (activeBillPhotoDataUrl) {
+        const a = document.createElement('a');
+        a.href = activeBillPhotoDataUrl;
+        a.download = `${activeBillOrder.id}_Bill.png`;
+        a.click();
+      }
+      const waNum = String(state.settings.whatsapp || '94707333001').replace(/\D/g, '');
+      window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(composeBillWhatsAppMessage(activeBillOrder, activeBillUrl))}`, '_blank');
+    }
+
+    function copyCurrentBillLink() {
+      if (!activeBillUrl) return;
+      if (navigator.clipboard) navigator.clipboard.writeText(activeBillUrl);
+      showToast('📋 Short bill link copied!');
+    }
+
+    async function submitCustomerOrder() {
+      if (!cart.length) return showToast('Please add items to your bag first!');
+      const name = document.getElementById('custName').value.trim();
+      const phone = document.getElementById('custPhone').value.trim();
+      const address = document.getElementById('custAddress').value.trim();
+      if (!name || !phone) return showToast('Please enter customer name and phone number!');
+
+      let subtotal = 0, total = 0, savings = 0;
+      const items = cart.map(c => {
+        const prod = state.products.find(p => String(p.id) === String(c.id));
+        const unitOffer = Number(c.price || (prod && prod.offerPrice) || 0);
+        const unitMrp = Number(c.companyPrice || (prod && prod.companyPrice) || unitOffer);
+        subtotal += unitMrp * c.qty;
+        total += unitOffer * c.qty;
+        savings += Math.max(0, (unitMrp - unitOffer) * c.qty);
+        return {
+          name: c.name,
+          qty: c.qty,
+          price: unitOffer,
+          companyPrice: unitMrp
+        };
+      });
+
+      const order = {
+        id: 'ORD-' + Math.floor(100000 + Math.random() * 900000),
+        customer: name,
+        phone,
+        address,
+        items,
+        subtotal,
+        total,
+        savings,
+        status: 'Pending',
+        date: new Date().toLocaleString()
+      };
+
+      if (sbClient) {
+        const { data, error } = await sbClient.from('orders').insert([{
+          order_code: order.id,
+          customer_name: order.customer,
+          customer_phone: order.phone,
+          customer_address: order.address,
+          items: order.items,
+          subtotal: order.subtotal,
+          discount_total: order.savings,
+          total_amount: order.total,
+          status: 'Pending'
+        }]).select().maybeSingle();
+        if (data && data.id) order.dbId = data.id;
+        if (error) showToast('⚠️ Saved locally; Supabase order sync issue.');
+      }
+
+      state.orders.unshift(order);
+      saveState();
+      updateOrderBadges();
+      cart = [];
+      updateCartCount();
+
+      const rec = document.getElementById('orderReceipt');
+      rec.style.display = 'block';
+      rec.innerHTML = `
+        <strong>✅ Order Sent to ${state.settings.shopName}!</strong><br/>
+        Order ID: <strong>${order.id}</strong><br/>
+        <span style="font-size:13px; color:#065f46;">Once MTM Rislan accepts your order in the admin panel, your bill will be prepared.</span>
+      `;
+      showToast('✅ Order submitted to shop!');
+    }
+
+    async function acceptAndBillOrder(orderId) {
+      const idx = state.orders.findIndex(o => o.id === orderId);
+      if (idx === -1) return;
+      const [order] = state.orders.splice(idx, 1);
+      order.status = 'Completed';
+      order.completedAt = new Date().toLocaleString();
+      state.completedOrders.unshift(order);
+      saveState();
+      renderAdminOrders();
+      renderAdminCompletedOrders();
+      renderReports();
+      updateOrderBadges();
+
+      if (sbClient) {
+        if (order.dbId) await sbClient.from('orders').update({ status: 'Completed' }).eq('id', order.dbId);
+        else await sbClient.from('orders').update({ status: 'Completed' }).eq('order_code', order.id);
+      }
+      renderBillModal(order);
+      showToast(`✅ Order ${order.id} completed & bill ready!`);
+    }
+
+    async function deleteActiveOrder(orderId) {
+      const target = state.orders.find(o => o.id === orderId);
+      state.orders = state.orders.filter(o => o.id !== orderId);
+      saveState();
+      renderAdminOrders();
+      renderReports();
+      updateOrderBadges();
+
+      if (sbClient && target) {
+        if (target.dbId) await sbClient.from('orders').delete().eq('id', target.dbId);
+        else await sbClient.from('orders').delete().eq('order_code', orderId);
+      }
+      showToast(`🗑️ Active order ${orderId} deleted!`);
+    }
+
+    async function deleteCompletedOrder(orderId) {
+      const target = state.completedOrders.find(o => o.id === orderId);
+      state.completedOrders = state.completedOrders.filter(o => o.id !== orderId);
+      saveState();
+      renderAdminCompletedOrders();
+      renderReports();
+      updateOrderBadges();
+
+      if (sbClient && target) {
+        if (target.dbId) await sbClient.from('orders').delete().eq('id', target.dbId);
+        else await sbClient.from('orders').delete().eq('order_code', orderId);
+      }
+      showToast(`🗑️ Completed order ${orderId} deleted!`);
+    }
+
+    async function reopenOrder(orderId) {
+      const idx = state.completedOrders.findIndex(o => o.id === orderId);
+      if (idx === -1) return;
+      const [order] = state.completedOrders.splice(idx, 1);
+      order.status = 'Pending';
+      delete order.completedAt;
+      state.orders.unshift(order);
+      saveState();
+      renderAdminOrders();
+      renderAdminCompletedOrders();
+      renderReports();
+      updateOrderBadges();
+
+      if (sbClient) {
+        if (order.dbId) await sbClient.from('orders').update({ status: 'Pending' }).eq('id', order.dbId);
+        else await sbClient.from('orders').update({ status: 'Pending' }).eq('order_code', order.id);
+      }
+      showToast(`↩️ Order ${order.id} moved back to Active Orders.`);
+    }
+
+    function updateOrderBadges() {
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setTxt('categoryCountBadge', getAllCategories().length);
+      setTxt('productCountBadge', state.products.length);
+      setTxt('activeOrderBadge', state.orders.length);
+      setTxt('completedOrderBadge', state.completedOrders.length);
+      setTxt('reviewAdminBadge', state.reviews.length);
+      setTxt('reviewCountHeader', state.reviews.length);
+    }
+
+    function toggleReviewForm() {
+      const box = document.getElementById('reviewFormBox');
+      const isOpen = box.style.display === 'block';
+      box.style.display = isOpen ? 'none' : 'block';
+      if (!isOpen) renderReviewProductOptions();
+    }
+
+    function renderReviewProductOptions() {
+      const opts = `<option value="general">General Store Experience</option>` +
+        state.products.map(p => `<option value="${String(p.id).replace(/"/g, '&quot;')}">${p.name}</option>`).join('');
+      const sel = document.getElementById('revProduct');
+      if (sel) sel.innerHTML = opts;
+      const admSel = document.getElementById('admRevProduct');
+      if (admSel) admSel.innerHTML = opts;
+    }
+
+    async function addReviewRecord(name, productId, rating, comment) {
+      const prodObj = state.products.find(p => String(p.id) === String(productId));
+      const review = {
+        id: 'rev_' + Date.now(),
+        productId,
+        name,
+        product: prodObj ? prodObj.name : 'General Store Experience',
+        rating: Number(rating) || 5,
+        comment,
+        date: new Date().toLocaleDateString()
+      };
+
+      if (sbClient) {
+        const { data } = await sbClient.from('reviews').insert([{
+          product_id: String(productId),
+          customer_name: name,
+          rating: review.rating,
+          comment
+        }]).select().maybeSingle();
+        if (data && data.id) review.id = data.id;
+      }
+
+      state.reviews.unshift(review);
+      saveState();
+      renderPublicReviews();
+      renderAdminReviews();
+      updateOrderBadges();
+    }
+
+    async function submitCustomerReview() {
+      const name = document.getElementById('revName').value.trim();
+      const productId = document.getElementById('revProduct').value || 'general';
+      const rating = Number(document.getElementById('revRating').value) || 5;
+      const comment = document.getElementById('revComment').value.trim();
+      if (!name || !comment) return showToast('Please enter your name and review comment!');
+
+      await addReviewRecord(name, productId, rating, comment);
+      document.getElementById('revName').value = '';
+      document.getElementById('revComment').value = '';
+      document.getElementById('revRating').value = '5';
+      document.getElementById('reviewFormBox').style.display = 'none';
+      showToast('⭐ Review submitted!');
+    }
+
+    async function adminAddReview() {
+      const name = document.getElementById('admRevName').value.trim() || 'WhatsApp Customer';
+      const productId = document.getElementById('admRevProduct').value || 'general';
+      const rating = Number(document.getElementById('admRevRating').value) || 5;
+      const comment = document.getElementById('admRevComment').value.trim();
+      if (!comment) return showToast('Please enter the review message from WhatsApp!');
+
+      await addReviewRecord(name, productId, rating, comment);
+      clearAdminReviewForm();
+      showToast('⭐ Review added to store!');
+    }
+
+    function clearAdminReviewForm() {
+      document.getElementById('admRevName').value = '';
+      document.getElementById('admRevRating').value = '5';
+      document.getElementById('admRevComment').value = '';
+    }
+
+    function renderPublicReviews() {
+      const grid = document.getElementById('publicReviewsGrid');
+      const summary = document.getElementById('avgRatingSummary');
+      if (!grid || !summary) return;
+      const list = state.reviews || [];
+      if (!list.length) {
+        summary.textContent = 'Average Rating: 0.0 / 5 (0 reviews)';
+        grid.innerHTML = '<p style="color:var(--muted); font-size:13.5px;">No reviews yet. Be the first customer to leave a review!</p>';
+        return;
+      }
+      const avg = (list.reduce((sum, r) => sum + (Number(r.rating) || 5), 0) / list.length).toFixed(1);
+      summary.textContent = `Average Rating: ${avg} / 5 (${list.length} ${list.length === 1 ? 'review' : 'reviews'})`;
+      grid.innerHTML = list.map(r => {
+        const stars = '★'.repeat(Number(r.rating) || 5) + '☆'.repeat(Math.max(0, 5 - (Number(r.rating) || 5)));
+        return `
+          <div class="review-card">
+            <div class="stars">${stars}</div>
+            <div class="review-author">${r.name}</div>
+            <div class="review-meta">${r.product || 'General'} • ${r.date}</div>
+            <div class="review-text">${r.comment}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAdminReviews() {
+      const tbody = document.getElementById('adminReviewTable');
+      if (!tbody) return;
+      tbody.innerHTML = state.reviews.length ? state.reviews.map(r => `
+        <tr>
+          <td><strong>${r.name}</strong><br/><small>${r.date}</small></td>
+          <td><span class="stars">${'★'.repeat(Number(r.rating) || 5)}</span> (${r.rating}/5)</td>
+          <td>${r.product || 'General'}</td>
+          <td>${r.comment}</td>
+          <td><button class="btn-danger" onclick="deleteReview('${r.id}')">🗑️ Delete</button></td>
+        </tr>
+      `).join('') : '<tr><td colspan="5">No customer reviews yet.</td></tr>';
+    }
+
+    async function deleteReview(id) {
+      state.reviews = state.reviews.filter(r => String(r.id) !== String(id));
+      saveState();
+      if (sbClient) await sbClient.from('reviews').delete().eq('id', id);
+      renderPublicReviews();
+      renderAdminReviews();
+      updateOrderBadges();
+      showToast('🗑️ Review deleted.');
+    }
+
+    function shareCustomerLink() {
+      const base = window.location.origin + window.location.pathname;
+      if (navigator.clipboard) navigator.clipboard.writeText(base);
+      const waNum = String(state.settings.whatsapp || '').replace(/\D/g, '');
+      showToast('🔗 Short store link copied! Opening WhatsApp...');
+      window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(base)}`, '_blank');
+    }
+
+    function openAdminGate() {
+      document.getElementById('pinInput').value = '';
+      document.getElementById('pinModal').classList.add('open');
+      setTimeout(() => document.getElementById('pinInput').focus(), 100);
+    }
+
+    function verifyPin() {
+      const val = document.getElementById('pinInput').value.trim();
+      const savedPin = String((state.settings && state.settings.pin) || ADMIN_PIN).trim();
+      if (!val || val !== savedPin) return showToast('❌ Invalid PIN!');
+      document.getElementById('pinInput').value = '';
+      closeModal('pinModal');
+      openAdminPanel();
+    }
+
+    function openAdminPanel() {
+      renderCategorySelect();
+      renderAdminCategoryChips();
+      renderReviewProductOptions();
+      if (!adminPhotoSlots.length) initAdminPhotoSlots();
+      renderAdminProducts();
+      renderAdminOrders();
+      renderAdminCompletedOrders();
+      renderAdminReviews();
+      renderReports();
+      loadSettingsForm();
+      updateOrderBadges();
+      document.getElementById('adminModal').classList.add('open');
+    }
+
+    function switchTab(tabId, btn = null) {
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      const pane = document.getElementById(tabId);
+      if (pane) pane.classList.add('active');
+      if (btn) {
+        btn.classList.add('active');
+      } else {
+        const matchingBtn = Array.from(document.querySelectorAll('.tab-btn')).find(b => (b.getAttribute('onclick') || '').includes(`'${tabId}'`));
+        if (matchingBtn) matchingBtn.classList.add('active');
+      }
+    }
+
+    function goToProductAddTab() {
+      resetProdForm();
+      switchTab('tabProductAdd');
+    }
+
+    function compressImageFile(file, maxWidth = 800, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+            const compressed = canvas.toDataURL('image/jpeg', quality);
+            const kb = Math.round((compressed.length * 3) / 4 / 1024);
+            resolve({ dataUrl: compressed, kb });
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function saveProduct() {
+      const name = document.getElementById('pName').value.trim();
+      const category = document.getElementById('pCat').value;
+      const companyPrice = Number(document.getElementById('pCompanyPrice').value) || 0;
+      const offerPrice = Number(document.getElementById('pOfferPrice').value) || 0;
+      const desc = document.getElementById('pDesc').value.trim();
+
+      const cleanedSlots = adminPhotoSlots.map(s => ({
+        img: normalizeImageUrl(String(s.img || '').trim()),
+        opt: String(s.opt || '').trim(),
+        desc: String(s.desc || '').trim(),
+        mrp: Number(s.mrp) || 0,
+        off: Number(s.off) || 0
+      }));
+
+      const images = cleanedSlots.map(s => s.img).filter(Boolean);
+      const variants = cleanedSlots
+        .filter(s => s.img || s.opt || s.desc || s.off > 0 || s.mrp > 0)
+        .map((s, idx) => ({
+          name: s.opt || `Option ${idx + 1}`,
+          desc: s.desc || desc || '',
+          companyPrice: s.mrp || companyPrice || s.off || offerPrice,
+          offerPrice: s.off || offerPrice || s.mrp,
+          image: s.img || images[0] || ''
+        }));
+
+      const finalOffer = offerPrice || (variants[0] && variants[0].offerPrice) || 0;
+      const finalCompany = companyPrice || (variants[0] && variants[0].companyPrice) || finalOffer;
+      const finalDesc = desc || (variants.find(v => v.desc) && variants.find(v => v.desc).desc) || '';
+
+      if (!name) return showToast('Please enter item name!');
+      if (category && !state.categories.includes(category)) state.categories.push(category);
+
+      const prodObj = {
+        id: 'p_' + Date.now(),
+        name,
+        category,
+        companyPrice: finalCompany,
+        offerPrice: finalOffer,
+        desc: finalDesc,
+        images,
+        variants
+      };
+
+      if (sbClient) {
+        const dbPayload = {
+          name: prodObj.name,
+          category: prodObj.category,
+          company_price: prodObj.companyPrice,
+          offer_price: prodObj.offerPrice,
+          price: prodObj.offerPrice,
+          description: prodObj.desc,
+          image_url: prodObj.images[0] || '',
+          images: prodObj.images,
+          variants: prodObj.variants
+        };
+        const { data, error } = await sbClient.from('products').insert([dbPayload]).select().maybeSingle();
+        if (error) return showToast('❌ Supabase insert error: ' + error.message);
+        if (data && data.id) prodObj.id = data.id;
+      }
+
+      state.products.unshift(prodObj);
+      saveState();
+      resetProdForm();
+      renderAll();
+      renderAdminProducts();
+      renderReports();
+      showToast('✅ Product added to Cloud!');
+    }
+
+    async function deleteProduct(id) {
+      state.products = state.products.filter(p => String(p.id) !== String(id));
+      saveState();
+      if (sbClient && !String(id).startsWith('p_')) {
+        await sbClient.from('products').delete().eq('id', id);
+      }
+      renderAll();
+      renderAdminProducts();
+      showToast('🗑️ Product deleted!');
+    }
+
+    function resetProdForm() {
+      ['pName', 'pCompanyPrice', 'pOfferPrice', 'pDesc'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      initAdminPhotoSlots();
+      renderCategorySelect();
+    }
+
+    function renderAdminProducts() {
+      const cur = state.settings.currency || 'Rs.';
+      document.getElementById('adminProdTable').innerHTML = state.products.map(p => `
+        <tr>
+          <td><strong>${p.name}</strong><br/><small>${p.category} (${getProductImages(p).length} photos)</small></td>
+          <td>${cur} ${Number(p.companyPrice || 0).toLocaleString()}</td>
+          <td><strong>${cur} ${Number(p.offerPrice || 0).toLocaleString()}</strong></td>
+          <td>
+            <button class="btn-danger" onclick="deleteProduct('${p.id}')">🗑️ Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderAdminOrders() {
+      const cur = state.settings.currency || 'Rs.';
+      document.getElementById('adminOrderTable').innerHTML = state.orders.length ? state.orders.map(o => `
+        <tr>
+          <td><strong>${o.id}</strong><br/><small>${o.date}</small></td>
+          <td>${o.customer}<br/><small>${o.phone}</small></td>
+          <td>${(o.items || []).map(i => `${i.name} ×${i.qty}`).join(', ')}</td>
+          <td><strong>${cur} ${Number(o.total || 0).toLocaleString()}</strong></td>
+          <td><span class="status-pending">Pending</span></td>
+          <td style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn-success" onclick="acceptAndBillOrder('${o.id}')">✅ Accept &amp; Bill</button>
+            <button class="btn-danger" onclick="deleteActiveOrder('${o.id}')">🗑️ Delete</button>
+          </td>
+        </tr>
+      `).join('') : '<tr><td colspan="6">No active orders pending.</td></tr>';
+    }
+
+    function renderAdminCompletedOrders() {
+      const cur = state.settings.currency || 'Rs.';
+      document.getElementById('adminCompletedOrderTable').innerHTML = state.completedOrders.length ? state.completedOrders.map(o => `
+        <tr>
+          <td><strong>${o.id}</strong><br/><small>Ordered: ${o.date}</small></td>
+          <td>${o.customer}<br/><small>${o.phone}</small></td>
+          <td>${(o.items || []).map(i => `${i.name} ×${i.qty}`).join(', ')}</td>
+          <td><strong>${cur} ${Number(o.total || 0).toLocaleString()}</strong></td>
+          <td><span class="status-completed">Completed</span><br/><small>${o.completedAt || ''}</small></td>
+          <td style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn-soft" onclick="openBillById('${o.id}', true)">🧾 Bill Photo</button>
+            <button class="btn-outline" onclick="reopenOrder('${o.id}')">↩️ Active</button>
+            <button class="btn-danger" onclick="deleteCompletedOrder('${o.id}')">🗑️ Delete</button>
+          </td>
+        </tr>
+      `).join('') : '<tr><td colspan="6">No completed orders yet.</td></tr>';
+    }
+
+    function renderReports() {
+      const cur = state.settings.currency || 'Rs.';
+      const allOrders = [...state.orders, ...state.completedOrders];
+      const rev = allOrders.reduce((s, o) => s + Number(o.total || 0), 0);
+      const sav = allOrders.reduce((s, o) => s + Number(o.savings || 0), 0);
+      document.getElementById('repActiveOrders').textContent = state.orders.length;
+      document.getElementById('repCompletedOrders').textContent = state.completedOrders.length;
+      document.getElementById('repRevenue').textContent = cur + ' ' + rev.toLocaleString();
+      document.getElementById('repSavings').textContent = cur + ' ' + sav.toLocaleString();
+    }
+
+    function downloadCSVReport() {
+      const allOrders = [
+        ...state.orders.map(o => ({ ...o, status: 'Pending' })),
+        ...state.completedOrders.map(o => ({ ...o, status: 'Completed' }))
+      ];
+      let csv = 'Order ID,Date,Customer,Phone,Address,Total,Savings,Status\n';
+      allOrders.forEach(o => {
+        csv += `"${o.id}","${o.date}","${o.customer}","${o.phone}","${o.address}",${o.total},${o.savings || 0},"${o.status}"\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'Style_One_Cosmetic_Report.csv';
+      a.click();
+    }
+
+    function loadSettingsForm() {
+      const s = state.settings;
+      document.getElementById('setShopName').value = s.shopName;
+      document.getElementById('setTagline').value = s.tagline;
+      document.getElementById('setAddress').value = s.address;
+      document.getElementById('setPhone').value = s.phone;
+      document.getElementById('setWhatsapp').value = s.whatsapp;
+      document.getElementById('setCurrency').value = s.currency;
+      document.getElementById('setHours').value = s.hours;
+      document.getElementById('setNewPin').value = '';
+    }
+
+    async function saveSettings() {
+      const s = state.settings;
+      s.shopName = document.getElementById('setShopName').value.trim() || s.shopName;
+      s.tagline = document.getElementById('setTagline').value.trim();
+      s.address = document.getElementById('setAddress').value.trim();
+      s.phone = document.getElementById('setPhone').value.trim();
+      s.whatsapp = document.getElementById('setWhatsapp').value.trim();
+      s.currency = document.getElementById('setCurrency').value.trim() || 'Rs.';
+      s.hours = document.getElementById('setHours').value.trim();
+
+      const newPin = document.getElementById('setNewPin').value.trim();
+      if (newPin) {
+        s.pin = newPin;
+        document.getElementById('setNewPin').value = '';
+      }
+
+      saveState();
+      renderAll();
+
+      if (sbClient) {
+        await sbClient.from('store_settings').upsert({
+          id: 'main',
+          admin_pin: s.pin,
+          whatsapp_number: s.whatsapp
+        });
+      }
+      showToast('✅ Shop settings & PIN saved to Cloud!');
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'StyleOneCosmetic_Backup.json';
+      a.click();
+    }
+
+    function importBackup(input) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          state = {
+            ...DEFAULT_STATE,
+            ...parsed,
+            settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) },
+            orders: parsed.orders || [],
+            completedOrders: parsed.completedOrders || [],
+            reviews: parsed.reviews || []
+          };
+          saveState();
+          renderAll();
+          openAdminPanel();
+          showToast('✅ Backup restored successfully!');
+        } catch (err) {
+          showToast('❌ Invalid backup file!');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function checkOrderQueryParam() {
+      const orderId = new URLSearchParams(window.location.search).get('order');
+      if (!orderId) return;
+      const found = [...state.orders, ...state.completedOrders].find(o => String(o.id) === String(orderId));
+      if (found) setTimeout(() => renderBillModal(found), 250);
+    }
+
+    initAdminPhotoSlots();
+    renderAll();
+    checkOrderQueryParam();
+    loadFromCloud(false).then(() => checkOrderQueryParam());
+  </script>
+</body>
+</html>
