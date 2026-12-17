@@ -314,6 +314,50 @@
       color: #f3f4f6;
     }
 
+    .guide-steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .step-card {
+      background: #fffbfc;
+      border: 1.5px solid #fbcfe8;
+      border-radius: 16px;
+      padding: 12px;
+      cursor: pointer;
+      transition: transform 0.18s, box-shadow 0.18s;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .step-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 22px rgba(190, 24, 93, 0.14);
+      border-color: var(--primary);
+    }
+    .step-badge {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      align-self: flex-start;
+    }
+    .step-card img {
+      width: 100%;
+      height: 150px;
+      object-fit: contain;
+      border-radius: 12px;
+      border: 1px solid #f3e8ee;
+      background: #fdf2f8;
+    }
+    .step-card h4 { font-size: 14.5px; color: #831843; }
+    .step-card p { font-size: 12.5px; color: #4b5563; flex: 1; }
+    .step-open-hint { font-size: 11.5px; font-weight: 700; color: var(--primary); }
+
     .reviews-section { max-width: 1200px; margin: 28px auto 0; padding: 0 16px; }
     .reviews-box {
       background: #fff;
@@ -353,64 +397,6 @@
     .review-meta { font-size: 11.5px; color: var(--muted); }
     .review-text { font-size: 13px; color: #374151; margin-top: 8px; }
 
-    .guide-section { max-width: 1200px; margin: 24px auto 0; padding: 0 16px; }
-    .guide-box {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 20px;
-      box-shadow: var(--shadow);
-    }
-    .guide-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .guide-steps-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-      margin-top: 16px;
-    }
-    .step-card {
-      background: #fffbfc;
-      border: 1px solid #fbcfe8;
-      border-radius: 16px;
-      padding: 12px;
-      cursor: pointer;
-      transition: transform 0.18s, box-shadow 0.18s;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .step-card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 10px 22px rgba(190, 24, 93, 0.12);
-    }
-    .step-badge {
-      display: inline-block;
-      background: var(--primary);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 3px 10px;
-      border-radius: 999px;
-      align-self: flex-start;
-    }
-    .step-card img {
-      width: 100%;
-      height: 145px;
-      object-fit: cover;
-      border-radius: 12px;
-      border: 1px solid #f3e8ee;
-      background: #fdf2f8;
-    }
-    .step-card h4 { font-size: 14.5px; color: #831843; }
-    .step-card p { font-size: 12.5px; color: #4b5563; flex: 1; }
-    .step-open-hint { font-size: 11.5px; font-weight: 700; color: var(--primary); }
-
     .overlay {
       position: fixed;
       inset: 0;
@@ -422,6 +408,7 @@
       padding: 16px;
     }
     .overlay.open { display: flex; }
+    .overlay.top-layer { z-index: 160; }
     .modal {
       background: #fff;
       width: 100%;
@@ -576,7 +563,7 @@
       border-radius: 999px;
       font-size: 13px;
       display: none;
-      z-index: 200;
+      z-index: 220;
     }
 
     @media print {
@@ -604,7 +591,7 @@
         <p id="shopTagline">Original Beauty, Skincare & Makeup Store</p>
       </div>
       <div class="nav-actions">
-        <a href="#howToOrderSection" class="btn btn-soft">📖 Step Guide</a>
+        <button class="btn btn-soft" type="button" onclick="openStepGuideModal()">📖 Step Guide</button>
         <a href="#customerReviewsSection" class="btn btn-soft">⭐ Reviews (<span id="reviewCountHeader">0</span>)</a>
         <button class="btn-wa" onclick="shareCustomerLink()">🔗 Customer Link (Share)</button>
         <button class="btn-soft" onclick="openCart()">🛍️ Bag (<span id="cartCount">0</span>)</button>
@@ -622,6 +609,7 @@
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn-primary" onclick="openCart()">🛒 Send Order</button>
         <button class="btn-wa" onclick="shareCustomerLink()">📲 Share Link on WhatsApp</button>
+        <button class="btn-soft" type="button" onclick="openStepGuideModal()">🖱️ A-Z Step Guide</button>
       </div>
     </div>
   </section>
@@ -634,7 +622,6 @@
   <main class="grid" id="productGrid"></main>
 
   <script>
-    // === SUPABASE CONFIG ===
     const SUPABASE_URL = 'https://zfrzkpwvgavojanfrezc.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_n0wu5gjwwKintCZnlIaZHg_gzmyy8ph';
     const sbClient = (window.supabase && SUPABASE_URL.startsWith('http'))
@@ -646,7 +633,7 @@
     const DEFAULT_CATEGORIES = ['Skincare', 'Makeup', 'Haircare', 'Fragrances'];
   </script>
 
-  <!-- Customer Photo Open / Lightbox Modal (Prices Hidden for Customer) -->
+  <!-- Customer Photo Open / Lightbox Modal -->
   <div class="overlay" id="photoViewerModal" onclick="if(event.target===this) closeModal('photoViewerModal')">
     <div class="modal lightbox-modal">
       <div class="modal-head" style="border-bottom-color:#374151; margin-bottom:12px;">
@@ -665,7 +652,6 @@
 
       <div class="lb-thumbs" id="lbThumbs"></div>
       <div class="lb-variant-bar" id="lbVariants"></div>
-
       <div class="lb-desc-box" id="lbPhotoDesc"></div>
 
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:14px;">
@@ -678,8 +664,22 @@
     </div>
   </div>
 
-  <!-- Step Detail Popup Modal -->
-  <div class="overlay" id="stepDetailModal" onclick="if(event.target===this) closeModal('stepDetailModal')">
+  <!-- Top Interactive A-Z Step Guide Modal (4 Visual Steps with Pointer/Click) -->
+  <div class="overlay top-layer" id="stepGuideModal" onclick="if(event.target===this) closeModal('stepGuideModal')">
+    <div class="modal" style="max-width:860px;">
+      <div class="modal-head">
+        <div>
+          <h3 style="color:#831843;">🖱️ A to Z Step-by-Step Guide (Click Visuals)</h3>
+          <small style="color:var(--muted);">Tap any of the 4 steps to view bigger pointer click guide</small>
+        </div>
+        <button class="btn-outline" onclick="closeModal('stepGuideModal')">✕ Close</button>
+      </div>
+      <div class="guide-steps-grid" id="guideStepsContainer"></div>
+    </div>
+  </div>
+
+  <!-- Single Step Pointer Zoom Modal -->
+  <div class="overlay top-layer" id="stepDetailModal" onclick="if(event.target===this) closeModal('stepDetailModal')">
     <div class="modal" style="max-width:560px;">
       <div class="modal-head">
         <div>
@@ -688,11 +688,26 @@
         </div>
         <button class="btn-outline" onclick="closeModal('stepDetailModal')">✕ Close</button>
       </div>
-      <img id="stepModalImg" src="" alt="Step Visual" style="width:100%; height:240px; object-fit:cover; border-radius:14px; border:1px solid #fbcfe8; margin-bottom:12px;" />
+      <img id="stepModalImg" src="" alt="Step Visual" style="width:100%; height:240px; object-fit:contain; border-radius:14px; border:1px solid #fbcfe8; background:#fdf2f8; margin-bottom:12px;" />
       <p id="stepModalDesc" style="font-size:14px; color:#374151; margin-bottom:14px;"></p>
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <button class="btn-outline" type="button" onclick="stepGuideNav(-1)">‹ Previous Step</button>
         <button class="btn-primary" type="button" onclick="stepGuideNav(1)">Next Step ›</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Yes / No Delete Confirmation Modal -->
+  <div class="overlay top-layer" id="confirmDeleteModal" onclick="if(event.target===this) closeConfirmDelete(false)">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-head">
+        <h3 style="color:#b91c1c;">⚠️ Confirm Delete</h3>
+        <button class="btn-outline" onclick="closeConfirmDelete(false)">✕</button>
+      </div>
+      <p id="confirmDeleteMessage" style="font-size:14px; color:#374151; margin-bottom:18px;">Are you sure you want to delete this item?</p>
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button class="btn-outline" type="button" onclick="closeConfirmDelete(false)">No, Cancel</button>
+        <button class="btn-danger" type="button" onclick="closeConfirmDelete(true)">Yes, Delete</button>
       </div>
     </div>
   </div>
@@ -743,21 +758,6 @@
     </div>
   </section>
 
-  <!-- Bottom Click-to-Open Step-by-Step Visual Guide (A to Z) -->
-  <section class="guide-section" id="howToOrderSection">
-    <div class="guide-box">
-      <div class="guide-head">
-        <div>
-          <h3>📖 How to Order — A to Z Step-by-Step Visual Guide</h3>
-          <p style="font-size:13px; color:var(--muted);">New to online ordering? Click open to see Step 1, Step 2, Step 3, Step 4 with photos — tap any step to open full view.</p>
-        </div>
-        <button class="btn-primary" type="button" id="toggleGuideBtn" onclick="toggleHowToOrderGuide()">📖 Open Step Guide</button>
-      </div>
-
-      <div class="guide-steps-grid" id="guideStepsContainer" style="display:none;"></div>
-    </div>
-  </section>
-
   <footer>
     <div>
       <strong id="footerShopName">STYLE ONE COSMETIC & FANCY</strong> — <span id="footerAddress">No.100,Dambulla Road,Ibbagamuwa</span><br />
@@ -768,7 +768,7 @@
     </div>
   </footer>
 
-  <!-- Cart / Customer Order Submit Modal (Price Hidden for Customer) -->
+  <!-- Cart / Customer Order Submit Modal -->
   <div class="overlay" id="cartModal">
     <div class="modal">
       <div class="modal-head">
@@ -847,7 +847,7 @@
 
       <div class="tabs">
         <button class="tab-btn active" onclick="switchTab('tabCategory', this)">🗂️ Category (<span id="categoryCountBadge">0</span>)</button>
-        <button class="tab-btn" onclick="switchTab('tabProductAdd', this)">➕ Product Add</button>
+        <button class="tab-btn" onclick="switchTab('tabProductAdd', this)" id="productAddTabBtn">➕ Product Add</button>
         <button class="tab-btn" onclick="switchTab('tabProductList', this)">📋 Product List (<span id="productCountBadge">0</span>)</button>
         <button class="tab-btn" onclick="switchTab('tabOrders', this)">🧾 Active Orders (<span id="activeOrderBadge">0</span>)</button>
         <button class="tab-btn" onclick="switchTab('tabCompletedOrders', this)">✅ Completed Orders (<span id="completedOrderBadge">0</span>)</button>
@@ -857,7 +857,7 @@
         <button class="tab-btn" onclick="switchTab('tabBackup', this)">☁️ Cloud & Backup</button>
       </div>
 
-      <!-- 1. Separate Category Tab: Add Category + Immediate Category List Below -->
+      <!-- 1. Separate Category Tab -->
       <div id="tabCategory" class="tab-pane active">
         <div class="cat-box">
           <h4 style="margin-bottom:8px; color:#831843;">🗂️ Add Category</h4>
@@ -873,9 +873,12 @@
         </div>
       </div>
 
-      <!-- 2. Separate Product Add Tab: Add Only -->
+      <!-- 2. Product Add / Edit Tab -->
       <div id="tabProductAdd" class="tab-pane">
-        <h4 style="margin-bottom:10px; color:#831843;">➕ Add New Product</h4>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <h4 id="prodFormHeading" style="color:#831843;">➕ Add New Product</h4>
+          <span id="editingProdBadge" style="display:none; background:#fef3c7; color:#92400e; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:700;">Editing Product</span>
+        </div>
         <div class="form-grid">
           <div>
             <label>Item Name</label>
@@ -899,20 +902,20 @@
           </div>
 
           <div style="grid-column: 1 / -1; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:4px;">
-            <label style="margin-bottom:0; font-size:13px; color:#831843;">📸 Product Photos, Options &amp; Photo-wise Descriptions (<span id="photoSlotsCount">1</span> Photos)</label>
+            <label style="margin-bottom:0; font-size:13px; color:#831843;">📸 Product Photos, Options &amp; Photo-wise Descriptions (<span id="photoSlotsCount">3</span> Photos)</label>
             <button type="button" class="btn-soft" onclick="addPhotoSlot()">➕ Add More Photo / Option</button>
           </div>
           <div class="photo-slots-wrapper" id="dynamicPhotoSlots"></div>
         </div>
 
         <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn-primary" onclick="saveProduct()">➕ Add Product to Cloud</button>
+          <button class="btn-primary" id="saveProdBtn" onclick="saveProduct()">➕ Add Product to Cloud</button>
           <button class="btn-soft" type="button" onclick="addPhotoSlot()">➕ Add Photo</button>
-          <button class="btn-outline" onclick="resetProdForm()">Clear</button>
+          <button class="btn-outline" onclick="resetProdForm()">Clear / Cancel Edit</button>
         </div>
       </div>
 
-      <!-- 3. Separate Product List Tab -->
+      <!-- 3. Product List Tab (with Edit & Delete) -->
       <div id="tabProductList" class="tab-pane">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
           <h4 style="color:#831843;">📋 Product List</h4>
@@ -933,7 +936,7 @@
 
       <!-- 4. Active Orders Tab -->
       <div id="tabOrders" class="tab-pane">
-        <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">Click <strong>Accept &amp; Bill</strong> to accept the order, generate the Bill Photo &amp; send Review Request to customer, or click <strong>Delete</strong> to remove unwanted order.</p>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">Click <strong>Accept &amp; Bill</strong> to complete the order &amp; open bill/review request, or click <strong>Delete</strong> to remove.</p>
         <table>
           <thead>
             <tr>
@@ -951,7 +954,7 @@
 
       <!-- 5. Completed Orders Tab -->
       <div id="tabCompletedOrders" class="tab-pane">
-        <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">Completed orders list. View bill photo, send review request, move back to active, or <strong>Delete</strong>.</p>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">Completed orders list. View bill photo, move back to active, or <strong>Delete</strong>.</p>
         <table>
           <thead>
             <tr>
@@ -967,11 +970,10 @@
         </table>
       </div>
 
-      <!-- 6. Customer Reviews Tab: Add Review from WhatsApp + Delete Review -->
+      <!-- 6. Customer Reviews Tab -->
       <div id="tabReviews" class="tab-pane">
         <div class="cat-box">
           <h4 style="margin-bottom:8px; color:#831843;">➕ Add Customer Review (From WhatsApp Message)</h4>
-          <p style="font-size:12.5px; color:var(--muted); margin-bottom:10px;">When a customer sends their review on WhatsApp after order completion, paste or type it here and click <strong>Add Review</strong>, or delete any review below.</p>
           <div class="form-grid">
             <div>
               <label>Customer Name</label>
@@ -1091,51 +1093,92 @@
           </linearGradient>
         </defs>
         <rect width="600" height="450" fill="url(#bg)"/>
-        <circle cx="300" cy="185" r="78" fill="#fbcfe8" opacity="0.7"/>
         <rect x="276" y="135" width="48" height="105" rx="14" fill="#be185d"/>
         <rect x="282" y="112" width="36" height="26" rx="6" fill="#831843"/>
-        <rect x="284" y="168" width="32" height="40" rx="6" fill="#fff"/>
         <text x="300" y="295" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="#831843" text-anchor="middle">STYLE ONE COSMETIC</text>
-        <text x="300" y="325" font-family="Arial, sans-serif" font-size="15" fill="#9d174d" text-anchor="middle">Original Beauty &amp; Fancy Collection</text>
       </svg>
     `);
+
+    function createPointerStepSvg(stepNum, headline, badgeText, pointerX, pointerY) {
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" width="520" height="320" viewBox="0 0 520 320">
+          <rect width="520" height="320" rx="18" fill="#fdf2f8"/>
+          <rect x="24" y="20" width="472" height="280" rx="14" fill="#ffffff" stroke="#fbcfe8" stroke-width="2"/>
+          <rect x="24" y="20" width="472" height="44" rx="14" fill="#be185d"/>
+          <text x="44" y="48" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#ffffff">STEP ${stepNum} • ${badgeText}</text>
+
+          <rect x="44" y="84" width="210" height="175" rx="12" fill="#fff5f8" stroke="#f9a8d4" stroke-width="2"/>
+          <rect x="64" y="102" width="170" height="92" rx="10" fill="#fce7f3"/>
+          <circle cx="149" cy="148" r="32" fill="#be185d" opacity="0.18"/>
+          <text x="149" y="154" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#831843" text-anchor="middle">${headline}</text>
+          <rect x="64" y="208" width="170" height="34" rx="8" fill="#be185d"/>
+          <text x="149" y="230" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#ffffff" text-anchor="middle">CLICK HERE</text>
+
+          <rect x="274" y="84" width="202" height="175" rx="12" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1.5"/>
+          <text x="292" y="114" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#831843">Action Flow</text>
+          <text x="292" y="142" font-family="Arial, sans-serif" font-size="13" fill="#374151">1. Select Item</text>
+          <text x="292" y="168" font-family="Arial, sans-serif" font-size="13" fill="#374151">2. Open Option</text>
+          <text x="292" y="194" font-family="Arial, sans-serif" font-size="13" fill="#374151">3. Go to Order Bag</text>
+          <text x="292" y="220" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#15803d">4. Send Order ✓</text>
+
+          <circle cx="${pointerX}" cy="${pointerY}" r="22" fill="#f59e0b" opacity="0.28"/>
+          <g transform="translate(${pointerX}, ${pointerY})">
+            <path d="M0,0 L0,24 L6,18 L11,29 L16,27 L11,16 L19,16 Z" fill="#111827" stroke="#ffffff" stroke-width="1.8"/>
+          </g>
+        </svg>
+      `);
+    }
 
     const GUIDE_STEPS = [
       {
         step: 1,
-        badge: 'STEP 1 • BROWSE',
-        title: 'Find Your Product',
-        shortDesc: 'Search item name or tap category pills to find products.',
-        fullDesc: 'Step 1: Search bar-ல் பொருளின் பெயரை டைப் செய்யவும் அல்லது மேலே உள்ள Category பட்டன்களைத் தட்டிப் பொருட்களைத் தேர்ந்தெடுக்கவும்.',
-        img: 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=600&q=75'
+        badge: 'STEP 1 • ITEM SELECT',
+        title: 'Select Your Item (Click)',
+        shortDesc: 'Search or pick category, then click item to open or add.',
+        fullDesc: '1-வது படி: பொருளைத் தேர்ந்தெடுத்து (Item Select) போட்டோ அல்லது பட்டனை Mouse/Finger-ஆல் Click செய்யவும்.',
+        img: createPointerStepSvg(1, 'ITEM SELECT', 'SELECT ITEM', 155, 224)
       },
       {
         step: 2,
         badge: 'STEP 2 • PHOTO & OPTION',
-        title: 'Tap Photo & Read Description',
-        shortDesc: 'Tap any photo to open full view & see each photo description.',
-        fullDesc: 'Step 2: போட்டோவைத் தட்டினால் (Open) முழுப் படமும், ஒவ்வொரு போட்டோவிற்கான தனி Description-ம் தெரியும். விரும்பும் Option-ஐத் தேர்ந்தெடுக்கவும்.',
-        img: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&q=75'
+        title: 'Open Photo & Option (Click)',
+        shortDesc: 'Tap photo/option to check details & pick your choice.',
+        fullDesc: '2-வது படி: போட்டோ அல்லது Option-ஐ Click செய்து விவரம் பார்த்து விரும்பும் தேர்வை உறுதி செய்யவும்.',
+        img: createPointerStepSvg(2, 'PHOTO OPTION', 'OPEN OPTION', 149, 148)
       },
       {
         step: 3,
-        badge: 'STEP 3 • ADD TO BAG',
-        title: 'Add to Bag / Order Now',
-        shortDesc: 'Tap Add to Bag or Order Now and adjust quantity (+ / -).',
-        fullDesc: 'Step 3: "Add to Bag" அல்லது "Order Now" பட்டனைத் தட்டவும். Bag-க்குள் சென்று எண்ணிக்கையை (+ / -) கூட்டவோ குறைக்கவோ செய்யலாம்.',
-        img: 'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=600&q=75'
+        badge: 'STEP 3 • ORDER BAG',
+        title: 'Go to Order Bag (Click)',
+        shortDesc: 'Open Bag to view selected items & adjust quantity (+ / -).',
+        fullDesc: '3-வது படி: Order Bag-க்குச் சென்று தேர்ந்தெடுத்த பொருட்களையும் எண்ணிக்கையையும் (+ / -) சரிபார்க்கவும்.',
+        img: createPointerStepSvg(3, 'ORDER BAG', 'BAG & QTY', 355, 194)
       },
       {
         step: 4,
-        badge: 'STEP 4 • SUBMIT ORDER',
-        title: 'Enter Details & Send Order',
-        shortDesc: 'Enter name, phone & address/GPS and submit your order.',
-        fullDesc: 'Step 4: உங்கள் பெயர், போன் நம்பர், முகவரி (அல்லது Get Live Location) கொடுத்து Order அனுப்பவும். Admin பக்கத்தில் Accept செய்ததும் Bill Photo உருவாகும்.',
-        img: 'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=600&q=75'
+        badge: 'STEP 4 • SEND ORDER',
+        title: 'Submit Order (Click)',
+        shortDesc: 'Enter details & click Submit Order to send to shop.',
+        fullDesc: '4-வது படி: பெயர், போன் நம்பர், முகவரி கொடுத்து Submit Order Click செய்யவும்.',
+        img: createPointerStepSvg(4, 'SEND ORDER', 'SUBMIT ORDER', 355, 220)
       }
     ];
 
     let activeGuideStepIdx = 0;
+    let pendingDeleteCallback = null;
+
+    function askDeleteConfirm(message, onYes) {
+      pendingDeleteCallback = onYes;
+      document.getElementById('confirmDeleteMessage').textContent = message || 'Are you sure you want to delete this item?';
+      document.getElementById('confirmDeleteModal').classList.add('open');
+    }
+
+    function closeConfirmDelete(confirmed) {
+      document.getElementById('confirmDeleteModal').classList.remove('open');
+      const cb = pendingDeleteCallback;
+      pendingDeleteCallback = null;
+      if (confirmed && typeof cb === 'function') cb();
+    }
 
     function renderGuideSteps() {
       const box = document.getElementById('guideStepsContainer');
@@ -1143,25 +1186,17 @@
       box.innerHTML = GUIDE_STEPS.map((st, idx) => `
         <div class="step-card" onclick="openStepDetail(${idx})">
           <span class="step-badge">${st.badge}</span>
-          <img src="${st.img}" alt="${st.title}" loading="lazy" onerror="this.onerror=null; this.src='${FALLBACK_COSMETIC_IMG}';" />
+          <img src="${st.img}" alt="${st.title}" />
           <h4>${st.title}</h4>
           <p>${st.shortDesc}</p>
-          <span class="step-open-hint">Tap to open Step ${st.step} ↗</span>
+          <span class="step-open-hint">Click to zoom Step ${st.step} ↗</span>
         </div>
       `).join('');
     }
 
-    function toggleHowToOrderGuide() {
-      const box = document.getElementById('guideStepsContainer');
-      const btn = document.getElementById('toggleGuideBtn');
-      if (!box || !btn) return;
-      if (!box.innerHTML.trim()) renderGuideSteps();
-      const isHidden = box.style.display === 'none';
-      box.style.display = isHidden ? 'grid' : 'none';
-      btn.textContent = isHidden ? '🔼 Hide Step Guide' : '📖 Open Step Guide';
-      if (isHidden) {
-        box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
+    function openStepGuideModal() {
+      renderGuideSteps();
+      document.getElementById('stepGuideModal').classList.add('open');
     }
 
     function openStepDetail(idx) {
@@ -1169,9 +1204,7 @@
       const st = GUIDE_STEPS[activeGuideStepIdx];
       document.getElementById('stepModalBadge').textContent = st.badge;
       document.getElementById('stepModalTitle').textContent = st.title;
-      const mImg = document.getElementById('stepModalImg');
-      mImg.onerror = () => { mImg.onerror = null; mImg.src = FALLBACK_COSMETIC_IMG; };
-      mImg.src = st.img;
+      document.getElementById('stepModalImg').src = st.img;
       document.getElementById('stepModalDesc').textContent = st.fullDesc;
       document.getElementById('stepDetailModal').classList.add('open');
     }
@@ -1236,6 +1269,7 @@
     let activeBillPhotoDataUrl = '';
     let lightboxState = { prodId: null, images: [], index: 0, variants: [], selectedVariantIdx: -1 };
     let adminPhotoSlots = [];
+    let editingProductId = null;
 
     function loadState() {
       try {
@@ -1543,15 +1577,17 @@
       if (state.products.some(p => p.category === catName)) {
         return showToast(`Cannot remove "${catName}" while products use it.`);
       }
-      state.categories = state.categories.filter(c => c !== catName);
-      if (selectedCategory === catName) selectedCategory = 'All';
-      saveState();
-      renderCategories();
-      renderCategorySelect();
-      renderAdminCategoryChips();
-      renderProducts();
-      updateOrderBadges();
-      showToast(`🗑️ Category "${catName}" removed.`);
+      askDeleteConfirm(`Delete category "${catName}"?`, () => {
+        state.categories = state.categories.filter(c => c !== catName);
+        if (selectedCategory === catName) selectedCategory = 'All';
+        saveState();
+        renderCategories();
+        renderCategorySelect();
+        renderAdminCategoryChips();
+        renderProducts();
+        updateOrderBadges();
+        showToast(`🗑️ Category "${catName}" removed.`);
+      });
     }
 
     function renderCategorySelect() {
@@ -2181,34 +2217,38 @@
       showToast(`✅ Order ${order.id} completed & bill ready!`);
     }
 
-    async function deleteActiveOrder(orderId) {
-      const target = state.orders.find(o => o.id === orderId);
-      state.orders = state.orders.filter(o => o.id !== orderId);
-      saveState();
-      renderAdminOrders();
-      renderReports();
-      updateOrderBadges();
+    function deleteActiveOrder(orderId) {
+      askDeleteConfirm(`Delete active order ${orderId}?`, async () => {
+        const target = state.orders.find(o => o.id === orderId);
+        state.orders = state.orders.filter(o => o.id !== orderId);
+        saveState();
+        renderAdminOrders();
+        renderReports();
+        updateOrderBadges();
 
-      if (sbClient && target) {
-        if (target.dbId) await sbClient.from('orders').delete().eq('id', target.dbId);
-        else await sbClient.from('orders').delete().eq('order_code', orderId);
-      }
-      showToast(`🗑️ Active order ${orderId} deleted!`);
+        if (sbClient && target) {
+          if (target.dbId) await sbClient.from('orders').delete().eq('id', target.dbId);
+          else await sbClient.from('orders').delete().eq('order_code', orderId);
+        }
+        showToast(`🗑️ Active order ${orderId} deleted!`);
+      });
     }
 
-    async function deleteCompletedOrder(orderId) {
-      const target = state.completedOrders.find(o => o.id === orderId);
-      state.completedOrders = state.completedOrders.filter(o => o.id !== orderId);
-      saveState();
-      renderAdminCompletedOrders();
-      renderReports();
-      updateOrderBadges();
+    function deleteCompletedOrder(orderId) {
+      askDeleteConfirm(`Delete completed order ${orderId}?`, async () => {
+        const target = state.completedOrders.find(o => o.id === orderId);
+        state.completedOrders = state.completedOrders.filter(o => o.id !== orderId);
+        saveState();
+        renderAdminCompletedOrders();
+        renderReports();
+        updateOrderBadges();
 
-      if (sbClient && target) {
-        if (target.dbId) await sbClient.from('orders').delete().eq('id', target.dbId);
-        else await sbClient.from('orders').delete().eq('order_code', orderId);
-      }
-      showToast(`🗑️ Completed order ${orderId} deleted!`);
+        if (sbClient && target) {
+          if (target.dbId) await sbClient.from('orders').delete().eq('id', target.dbId);
+          else await sbClient.from('orders').delete().eq('order_code', orderId);
+        }
+        showToast(`🗑️ Completed order ${orderId} deleted!`);
+      });
     }
 
     async function reopenOrder(orderId) {
@@ -2358,14 +2398,16 @@
       `).join('') : '<tr><td colspan="5">No customer reviews yet.</td></tr>';
     }
 
-    async function deleteReview(id) {
-      state.reviews = state.reviews.filter(r => String(r.id) !== String(id));
-      saveState();
-      if (sbClient) await sbClient.from('reviews').delete().eq('id', id);
-      renderPublicReviews();
-      renderAdminReviews();
-      updateOrderBadges();
-      showToast('🗑️ Review deleted.');
+    function deleteReview(id) {
+      askDeleteConfirm('Delete this customer review?', async () => {
+        state.reviews = state.reviews.filter(r => String(r.id) !== String(id));
+        saveState();
+        if (sbClient) await sbClient.from('reviews').delete().eq('id', id);
+        renderPublicReviews();
+        renderAdminReviews();
+        updateOrderBadges();
+        showToast('🗑️ Review deleted.');
+      });
     }
 
     function shareCustomerLink() {
@@ -2421,6 +2463,41 @@
 
     function goToProductAddTab() {
       resetProdForm();
+      switchTab('tabProductAdd');
+    }
+
+    function openEditProduct(prodId) {
+      const p = state.products.find(x => String(x.id) === String(prodId));
+      if (!p) return showToast('Product not found!');
+
+      editingProductId = p.id;
+      renderCategorySelect();
+      document.getElementById('pName').value = p.name || '';
+      document.getElementById('pCat').value = p.category || getAllCategories()[0] || 'Skincare';
+      document.getElementById('pCompanyPrice').value = p.companyPrice || '';
+      document.getElementById('pOfferPrice').value = p.offerPrice || '';
+      document.getElementById('pDesc').value = p.desc || '';
+
+      const imgs = Array.isArray(p.images) ? p.images : [];
+      const vars = Array.isArray(p.variants) ? p.variants : [];
+      const maxLen = Math.max(imgs.length, vars.length, 1);
+      const slots = [];
+      for (let i = 0; i < maxLen; i++) {
+        const v = vars[i] || {};
+        const imgSrc = normalizeImageUrl(v.image || imgs[i] || '');
+        slots.push({
+          img: imgSrc,
+          opt: v.name || '',
+          desc: v.desc || '',
+          mrp: v.companyPrice || '',
+          off: v.offerPrice || ''
+        });
+      }
+      initAdminPhotoSlots(slots);
+
+      document.getElementById('prodFormHeading').textContent = '✏️ Edit Product';
+      document.getElementById('editingProdBadge').style.display = 'inline-block';
+      document.getElementById('saveProdBtn').textContent = '💾 Save Product Changes';
       switchTab('tabProductAdd');
     }
 
@@ -2484,6 +2561,46 @@
       if (!name) return showToast('Please enter item name!');
       if (category && !state.categories.includes(category)) state.categories.push(category);
 
+      if (editingProductId) {
+        const idx = state.products.findIndex(p => String(p.id) === String(editingProductId));
+        if (idx !== -1) {
+          const updated = {
+            ...state.products[idx],
+            name,
+            category,
+            companyPrice: finalCompany,
+            offerPrice: finalOffer,
+            desc: finalDesc,
+            images,
+            variants
+          };
+
+          if (sbClient && !String(updated.id).startsWith('p_')) {
+            const { error } = await sbClient.from('products').update({
+              name: updated.name,
+              category: updated.category,
+              company_price: updated.companyPrice,
+              offer_price: updated.offerPrice,
+              price: updated.offerPrice,
+              description: updated.desc,
+              image_url: updated.images[0] || '',
+              images: updated.images,
+              variants: updated.variants
+            }).eq('id', updated.id);
+            if (error) showToast('⚠️ Updated locally; Supabase sync issue.');
+          }
+
+          state.products[idx] = updated;
+          saveState();
+          resetProdForm();
+          renderAll();
+          renderAdminProducts();
+          switchTab('tabProductList');
+          showToast('✅ Product updated!');
+          return;
+        }
+      }
+
       const prodObj = {
         id: 'p_' + Date.now(),
         name,
@@ -2521,18 +2638,26 @@
       showToast('✅ Product added to Cloud!');
     }
 
-    async function deleteProduct(id) {
-      state.products = state.products.filter(p => String(p.id) !== String(id));
-      saveState();
-      if (sbClient && !String(id).startsWith('p_')) {
-        await sbClient.from('products').delete().eq('id', id);
-      }
-      renderAll();
-      renderAdminProducts();
-      showToast('🗑️ Product deleted!');
+    function deleteProduct(id) {
+      const target = state.products.find(p => String(p.id) === String(id));
+      askDeleteConfirm(`Delete product "${target ? target.name : 'this item'}"?`, async () => {
+        state.products = state.products.filter(p => String(p.id) !== String(id));
+        if (String(editingProductId) === String(id)) resetProdForm();
+        saveState();
+        if (sbClient && !String(id).startsWith('p_')) {
+          await sbClient.from('products').delete().eq('id', id);
+        }
+        renderAll();
+        renderAdminProducts();
+        showToast('🗑️ Product deleted!');
+      });
     }
 
     function resetProdForm() {
+      editingProductId = null;
+      document.getElementById('prodFormHeading').textContent = '➕ Add New Product';
+      document.getElementById('editingProdBadge').style.display = 'none';
+      document.getElementById('saveProdBtn').textContent = '➕ Add Product to Cloud';
       ['pName', 'pCompanyPrice', 'pOfferPrice', 'pDesc'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
@@ -2548,7 +2673,8 @@
           <td><strong>${p.name}</strong><br/><small>${p.category} (${getProductImages(p).length} photos)</small></td>
           <td>${cur} ${Number(p.companyPrice || 0).toLocaleString()}</td>
           <td><strong>${cur} ${Number(p.offerPrice || 0).toLocaleString()}</strong></td>
-          <td>
+          <td style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn-soft" onclick="openEditProduct('${p.id}')">✏️ Edit</button>
             <button class="btn-danger" onclick="deleteProduct('${p.id}')">🗑️ Delete</button>
           </td>
         </tr>
