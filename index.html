@@ -185,8 +185,25 @@
     .card-body { padding: 14px; flex: 1; display: flex; flex-direction: column; }
     .cat-tag { font-size: 11px; color: var(--primary); font-weight: 700; text-transform: uppercase; }
     .card-title { font-size: 16px; font-weight: 700; margin: 4px 0; }
-    .card-desc { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; flex: 1; }
-    .photo-option-label { font-size: 12px; font-weight: 700; color: #831843; margin-bottom: 10px; }
+    .card-desc { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; flex: 1; }
+    .photo-option-label { font-size: 12px; font-weight: 700; color: #831843; margin-bottom: 8px; }
+    .price-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .price-offer { font-size: 15px; font-weight: 800; color: var(--primary); }
+    .price-mrp { font-size: 12px; color: var(--muted); text-decoration: line-through; }
+    .price-save {
+      font-size: 11px;
+      font-weight: 700;
+      background: #dcfce7;
+      color: #166534;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
     .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
     .photo-slots-wrapper {
@@ -441,6 +458,43 @@
     .tab-btn.active { background: var(--primary); color: #fff; }
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
+
+    .price-toggle-banner {
+      background: #fdf2f8;
+      border: 1.5px solid #f9a8d4;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .tick-switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #831843;
+      margin-bottom: 0;
+    }
+    .tick-switch-input {
+      width: 22px;
+      height: 22px;
+      accent-color: #be185d;
+      cursor: pointer;
+    }
+    .price-state-badge {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .price-state-on { background: #dcfce7; color: #166534; }
+    .price-state-off { background: #fee2e2; color: #b91c1c; }
 
     .cat-box {
       background: #fdf2f8;
@@ -845,6 +899,15 @@
         <button class="btn-outline" onclick="closeModal('adminModal')">✕ Close</button>
       </div>
 
+      <!-- Quick Tick Switch for Customer Price Visibility -->
+      <div class="price-toggle-banner">
+        <label class="tick-switch-label" for="quickPriceTick">
+          <input type="checkbox" id="quickPriceTick" class="tick-switch-input" onchange="toggleCustomerPriceVisibility(this.checked)" />
+          <span>Show Price to Customers (Tick = ON / Untick = OFF)</span>
+        </label>
+        <span id="priceStatusBadge" class="price-state-badge price-state-off">Customer Price: OFF (Hidden)</span>
+      </div>
+
       <div class="tabs">
         <button class="tab-btn active" onclick="switchTab('tabCategory', this)">🗂️ Category (<span id="categoryCountBadge">0</span>)</button>
         <button class="tab-btn" onclick="switchTab('tabProductAdd', this)" id="productAddTabBtn">➕ Product Add</button>
@@ -889,11 +952,11 @@
             <select id="pCat"></select>
           </div>
           <div>
-            <label>Default Company Price / MRP (Admin Bill Only)</label>
+            <label>Default Company Price / MRP</label>
             <input type="number" id="pCompanyPrice" placeholder="2500" />
           </div>
           <div>
-            <label>Default Offer Price (Admin Bill Only)</label>
+            <label>Default Offer Price</label>
             <input type="number" id="pOfferPrice" placeholder="1850" />
           </div>
           <div style="grid-column: 1 / -1;">
@@ -1029,6 +1092,14 @@
       </div>
 
       <div id="tabShop" class="tab-pane">
+        <div class="price-toggle-banner">
+          <label class="tick-switch-label" for="setShowPricesTick">
+            <input type="checkbox" id="setShowPricesTick" class="tick-switch-input" onchange="toggleCustomerPriceVisibility(this.checked)" />
+            <span>Customer Price Display (Tick ON = Show Prices, Tick OFF = Hide Prices)</span>
+          </label>
+          <span id="setPriceStateText" style="font-size:12.5px; font-weight:700; color:#831843;">Currently: OFF</span>
+        </div>
+
         <div class="form-grid">
           <div>
             <label>Shop Name</label>
@@ -1222,7 +1293,8 @@
         whatsapp: '94707333001',
         currency: 'Rs.',
         hours: '9:00 AM - 8:30 PM',
-        pin: ADMIN_PIN
+        pin: ADMIN_PIN,
+        showCustomerPrices: false
       },
       categories: [...DEFAULT_CATEGORIES],
       products: [
@@ -1307,6 +1379,49 @@
       t.style.display = 'block';
       clearTimeout(window._soToastTimer);
       window._soToastTimer = setTimeout(() => { t.style.display = 'none'; }, 2800);
+    }
+
+    function areCustomerPricesVisible() {
+      return Boolean(state.settings && state.settings.showCustomerPrices);
+    }
+
+    function syncPriceTickUI() {
+      const isOn = areCustomerPricesVisible();
+      const quickTick = document.getElementById('quickPriceTick');
+      const setTick = document.getElementById('setShowPricesTick');
+      const badge = document.getElementById('priceStatusBadge');
+      const stateText = document.getElementById('setPriceStateText');
+
+      if (quickTick) quickTick.checked = isOn;
+      if (setTick) setTick.checked = isOn;
+      if (badge) {
+        badge.textContent = isOn ? 'Customer Price: ON (Visible)' : 'Customer Price: OFF (Hidden)';
+        badge.className = `price-state-badge ${isOn ? 'price-state-on' : 'price-state-off'}`;
+      }
+      if (stateText) {
+        stateText.textContent = isOn ? 'Currently: ON (Ticked)' : 'Currently: OFF (Unticked)';
+      }
+    }
+
+    async function toggleCustomerPriceVisibility(checked) {
+      state.settings.showCustomerPrices = Boolean(checked);
+      saveState();
+      syncPriceTickUI();
+      renderProducts();
+      if (lightboxState.prodId) renderLightboxStage();
+
+      if (sbClient) {
+        await sbClient.from('store_settings').upsert({
+          id: 'main',
+          admin_pin: state.settings.pin,
+          whatsapp_number: state.settings.whatsapp,
+          show_customer_prices: state.settings.showCustomerPrices
+        });
+      }
+
+      showToast(state.settings.showCustomerPrices
+        ? '✅ Customer Price ON — Prices are now visible to customers!'
+        : '🔒 Customer Price OFF — Prices are now hidden from customers!');
     }
 
     function getPhotoPricing(p, imgIndex) {
@@ -1448,6 +1563,9 @@
         if (!settingsRes.error && settingsRes.data) {
           state.settings.pin = settingsRes.data.admin_pin || state.settings.pin || ADMIN_PIN;
           state.settings.whatsapp = settingsRes.data.whatsapp_number || state.settings.whatsapp;
+          if (typeof settingsRes.data.show_customer_prices === 'boolean') {
+            state.settings.showCustomerPrices = settingsRes.data.show_customer_prices;
+          }
         }
 
         if (!prodRes.error && Array.isArray(prodRes.data) && prodRes.data.length > 0) {
@@ -1539,6 +1657,7 @@
       const waUrl = 'https://wa.me/' + String(s.whatsapp || '').replace(/\D/g, '') + '?text=' + encodeURIComponent(window.location.origin + window.location.pathname);
       document.getElementById('topWaLink').href = waUrl;
 
+      syncPriceTickUI();
       renderCategories();
       renderCategorySelect();
       renderAdminCategoryChips();
@@ -1631,6 +1750,9 @@
 
     function renderProducts() {
       const q = (document.getElementById('searchInput').value || '').toLowerCase();
+      const showPrice = areCustomerPricesVisible();
+      const cur = state.settings.currency || 'Rs.';
+
       const list = state.products.filter(p =>
         (selectedCategory === 'All' || p.category === selectedCategory) &&
         (p.name.toLowerCase().includes(q) || (p.desc || '').toLowerCase().includes(q))
@@ -1640,7 +1762,15 @@
         const imgs = getProductImages(p);
         const idx = Math.max(0, Math.min(activePhotoIdx[p.id] || 0, imgs.length - 1));
         const currentImg = imgs[idx] || FALLBACK_COSMETIC_IMG;
-        const { label, photoDesc } = getPhotoPricing(p, idx);
+        const { label, photoDesc, company, offer, saveAmt } = getPhotoPricing(p, idx);
+
+        const priceHtml = showPrice
+          ? `<div class="price-row">
+              <span class="price-offer">${cur} ${Number(offer || 0).toLocaleString()}</span>
+              ${company > offer ? `<span class="price-mrp">${cur} ${Number(company).toLocaleString()}</span>` : ''}
+              ${saveAmt > 0 ? `<span class="price-save">Save ${cur} ${Number(saveAmt).toLocaleString()}</span>` : ''}
+            </div>`
+          : '';
 
         return `
           <div class="card">
@@ -1658,6 +1788,7 @@
               <div class="card-title">${p.name}</div>
               <div class="card-desc">${photoDesc}</div>
               <div class="photo-option-label">${label}</div>
+              ${priceHtml}
               <div class="card-actions">
                 <button class="btn-primary" onclick="addToCart('${p.id}', ${idx})">➕ Add to Bag</button>
                 <button class="btn-soft" onclick="buyNow('${p.id}', ${idx})">⚡ Order Now</button>
@@ -1724,10 +1855,13 @@
         : '';
 
       const activeIdx = selectedVariantIdx >= 0 ? selectedVariantIdx : index;
-      const { label, photoDesc } = getPhotoPricing(p, activeIdx);
+      const { label, photoDesc, offer } = getPhotoPricing(p, activeIdx);
+      const cur = state.settings.currency || 'Rs.';
 
       document.getElementById('lbPhotoDesc').innerHTML = `<strong style="color:#f9a8d4;">${label} Description:</strong> ${photoDesc}`;
-      document.getElementById('lbSubInfo').textContent = `Selected Option: ${label}`;
+      document.getElementById('lbSubInfo').textContent = areCustomerPricesVisible()
+        ? `Selected Option: ${label} • ${cur} ${Number(offer || 0).toLocaleString()}`
+        : `Selected Option: ${label}`;
 
       document.getElementById('lbAddBtn').onclick = () => {
         addToCart(p.id, activeIdx);
@@ -1794,15 +1928,19 @@
 
     function openCart() {
       const box = document.getElementById('cartItems');
+      const showPrice = areCustomerPricesVisible();
+      const cur = state.settings.currency || 'Rs.';
+
       if (!cart.length) {
         box.innerHTML = '<p style="color:#6b7280;">Your bag is empty. Please add items first.</p>';
         document.getElementById('cartSummary').textContent = '';
       } else {
         const totalItems = cart.reduce((s, i) => s + i.qty, 0);
+        const totalAmt = cart.reduce((s, i) => s + ((Number(i.price) || 0) * (Number(i.qty) || 1)), 0);
         box.innerHTML = cart.map(item => `
           <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #f3f4f6;">
             <div>
-              <strong>${item.name}</strong><br/>
+              <strong>${item.name}</strong>${showPrice ? ` — <span style="color:#be185d; font-weight:700;">${cur} ${(Number(item.price || 0) * item.qty).toLocaleString()}</span>` : ''}<br/>
               <small style="color:#6b7280;">${item.desc || ''}</small>
             </div>
             <div style="display:flex; gap:6px; align-items:center;">
@@ -1812,7 +1950,9 @@
             </div>
           </div>
         `).join('');
-        document.getElementById('cartSummary').textContent = `Total Selected Quantity: ${totalItems} item(s)`;
+        document.getElementById('cartSummary').textContent = showPrice
+          ? `Total Selected Quantity: ${totalItems} item(s) • Total: ${cur} ${totalAmt.toLocaleString()}`
+          : `Total Selected Quantity: ${totalItems} item(s)`;
       }
       document.getElementById('orderReceipt').style.display = 'none';
       document.getElementById('cartModal').classList.add('open');
@@ -2434,6 +2574,7 @@
     }
 
     function openAdminPanel() {
+      syncPriceTickUI();
       renderCategorySelect();
       renderAdminCategoryChips();
       renderReviewProductOptions();
@@ -2753,6 +2894,7 @@
       document.getElementById('setCurrency').value = s.currency;
       document.getElementById('setHours').value = s.hours;
       document.getElementById('setNewPin').value = '';
+      syncPriceTickUI();
     }
 
     async function saveSettings() {
@@ -2764,6 +2906,7 @@
       s.whatsapp = document.getElementById('setWhatsapp').value.trim();
       s.currency = document.getElementById('setCurrency').value.trim() || 'Rs.';
       s.hours = document.getElementById('setHours').value.trim();
+      s.showCustomerPrices = Boolean(document.getElementById('setShowPricesTick').checked);
 
       const newPin = document.getElementById('setNewPin').value.trim();
       if (newPin) {
@@ -2778,7 +2921,8 @@
         await sbClient.from('store_settings').upsert({
           id: 'main',
           admin_pin: s.pin,
-          whatsapp_number: s.whatsapp
+          whatsapp_number: s.whatsapp,
+          show_customer_prices: s.showCustomerPrices
         });
       }
       showToast('✅ Shop settings & PIN saved to Cloud!');
