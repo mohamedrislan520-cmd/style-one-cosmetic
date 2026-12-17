@@ -189,7 +189,6 @@
     .photo-option-label { font-size: 12px; font-weight: 700; color: #831843; margin-bottom: 10px; }
     .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
-    /* Dynamic Photo Slots in Admin */
     .photo-slots-wrapper {
       grid-column: 1 / -1;
       display: grid;
@@ -354,7 +353,6 @@
     .review-meta { font-size: 11.5px; color: var(--muted); }
     .review-text { font-size: 13px; color: #374151; margin-top: 8px; }
 
-    /* Bottom Step-by-Step Visual Guide (A to Z) */
     .guide-section { max-width: 1200px; margin: 24px auto 0; padding: 0 16px; }
     .guide-box {
       background: #fff;
@@ -461,17 +459,25 @@
       background: #fdf2f8;
       border: 1px solid #fbcfe8;
       border-radius: 14px;
-      padding: 12px;
+      padding: 14px;
       margin-bottom: 16px;
     }
-    .cat-list-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-    .cat-chip {
+    .cat-list-panel {
+      margin-top: 14px;
       background: #fff;
-      border: 1px solid #e5e7eb;
+      border: 1px solid #fbcfe8;
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .cat-list-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .cat-chip {
+      background: #fdf2f8;
+      border: 1px solid #f9a8d4;
+      color: #831843;
       border-radius: 999px;
-      padding: 5px 12px;
+      padding: 6px 12px;
       font-size: 12.5px;
-      font-weight: 600;
+      font-weight: 700;
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -536,6 +542,15 @@
       word-break: break-all;
       font-size: 12px;
       color: #374151;
+    }
+    .review-request-box {
+      margin-top: 12px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 12.5px;
+      color: #065f46;
     }
 
     footer {
@@ -799,6 +814,7 @@
       <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;">
         <button class="btn-primary" onclick="downloadCurrentBillPhoto()">🖼️ Download Bill Photo</button>
         <button class="btn-wa" id="billWaBtn" onclick="openBillInWhatsApp()">📲 Send Bill Link to WhatsApp</button>
+        <button class="btn-wa" id="reviewReqWaBtn" onclick="sendReviewRequestToCustomer()">⭐ Send Review Request to Customer</button>
         <button class="btn-soft" onclick="copyCurrentBillLink()">📋 Copy Short Link</button>
         <button class="btn-outline" onclick="window.print()">🖨️ Print</button>
       </div>
@@ -823,14 +839,16 @@
 
   <!-- MTM Rislan Admin Panel -->
   <div class="overlay" id="adminModal">
-    <div class="modal" style="max-width:960px;">
+    <div class="modal" style="max-width:980px;">
       <div class="modal-head">
         <h3>👑 MTM Rislan — STYLE ONE COSMETIC & FANCY</h3>
         <button class="btn-outline" onclick="closeModal('adminModal')">✕ Close</button>
       </div>
 
       <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('tabProducts', this)">📦 Products & Categories</button>
+        <button class="tab-btn active" onclick="switchTab('tabCategory', this)">🗂️ Category (<span id="categoryCountBadge">0</span>)</button>
+        <button class="tab-btn" onclick="switchTab('tabProductAdd', this)">➕ Product Add</button>
+        <button class="tab-btn" onclick="switchTab('tabProductList', this)">📋 Product List (<span id="productCountBadge">0</span>)</button>
         <button class="tab-btn" onclick="switchTab('tabOrders', this)">🧾 Active Orders (<span id="activeOrderBadge">0</span>)</button>
         <button class="tab-btn" onclick="switchTab('tabCompletedOrders', this)">✅ Completed Orders (<span id="completedOrderBadge">0</span>)</button>
         <button class="tab-btn" onclick="switchTab('tabReviews', this)">⭐ Customer Reviews (<span id="reviewAdminBadge">0</span>)</button>
@@ -839,18 +857,25 @@
         <button class="tab-btn" onclick="switchTab('tabBackup', this)">☁️ Cloud & Backup</button>
       </div>
 
-      <div id="tabProducts" class="tab-pane active">
+      <!-- 1. Separate Category Tab: Add Category + Immediate Category List Below -->
+      <div id="tabCategory" class="tab-pane active">
         <div class="cat-box">
-          <label style="margin-bottom:6px;">🗂️ Add New Category (No Coding Needed)</label>
+          <h4 style="margin-bottom:8px; color:#831843;">🗂️ Add Category</h4>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <input type="text" id="newCategoryInput" placeholder="Type category name (e.g. Lip Care, Body Care, Combos)" style="flex:1; min-width:200px;" />
             <button class="btn-primary" type="button" onclick="addNewCategory()">➕ Add Category</button>
           </div>
-          <div class="cat-list-chips" id="adminCategoryChips"></div>
-        </div>
 
-        <h4 id="formModeTitle" style="margin-bottom:10px;">➕ Add / Edit Product, Multiple Photos &amp; Photo Descriptions</h4>
-        <input type="hidden" id="editProdId" />
+          <div class="cat-list-panel">
+            <strong style="font-size:13px; color:#831843;">📂 Category List (All Categories)</strong>
+            <div class="cat-list-chips" id="adminCategoryChips"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Separate Product Add Tab: Add Only -->
+      <div id="tabProductAdd" class="tab-pane">
+        <h4 style="margin-bottom:10px; color:#831843;">➕ Add New Product</h4>
         <div class="form-grid">
           <div>
             <label>Item Name</label>
@@ -873,7 +898,6 @@
             <input type="text" id="pDesc" placeholder="General product details..." />
           </div>
 
-          <!-- Dynamic Multiple Photos Container -->
           <div style="grid-column: 1 / -1; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:4px;">
             <label style="margin-bottom:0; font-size:13px; color:#831843;">📸 Product Photos, Options &amp; Photo-wise Descriptions (<span id="photoSlotsCount">1</span> Photos)</label>
             <button type="button" class="btn-soft" onclick="addPhotoSlot()">➕ Add More Photo / Option</button>
@@ -882,12 +906,18 @@
         </div>
 
         <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn-primary" onclick="saveProduct()">💾 Save Product to Cloud</button>
+          <button class="btn-primary" onclick="saveProduct()">➕ Add Product to Cloud</button>
           <button class="btn-soft" type="button" onclick="addPhotoSlot()">➕ Add Photo</button>
           <button class="btn-outline" onclick="resetProdForm()">Clear</button>
         </div>
+      </div>
 
-        <hr style="margin:18px 0; border:none; border-top:1px solid #eee;" />
+      <!-- 3. Separate Product List Tab -->
+      <div id="tabProductList" class="tab-pane">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <h4 style="color:#831843;">📋 Product List</h4>
+          <button class="btn-primary" type="button" onclick="goToProductAddTab()">➕ Add New Product</button>
+        </div>
         <table>
           <thead>
             <tr>
@@ -901,8 +931,9 @@
         </table>
       </div>
 
+      <!-- 4. Active Orders Tab -->
       <div id="tabOrders" class="tab-pane">
-        <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">Click <strong>Accept &amp; Bill</strong> to accept the order &amp; open the generated Bill Photo immediately, or <strong>Complete</strong> to move to Completed Orders.</p>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">Click <strong>Accept &amp; Bill</strong> to accept the order, generate the Bill Photo &amp; send Review Request to customer, or click <strong>Delete</strong> to remove unwanted order.</p>
         <table>
           <thead>
             <tr>
@@ -911,15 +942,16 @@
               <th>Items</th>
               <th>Total</th>
               <th>Status</th>
-              <th>Role Action</th>
+              <th>Action</th>
             </tr>
           </thead>
           <tbody id="adminOrderTable"></tbody>
         </table>
       </div>
 
+      <!-- 5. Completed Orders Tab -->
       <div id="tabCompletedOrders" class="tab-pane">
-        <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">All completed orders are saved in Supabase Cloud &amp; shown here.</p>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">Completed orders list. View bill photo, send review request, move back to active, or <strong>Delete</strong>.</p>
         <table>
           <thead>
             <tr>
@@ -935,8 +967,41 @@
         </table>
       </div>
 
+      <!-- 6. Customer Reviews Tab: Add Review from WhatsApp + Delete Review -->
       <div id="tabReviews" class="tab-pane">
-        <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">View and manage customer reviews stored in Supabase Cloud.</p>
+        <div class="cat-box">
+          <h4 style="margin-bottom:8px; color:#831843;">➕ Add Customer Review (From WhatsApp Message)</h4>
+          <p style="font-size:12.5px; color:var(--muted); margin-bottom:10px;">When a customer sends their review on WhatsApp after order completion, paste or type it here and click <strong>Add Review</strong>, or delete any review below.</p>
+          <div class="form-grid">
+            <div>
+              <label>Customer Name</label>
+              <input type="text" id="admRevName" placeholder="e.g. Fathima / Customer Name" />
+            </div>
+            <div>
+              <label>Product</label>
+              <select id="admRevProduct"></select>
+            </div>
+            <div>
+              <label>Rating</label>
+              <select id="admRevRating">
+                <option value="5">⭐⭐⭐⭐⭐ (5 - Excellent)</option>
+                <option value="4">⭐⭐⭐⭐ (4 - Good)</option>
+                <option value="3">⭐⭐⭐ (3 - Average)</option>
+                <option value="2">⭐⭐ (2 - Below Average)</option>
+                <option value="1">⭐ (1 - Poor)</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:10px;">
+            <label>Review Message (From WhatsApp)</label>
+            <textarea id="admRevComment" rows="2" placeholder="Paste customer review received on WhatsApp..."></textarea>
+          </div>
+          <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn-primary" type="button" onclick="adminAddReview()">➕ Add Review</button>
+            <button class="btn-outline" type="button" onclick="clearAdminReviewForm()">Clear</button>
+          </div>
+        </div>
+
         <table>
           <thead>
             <tr>
@@ -1231,7 +1296,6 @@
       return { label, photoDesc, company, offer, saveAmt };
     }
 
-    /* === DYNAMIC MULTIPLE PHOTO SLOTS WITH PHOTO DESCRIPTION === */
     function initAdminPhotoSlots(slotsData = null) {
       if (Array.isArray(slotsData) && slotsData.length > 0) {
         adminPhotoSlots = slotsData.map(s => ({
@@ -1470,6 +1534,7 @@
       renderCategories();
       renderCategorySelect();
       renderAdminCategoryChips();
+      updateOrderBadges();
       document.getElementById('pCat').value = name;
       showToast(`✅ Category "${name}" added!`);
     }
@@ -1485,6 +1550,7 @@
       renderCategorySelect();
       renderAdminCategoryChips();
       renderProducts();
+      updateOrderBadges();
       showToast(`🗑️ Category "${catName}" removed.`);
     }
 
@@ -1746,7 +1812,6 @@
       );
     }
 
-    /* === SHORT LINK & BILL PHOTO GENERATOR (ADMIN SIDE) === */
     function buildShortBillUrl(order) {
       const base = `${window.location.origin}${window.location.pathname}`;
       return `${base}?order=${encodeURIComponent(order.id)}`;
@@ -1799,792 +1864,4 @@
 
       ctx.textAlign = 'left';
       ctx.fillStyle = '#1f2937';
-      ctx.font = 'bold 16px "Segoe UI", Arial, sans-serif';
-      ctx.fillText(`Bill / Order ID: ${order.id}`, 36, 146);
-
-      ctx.textAlign = 'right';
-      ctx.font = '14px "Segoe UI", Arial, sans-serif';
-      ctx.fillStyle = '#6b7280';
-      ctx.fillText(`${order.date || ''}`, width - 36, 146);
-
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#fdf2f8';
-      ctx.fillRect(36, 162, width - 72, 86);
-      ctx.strokeStyle = '#fbcfe8';
-      ctx.strokeRect(36, 162, width - 72, 86);
-
-      ctx.fillStyle = '#831843';
-      ctx.font = 'bold 15px "Segoe UI", Arial, sans-serif';
-      ctx.fillText(`Customer: ${order.customer || '-'}   |   Phone: ${order.phone || '-'}`, 50, 190);
-
-      ctx.fillStyle = '#374151';
-      ctx.font = '13.5px "Segoe UI", Arial, sans-serif';
-      const addrLines = wrapCanvasText(ctx, `Address / Location: ${order.address || 'Pickup / Not specified'}`, width - 100);
-      ctx.fillText(addrLines[0] || '', 50, 216);
-      if (addrLines[1]) ctx.fillText(addrLines[1], 50, 236);
-
-      let y = 276;
-      ctx.fillStyle = '#831843';
-      ctx.fillRect(36, y, width - 72, 34);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 14px "Segoe UI", Arial, sans-serif';
-      ctx.fillText('Item Name & Qty', 50, y + 22);
-      ctx.textAlign = 'right';
-      ctx.fillText('Amount', width - 50, y + 22);
-
-      y += 34;
-      ctx.font = '14px "Segoe UI", Arial, sans-serif';
-      items.forEach((item, idx) => {
-        const lineY = y + idx * rowHeight;
-        if (idx % 2 === 1) {
-          ctx.fillStyle = '#fff5f8';
-          ctx.fillRect(36, lineY, width - 72, rowHeight);
-        }
-        ctx.textAlign = 'left';
-        ctx.fillStyle = '#1f2937';
-        const lineAmt = (Number(item.price) || 0) * (Number(item.qty) || 1);
-        const itemText = wrapCanvasText(ctx, `${item.name}  (×${item.qty})`, width - 220)[0];
-        ctx.fillText(itemText, 50, lineY + 27);
-
-        ctx.textAlign = 'right';
-        ctx.font = 'bold 14px "Segoe UI", Arial, sans-serif';
-        ctx.fillText(`${cur} ${lineAmt.toLocaleString()}`, width - 50, lineY + 27);
-        ctx.font = '14px "Segoe UI", Arial, sans-serif';
-      });
-
-      const summaryY = y + Math.max(1, items.length) * rowHeight + 16;
-      ctx.strokeStyle = '#e5e7eb';
-      ctx.beginPath();
-      ctx.moveTo(36, summaryY);
-      ctx.lineTo(width - 36, summaryY);
-      ctx.stroke();
-
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#15803d';
-      ctx.font = 'bold 15px "Segoe UI", Arial, sans-serif';
-      ctx.fillText('Discount Savings:', 50, summaryY + 28);
-      ctx.textAlign = 'right';
-      ctx.fillText(`${cur} ${Number(order.savings || 0).toLocaleString()}`, width - 50, summaryY + 28);
-
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#be185d';
-      ctx.font = 'bold 21px "Segoe UI", Arial, sans-serif';
-      ctx.fillText('Final Bill Total:', 50, summaryY + 64);
-      ctx.textAlign = 'right';
-      ctx.fillText(`${cur} ${Number(order.total || 0).toLocaleString()}`, width - 50, summaryY + 64);
-
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#6b7280';
-      ctx.font = '13px "Segoe UI", Arial, sans-serif';
-      ctx.fillText('Thank you for shopping with STYLE ONE COSMETIC & FANCY!', width / 2, height - 24);
-
-      return canvas.toDataURL('image/png');
-    }
-
-    function renderBillModal(order) {
-      const cur = state.settings.currency || 'Rs.';
-      const s = state.settings;
-      activeBillOrder = order;
-      activeBillUrl = buildShortBillUrl(order);
-      activeBillPhotoDataUrl = generateBillPhotoDataUrl(order);
-
-      const itemsRows = (order.items || []).map(i => {
-        const lineTotal = (Number(i.price) || 0) * (Number(i.qty) || 1);
-        const mrpLine = (Number(i.companyPrice || i.price) || 0) * (Number(i.qty) || 1);
-        return `
-          <tr>
-            <td><strong>${i.name}</strong><br/><small>Offer: ${cur} ${Number(i.price || 0).toLocaleString()} × ${i.qty}</small></td>
-            <td style="text-align:right;">
-              <strong>${cur} ${lineTotal.toLocaleString()}</strong>
-              ${mrpLine > lineTotal ? `<br/><small style="color:#15803d;">MRP: ${cur} ${mrpLine.toLocaleString()}</small>` : ''}
-            </td>
-          </tr>
-        `;
-      }).join('');
-
-      document.getElementById('billContent').innerHTML = `
-        <div class="bill-sheet">
-          <div style="margin-bottom:14px;">
-            <div style="font-size:12.5px; font-weight:700; color:#831843; margin-bottom:6px;">📸 Generated Bill Photo:</div>
-            <img src="${activeBillPhotoDataUrl}" alt="Bill Photo ${order.id}" class="bill-photo-preview" />
-          </div>
-
-          <div class="bill-title-box">
-            <h3 style="color:#831843; font-size:18px;">${s.shopName}</h3>
-            <p style="font-size:12px; color:#6b7280;">${s.address} • 📞 ${s.phone}</p>
-          </div>
-          <div style="font-size:13px; margin-bottom:10px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
-            <div><strong>Bill / Order ID:</strong> ${order.id}</div>
-            <div><strong>Date:</strong> ${order.date || ''}</div>
-          </div>
-          <div style="font-size:13px; margin-bottom:12px; background:#fff; padding:10px; border-radius:10px; border:1px solid #f3e8ee;">
-            <div><strong>Customer:</strong> ${order.customer || '-'}</div>
-            <div><strong>Phone:</strong> ${order.phone || '-'}</div>
-            ${order.address ? `<div><strong>Address / Location:</strong> ${order.address}</div>` : ''}
-          </div>
-          <table>
-            <thead>
-              <tr><th>Item</th><th style="text-align:right;">Amount</th></tr>
-            </thead>
-            <tbody>${itemsRows || '<tr><td colspan="2">Order items</td></tr>'}</tbody>
-          </table>
-          <div style="margin-top:12px; padding-top:10px; border-top:1px solid #e5e7eb; font-size:14px;">
-            <div style="display:flex; justify-content:space-between; color:#15803d; font-weight:700;">
-              <span>Total Discount Savings:</span>
-              <span>${cur} ${Number(order.savings || 0).toLocaleString()}</span>
-            </div>
-            <div style="display:flex; justify-content:space-between; font-size:17px; font-weight:800; color:#be185d; margin-top:6px;">
-              <span>Final Bill Total:</span>
-              <span>${cur} ${Number(order.total || 0).toLocaleString()}</span>
-            </div>
-          </div>
-          <div class="bill-link-box">
-            <strong>Short Bill Link:</strong><br/>
-            <a href="${activeBillUrl}" target="_blank" style="color:#be185d; font-weight:600;">${activeBillUrl}</a>
-          </div>
-        </div>
-      `;
-      document.getElementById('billModal').classList.add('open');
-    }
-
-    function downloadCurrentBillPhoto() {
-      if (!activeBillPhotoDataUrl || !activeBillOrder) return;
-      const a = document.createElement('a');
-      a.href = activeBillPhotoDataUrl;
-      a.download = `${activeBillOrder.id}_Bill.png`;
-      a.click();
-      showToast('🖼️ Bill photo downloaded!');
-    }
-
-    function openBillById(orderId, fromCompleted = false) {
-      const source = fromCompleted ? state.completedOrders : state.orders;
-      const order = source.find(o => o.id === orderId) || [...state.orders, ...state.completedOrders].find(o => o.id === orderId);
-      if (!order) return showToast('Bill details not found.');
-      renderBillModal(order);
-    }
-
-    function composeBillWhatsAppMessage(order, billUrl) {
-      const cur = state.settings.currency || 'Rs.';
-      const itemLines = (order.items || [])
-        .map(i => `• ${i.name} ×${i.qty} = ${cur} ${(Number(i.price || 0) * Number(i.qty || 1)).toLocaleString()}`)
-        .join('\n');
-
-      return [
-        `*${state.settings.shopName} — ORDER BILL*`,
-        `Order ID: *${order.id}*`,
-        `Customer: ${order.customer} (${order.phone})`,
-        order.address ? `Address/Location: ${order.address}` : '',
-        `\n*Items:*`,
-        itemLines,
-        `\nSavings: *${cur} ${Number(order.savings || 0).toLocaleString()}*`,
-        `Total: *${cur} ${Number(order.total || 0).toLocaleString()}*`,
-        `\nBill Link: ${billUrl}`
-      ].filter(Boolean).join('\n');
-    }
-
-    function openBillInWhatsApp() {
-      if (!activeBillOrder || !activeBillUrl) return;
-      if (activeBillPhotoDataUrl) {
-        const a = document.createElement('a');
-        a.href = activeBillPhotoDataUrl;
-        a.download = `${activeBillOrder.id}_Bill.png`;
-        a.click();
-      }
-      const waNum = String(state.settings.whatsapp || '94707333001').replace(/\D/g, '');
-      window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(composeBillWhatsAppMessage(activeBillOrder, activeBillUrl))}`, '_blank');
-    }
-
-    function copyCurrentBillLink() {
-      if (!activeBillUrl) return;
-      if (navigator.clipboard) navigator.clipboard.writeText(activeBillUrl);
-      showToast('📋 Short bill link copied!');
-    }
-
-    async function submitCustomerOrder() {
-      if (!cart.length) return showToast('Please add items to your bag first!');
-      const name = document.getElementById('custName').value.trim();
-      const phone = document.getElementById('custPhone').value.trim();
-      const address = document.getElementById('custAddress').value.trim();
-      if (!name || !phone) return showToast('Please enter customer name and phone number!');
-
-      let subtotal = 0, total = 0, savings = 0;
-      const items = cart.map(c => {
-        const prod = state.products.find(p => String(p.id) === String(c.id));
-        const unitOffer = Number(c.price || (prod && prod.offerPrice) || 0);
-        const unitMrp = Number(c.companyPrice || (prod && prod.companyPrice) || unitOffer);
-        subtotal += unitMrp * c.qty;
-        total += unitOffer * c.qty;
-        savings += Math.max(0, (unitMrp - unitOffer) * c.qty);
-        return {
-          name: c.name,
-          qty: c.qty,
-          price: unitOffer,
-          companyPrice: unitMrp
-        };
-      });
-
-      const order = {
-        id: 'ORD-' + Math.floor(100000 + Math.random() * 900000),
-        customer: name,
-        phone,
-        address,
-        items,
-        subtotal,
-        total,
-        savings,
-        status: 'Pending',
-        date: new Date().toLocaleString()
-      };
-
-      if (sbClient) {
-        const { data, error } = await sbClient.from('orders').insert([{
-          order_code: order.id,
-          customer_name: order.customer,
-          customer_phone: order.phone,
-          customer_address: order.address,
-          items: order.items,
-          subtotal: order.subtotal,
-          discount_total: order.savings,
-          total_amount: order.total,
-          status: 'Pending'
-        }]).select().maybeSingle();
-        if (data && data.id) order.dbId = data.id;
-        if (error) showToast('⚠️ Saved locally; Supabase order sync issue.');
-      }
-
-      state.orders.unshift(order);
-      saveState();
-      updateOrderBadges();
-      cart = [];
-      updateCartCount();
-
-      const rec = document.getElementById('orderReceipt');
-      rec.style.display = 'block';
-      rec.innerHTML = `
-        <strong>✅ Order Sent to ${state.settings.shopName}!</strong><br/>
-        Order ID: <strong>${order.id}</strong><br/>
-        <span style="font-size:13px; color:#065f46;">Once MTM Rislan accepts your order in the admin panel, your bill will be prepared.</span>
-      `;
-      showToast('✅ Order submitted to shop!');
-    }
-
-    async function acceptAndBillOrder(orderId) {
-      const idx = state.orders.findIndex(o => o.id === orderId);
-      if (idx === -1) return;
-      const [order] = state.orders.splice(idx, 1);
-      order.status = 'Completed';
-      order.completedAt = new Date().toLocaleString();
-      state.completedOrders.unshift(order);
-      saveState();
-      renderAdminOrders();
-      renderAdminCompletedOrders();
-      renderReports();
-      updateOrderBadges();
-
-      if (sbClient) {
-        if (order.dbId) await sbClient.from('orders').update({ status: 'Completed' }).eq('id', order.dbId);
-        else await sbClient.from('orders').update({ status: 'Completed' }).eq('order_code', order.id);
-      }
-      renderBillModal(order);
-      showToast(`✅ Order ${order.id} accepted & bill generated!`);
-    }
-
-    async function reopenOrder(orderId) {
-      const idx = state.completedOrders.findIndex(o => o.id === orderId);
-      if (idx === -1) return;
-      const [order] = state.completedOrders.splice(idx, 1);
-      order.status = 'Pending';
-      delete order.completedAt;
-      state.orders.unshift(order);
-      saveState();
-      renderAdminOrders();
-      renderAdminCompletedOrders();
-      renderReports();
-      updateOrderBadges();
-
-      if (sbClient) {
-        if (order.dbId) await sbClient.from('orders').update({ status: 'Pending' }).eq('id', order.dbId);
-        else await sbClient.from('orders').update({ status: 'Pending' }).eq('order_code', order.id);
-      }
-      showToast(`↩️ Order ${order.id} moved back to Active Orders.`);
-    }
-
-    function updateOrderBadges() {
-      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-      setTxt('activeOrderBadge', state.orders.length);
-      setTxt('completedOrderBadge', state.completedOrders.length);
-      setTxt('reviewAdminBadge', state.reviews.length);
-      setTxt('reviewCountHeader', state.reviews.length);
-    }
-
-    function toggleReviewForm() {
-      const box = document.getElementById('reviewFormBox');
-      const isOpen = box.style.display === 'block';
-      box.style.display = isOpen ? 'none' : 'block';
-      if (!isOpen) renderReviewProductOptions();
-    }
-
-    function renderReviewProductOptions() {
-      const sel = document.getElementById('revProduct');
-      if (!sel) return;
-      sel.innerHTML = `<option value="general">General Store Experience</option>` +
-        state.products.map(p => `<option value="${String(p.id).replace(/"/g, '&quot;')}">${p.name}</option>`).join('');
-    }
-
-    async function submitCustomerReview() {
-      const name = document.getElementById('revName').value.trim();
-      const productId = document.getElementById('revProduct').value || 'general';
-      const rating = Number(document.getElementById('revRating').value) || 5;
-      const comment = document.getElementById('revComment').value.trim();
-      if (!name || !comment) return showToast('Please enter your name and review comment!');
-
-      const prodObj = state.products.find(p => String(p.id) === String(productId));
-      const review = {
-        id: 'rev_' + Date.now(),
-        productId,
-        name,
-        product: prodObj ? prodObj.name : 'General Store Experience',
-        rating,
-        comment,
-        date: new Date().toLocaleDateString()
-      };
-
-      if (sbClient) {
-        const { data } = await sbClient.from('reviews').insert([{
-          product_id: String(productId),
-          customer_name: name,
-          rating,
-          comment
-        }]).select().maybeSingle();
-        if (data && data.id) review.id = data.id;
-      }
-
-      state.reviews.unshift(review);
-      saveState();
-      document.getElementById('revName').value = '';
-      document.getElementById('revComment').value = '';
-      document.getElementById('revRating').value = '5';
-      document.getElementById('reviewFormBox').style.display = 'none';
-      renderPublicReviews();
-      renderAdminReviews();
-      updateOrderBadges();
-      showToast('⭐ Review submitted!');
-    }
-
-    function renderPublicReviews() {
-      const grid = document.getElementById('publicReviewsGrid');
-      const summary = document.getElementById('avgRatingSummary');
-      if (!grid || !summary) return;
-      const list = state.reviews || [];
-      if (!list.length) {
-        summary.textContent = 'Average Rating: 0.0 / 5 (0 reviews)';
-        grid.innerHTML = '<p style="color:var(--muted); font-size:13.5px;">No reviews yet. Be the first customer to leave a review!</p>';
-        return;
-      }
-      const avg = (list.reduce((sum, r) => sum + (Number(r.rating) || 5), 0) / list.length).toFixed(1);
-      summary.textContent = `Average Rating: ${avg} / 5 (${list.length} ${list.length === 1 ? 'review' : 'reviews'})`;
-      grid.innerHTML = list.map(r => {
-        const stars = '★'.repeat(Number(r.rating) || 5) + '☆'.repeat(Math.max(0, 5 - (Number(r.rating) || 5)));
-        return `
-          <div class="review-card">
-            <div class="stars">${stars}</div>
-            <div class="review-author">${r.name}</div>
-            <div class="review-meta">${r.product || 'General'} • ${r.date}</div>
-            <div class="review-text">${r.comment}</div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderAdminReviews() {
-      const tbody = document.getElementById('adminReviewTable');
-      if (!tbody) return;
-      tbody.innerHTML = state.reviews.length ? state.reviews.map(r => `
-        <tr>
-          <td><strong>${r.name}</strong><br/><small>${r.date}</small></td>
-          <td><span class="stars">${'★'.repeat(Number(r.rating) || 5)}</span> (${r.rating}/5)</td>
-          <td>${r.product || 'General'}</td>
-          <td>${r.comment}</td>
-          <td><button class="btn-danger" onclick="deleteReview('${r.id}')">Delete</button></td>
-        </tr>
-      `).join('') : '<tr><td colspan="5">No customer reviews yet.</td></tr>';
-    }
-
-    async function deleteReview(id) {
-      state.reviews = state.reviews.filter(r => String(r.id) !== String(id));
-      saveState();
-      if (sbClient) await sbClient.from('reviews').delete().eq('id', id);
-      renderPublicReviews();
-      renderAdminReviews();
-      updateOrderBadges();
-      showToast('🗑️ Review deleted.');
-    }
-
-    function shareCustomerLink() {
-      const base = window.location.origin + window.location.pathname;
-      if (navigator.clipboard) navigator.clipboard.writeText(base);
-      const waNum = String(state.settings.whatsapp || '').replace(/\D/g, '');
-      showToast('🔗 Short store link copied! Opening WhatsApp...');
-      window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(base)}`, '_blank');
-    }
-
-    function openAdminGate() {
-      document.getElementById('pinInput').value = '';
-      document.getElementById('pinModal').classList.add('open');
-      setTimeout(() => document.getElementById('pinInput').focus(), 100);
-    }
-
-    function verifyPin() {
-      const val = document.getElementById('pinInput').value.trim();
-      const savedPin = String((state.settings && state.settings.pin) || ADMIN_PIN).trim();
-      if (!val || val !== savedPin) return showToast('❌ Invalid PIN!');
-      document.getElementById('pinInput').value = '';
-      closeModal('pinModal');
-      openAdminPanel();
-    }
-
-    function openAdminPanel() {
-      renderCategorySelect();
-      renderAdminCategoryChips();
-      if (!adminPhotoSlots.length) initAdminPhotoSlots();
-      renderAdminProducts();
-      renderAdminOrders();
-      renderAdminCompletedOrders();
-      renderAdminReviews();
-      renderReports();
-      loadSettingsForm();
-      updateOrderBadges();
-      document.getElementById('adminModal').classList.add('open');
-    }
-
-    function switchTab(tabId, btn) {
-      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById(tabId).classList.add('active');
-      btn.classList.add('active');
-    }
-
-    function compressImageFile(file, maxWidth = 800, quality = 0.78) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = ev => {
-          const img = new Image();
-          img.onload = () => {
-            let { width, height } = img;
-            if (width > maxWidth) {
-              height = Math.round((height * maxWidth) / width);
-              width = maxWidth;
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
-            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
-            const compressed = canvas.toDataURL('image/jpeg', quality);
-            const kb = Math.round((compressed.length * 3) / 4 / 1024);
-            resolve({ dataUrl: compressed, kb });
-          };
-          img.onerror = reject;
-          img.src = ev.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function saveProduct() {
-      const id = document.getElementById('editProdId').value;
-      const name = document.getElementById('pName').value.trim();
-      const category = document.getElementById('pCat').value;
-      const companyPrice = Number(document.getElementById('pCompanyPrice').value) || 0;
-      const offerPrice = Number(document.getElementById('pOfferPrice').value) || 0;
-      const desc = document.getElementById('pDesc').value.trim();
-
-      const cleanedSlots = adminPhotoSlots.map(s => ({
-        img: normalizeImageUrl(String(s.img || '').trim()),
-        opt: String(s.opt || '').trim(),
-        desc: String(s.desc || '').trim(),
-        mrp: Number(s.mrp) || 0,
-        off: Number(s.off) || 0
-      }));
-
-      const images = cleanedSlots.map(s => s.img).filter(Boolean);
-      const variants = cleanedSlots
-        .filter(s => s.img || s.opt || s.desc || s.off > 0 || s.mrp > 0)
-        .map((s, idx) => ({
-          name: s.opt || `Option ${idx + 1}`,
-          desc: s.desc || desc || '',
-          companyPrice: s.mrp || companyPrice || s.off || offerPrice,
-          offerPrice: s.off || offerPrice || s.mrp,
-          image: s.img || images[0] || ''
-        }));
-
-      const finalOffer = offerPrice || (variants[0] && variants[0].offerPrice) || 0;
-      const finalCompany = companyPrice || (variants[0] && variants[0].companyPrice) || finalOffer;
-      const finalDesc = desc || (variants.find(v => v.desc) && variants.find(v => v.desc).desc) || '';
-
-      if (!name) return showToast('Please enter item name!');
-      if (category && !state.categories.includes(category)) state.categories.push(category);
-
-      const prodObj = {
-        id: id || ('p_' + Date.now()),
-        name,
-        category,
-        companyPrice: finalCompany,
-        offerPrice: finalOffer,
-        desc: finalDesc,
-        images,
-        variants
-      };
-
-      if (sbClient) {
-        const dbPayload = {
-          name: prodObj.name,
-          category: prodObj.category,
-          company_price: prodObj.companyPrice,
-          offer_price: prodObj.offerPrice,
-          price: prodObj.offerPrice,
-          description: prodObj.desc,
-          image_url: prodObj.images[0] || '',
-          images: prodObj.images,
-          variants: prodObj.variants
-        };
-        if (id && !String(id).startsWith('p_')) {
-          const { error } = await sbClient.from('products').update(dbPayload).eq('id', id);
-          if (error) return showToast('❌ Supabase update error: ' + error.message);
-        } else {
-          const { data, error } = await sbClient.from('products').insert([dbPayload]).select().maybeSingle();
-          if (error) return showToast('❌ Supabase insert error: ' + error.message);
-          if (data && data.id) prodObj.id = data.id;
-        }
-      }
-
-      if (id) {
-        const idx = state.products.findIndex(p => String(p.id) === String(id));
-        if (idx > -1) state.products[idx] = { ...state.products[idx], ...prodObj };
-      } else {
-        state.products.unshift(prodObj);
-      }
-
-      saveState();
-      resetProdForm();
-      renderAll();
-      renderAdminProducts();
-      renderReports();
-      showToast('✅ Product & photo descriptions saved to Cloud!');
-    }
-
-    function editProduct(id) {
-      const p = state.products.find(x => String(x.id) === String(id));
-      if (!p) return;
-      renderCategorySelect();
-      document.getElementById('editProdId').value = p.id;
-      document.getElementById('pName').value = p.name;
-      document.getElementById('pCat').value = p.category;
-      document.getElementById('pCompanyPrice').value = p.companyPrice;
-      document.getElementById('pOfferPrice').value = p.offerPrice;
-      document.getElementById('pDesc').value = p.desc || '';
-
-      const imgs = p.images || [];
-      const vars = p.variants || [];
-      const maxLen = Math.max(3, imgs.length, vars.length);
-      const slots = [];
-      for (let i = 0; i < maxLen; i++) {
-        slots.push({
-          img: imgs[i] || (vars[i] && vars[i].image) || '',
-          opt: (vars[i] && vars[i].name) || '',
-          desc: (vars[i] && vars[i].desc) || '',
-          mrp: (vars[i] && vars[i].companyPrice) || '',
-          off: (vars[i] && vars[i].offerPrice) || ''
-        });
-      }
-      initAdminPhotoSlots(slots);
-    }
-
-    async function deleteProduct(id) {
-      state.products = state.products.filter(p => String(p.id) !== String(id));
-      saveState();
-      if (sbClient && !String(id).startsWith('p_')) {
-        await sbClient.from('products').delete().eq('id', id);
-      }
-      renderAll();
-      renderAdminProducts();
-      showToast('🗑️ Product deleted!');
-    }
-
-    function resetProdForm() {
-      ['editProdId', 'pName', 'pCompanyPrice', 'pOfferPrice', 'pDesc'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.value = '';
-      });
-      initAdminPhotoSlots();
-      renderCategorySelect();
-    }
-
-    function renderAdminProducts() {
-      const cur = state.settings.currency || 'Rs.';
-      document.getElementById('adminProdTable').innerHTML = state.products.map(p => `
-        <tr>
-          <td><strong>${p.name}</strong><br/><small>${p.category} (${getProductImages(p).length} photos)</small></td>
-          <td>${cur} ${Number(p.companyPrice || 0).toLocaleString()}</td>
-          <td><strong>${cur} ${Number(p.offerPrice || 0).toLocaleString()}</strong></td>
-          <td>
-            <button class="btn-soft" onclick="editProduct('${p.id}')">Edit</button>
-            <button class="btn-danger" onclick="deleteProduct('${p.id}')">Delete</button>
-          </td>
-        </tr>
-      `).join('');
-    }
-
-    function renderAdminOrders() {
-      const cur = state.settings.currency || 'Rs.';
-      document.getElementById('adminOrderTable').innerHTML = state.orders.length ? state.orders.map(o => `
-        <tr>
-          <td><strong>${o.id}</strong><br/><small>${o.date}</small></td>
-          <td>${o.customer}<br/><small>${o.phone}</small></td>
-          <td>${(o.items || []).map(i => `${i.name} ×${i.qty}`).join(', ')}</td>
-          <td><strong>${cur} ${Number(o.total || 0).toLocaleString()}</strong></td>
-          <td><span class="status-pending">Pending</span></td>
-          <td style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="btn-success" onclick="acceptAndBillOrder('${o.id}')">✅ Accept &amp; Bill</button>
-          </td>
-        </tr>
-      `).join('') : '<tr><td colspan="6">No active orders pending.</td></tr>';
-    }
-
-    function renderAdminCompletedOrders() {
-      const cur = state.settings.currency || 'Rs.';
-      document.getElementById('adminCompletedOrderTable').innerHTML = state.completedOrders.length ? state.completedOrders.map(o => `
-        <tr>
-          <td><strong>${o.id}</strong><br/><small>Ordered: ${o.date}</small></td>
-          <td>${o.customer}<br/><small>${o.phone}</small></td>
-          <td>${(o.items || []).map(i => `${i.name} ×${i.qty}`).join(', ')}</td>
-          <td><strong>${cur} ${Number(o.total || 0).toLocaleString()}</strong></td>
-          <td><span class="status-completed">Completed</span><br/><small>${o.completedAt || ''}</small></td>
-          <td style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="btn-soft" onclick="openBillById('${o.id}', true)">🧾 Bill Photo</button>
-            <button class="btn-outline" onclick="reopenOrder('${o.id}')">↩️ Move to Active</button>
-          </td>
-        </tr>
-      `).join('') : '<tr><td colspan="6">No completed orders yet.</td></tr>';
-    }
-
-    function renderReports() {
-      const cur = state.settings.currency || 'Rs.';
-      const allOrders = [...state.orders, ...state.completedOrders];
-      const rev = allOrders.reduce((s, o) => s + Number(o.total || 0), 0);
-      const sav = allOrders.reduce((s, o) => s + Number(o.savings || 0), 0);
-      document.getElementById('repActiveOrders').textContent = state.orders.length;
-      document.getElementById('repCompletedOrders').textContent = state.completedOrders.length;
-      document.getElementById('repRevenue').textContent = cur + ' ' + rev.toLocaleString();
-      document.getElementById('repSavings').textContent = cur + ' ' + sav.toLocaleString();
-    }
-
-    function downloadCSVReport() {
-      const allOrders = [
-        ...state.orders.map(o => ({ ...o, status: 'Pending' })),
-        ...state.completedOrders.map(o => ({ ...o, status: 'Completed' }))
-      ];
-      let csv = 'Order ID,Date,Customer,Phone,Address,Total,Savings,Status\n';
-      allOrders.forEach(o => {
-        csv += `"${o.id}","${o.date}","${o.customer}","${o.phone}","${o.address}",${o.total},${o.savings || 0},"${o.status}"\n`;
-      });
-      const blob = new Blob([csv], { type: 'text/csv' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'Style_One_Cosmetic_Report.csv';
-      a.click();
-    }
-
-    function loadSettingsForm() {
-      const s = state.settings;
-      document.getElementById('setShopName').value = s.shopName;
-      document.getElementById('setTagline').value = s.tagline;
-      document.getElementById('setAddress').value = s.address;
-      document.getElementById('setPhone').value = s.phone;
-      document.getElementById('setWhatsapp').value = s.whatsapp;
-      document.getElementById('setCurrency').value = s.currency;
-      document.getElementById('setHours').value = s.hours;
-      document.getElementById('setNewPin').value = '';
-    }
-
-    async function saveSettings() {
-      const s = state.settings;
-      s.shopName = document.getElementById('setShopName').value.trim() || s.shopName;
-      s.tagline = document.getElementById('setTagline').value.trim();
-      s.address = document.getElementById('setAddress').value.trim();
-      s.phone = document.getElementById('setPhone').value.trim();
-      s.whatsapp = document.getElementById('setWhatsapp').value.trim();
-      s.currency = document.getElementById('setCurrency').value.trim() || 'Rs.';
-      s.hours = document.getElementById('setHours').value.trim();
-
-      const newPin = document.getElementById('setNewPin').value.trim();
-      if (newPin) {
-        s.pin = newPin;
-        document.getElementById('setNewPin').value = '';
-      }
-
-      saveState();
-      renderAll();
-
-      if (sbClient) {
-        await sbClient.from('store_settings').upsert({
-          id: 'main',
-          admin_pin: s.pin,
-          whatsapp_number: s.whatsapp
-        });
-      }
-      showToast('✅ Shop settings & PIN saved to Cloud!');
-    }
-
-    function exportBackup() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'StyleOneCosmetic_Backup.json';
-      a.click();
-    }
-
-    function importBackup(input) {
-      const file = input.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          state = {
-            ...DEFAULT_STATE,
-            ...parsed,
-            settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) },
-            orders: parsed.orders || [],
-            completedOrders: parsed.completedOrders || [],
-            reviews: parsed.reviews || []
-          };
-          saveState();
-          renderAll();
-          openAdminPanel();
-          showToast('✅ Backup restored successfully!');
-        } catch (err) {
-          showToast('❌ Invalid backup file!');
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.remove('open');
-    }
-
-    function checkOrderQueryParam() {
-      const orderId = new URLSearchParams(window.location.search).get('order');
-      if (!orderId) return;
-      const found = [...state.orders, ...state.completedOrders].find(o => String(o.id) === String(orderId));
-      if (found) setTimeout(() => renderBillModal(found), 250);
-    }
-
-    initAdminPhotoSlots();
-    renderAll();
-    checkOrderQueryParam();
-    loadFromCloud(false).then(() => checkOrderQueryParam());
-  </script>
-</body>
-</html>
+      ctx.font = 'bold
