@@ -370,6 +370,65 @@
     .review-meta { font-size: 11.5px; color: var(--muted); }
     .review-text { font-size: 13px; color: #374151; margin-top: 8px; }
 
+    /* Bottom Step-by-Step Visual Guide (A to Z) */
+    .guide-section { max-width: 1200px; margin: 24px auto 0; padding: 0 16px; }
+    .guide-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .guide-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .guide-steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .step-card {
+      background: #fffbfc;
+      border: 1px solid #fbcfe8;
+      border-radius: 16px;
+      padding: 12px;
+      cursor: pointer;
+      transition: transform 0.18s, box-shadow 0.18s;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .step-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 22px rgba(190, 24, 93, 0.12);
+    }
+    .step-badge {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      align-self: flex-start;
+    }
+    .step-card img {
+      width: 100%;
+      height: 135px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid #f3e8ee;
+      background: #fdf2f8;
+    }
+    .step-card h4 { font-size: 14.5px; color: #831843; }
+    .step-card p { font-size: 12.5px; color: #4b5563; flex: 1; }
+    .step-open-hint { font-size: 11.5px; font-weight: 700; color: var(--primary); }
+
     .overlay {
       position: fixed;
       inset: 0;
@@ -546,6 +605,7 @@
         <p id="shopTagline">Original Beauty, Skincare & Makeup Store</p>
       </div>
       <div class="nav-actions">
+        <a href="#howToOrderSection" class="btn btn-soft">📖 Step Guide</a>
         <a href="#customerReviewsSection" class="btn btn-soft">⭐ Reviews (<span id="reviewCountHeader">0</span>)</a>
         <button class="btn-wa" onclick="shareCustomerLink()">🔗 Customer Link (Share)</button>
         <button class="btn-soft" onclick="openCart()">🛍️ Bag (<span id="cartCount">0</span>)</button>
@@ -624,6 +684,25 @@
     </div>
   </div>
 
+  <!-- Step Detail Popup Modal -->
+  <div class="overlay" id="stepDetailModal" onclick="if(event.target===this) closeModal('stepDetailModal')">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-head">
+        <div>
+          <span class="step-badge" id="stepModalBadge">STEP 1</span>
+          <h3 id="stepModalTitle" style="margin-top:6px; color:#831843;">Step Title</h3>
+        </div>
+        <button class="btn-outline" onclick="closeModal('stepDetailModal')">✕ Close</button>
+      </div>
+      <img id="stepModalImg" src="" alt="Step Visual" style="width:100%; height:240px; object-fit:cover; border-radius:14px; border:1px solid #fbcfe8; margin-bottom:12px;" />
+      <p id="stepModalDesc" style="font-size:14px; color:#374151; margin-bottom:14px;"></p>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <button class="btn-outline" type="button" onclick="stepGuideNav(-1)">‹ Previous Step</button>
+        <button class="btn-primary" type="button" onclick="stepGuideNav(1)">Next Step ›</button>
+      </div>
+    </div>
+  </div>
+
   <section class="reviews-section" id="customerReviewsSection">
     <div class="reviews-box">
       <div class="reviews-head">
@@ -667,6 +746,21 @@
       </div>
 
       <div class="reviews-grid" id="publicReviewsGrid"></div>
+    </div>
+  </section>
+
+  <!-- Bottom Click-to-Open Step-by-Step Visual Guide (A to Z) -->
+  <section class="guide-section" id="howToOrderSection">
+    <div class="guide-box">
+      <div class="guide-head">
+        <div>
+          <h3>📖 How to Order — A to Z Step-by-Step Visual Guide</h3>
+          <p style="font-size:13px; color:var(--muted);">New to online ordering? Click open to see Step 1, Step 2, Step 3, Step 4 with visual cards — tap any step to zoom in.</p>
+        </div>
+        <button class="btn-primary" type="button" id="toggleGuideBtn" onclick="toggleHowToOrderGuide()">📖 Open Step Guide</button>
+      </div>
+
+      <div class="guide-steps-grid" id="guideStepsContainer" style="display:none;"></div>
     </div>
   </section>
 
@@ -961,6 +1055,106 @@
         <text x="300" y="325" font-family="Arial, sans-serif" font-size="15" fill="#9d174d" text-anchor="middle">Original Beauty &amp; Fancy Collection</text>
       </svg>
     `);
+
+    function makeStepIllustration(stepNum, title, subtitle, emoji) {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360">
+          <defs>
+            <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fdf2f8"/>
+              <stop offset="100%" stop-color="#fce7f3"/>
+            </linearGradient>
+          </defs>
+          <rect width="600" height="360" fill="url(#g)"/>
+          <circle cx="300" cy="120" r="56" fill="#be185d"/>
+          <text x="300" y="136" font-family="Arial, sans-serif" font-size="38" text-anchor="middle" fill="#fff">${emoji}</text>
+          <rect x="235" y="32" width="130" height="28" rx="14" fill="#831843"/>
+          <text x="300" y="51" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#fde68a" text-anchor="middle">STEP ${stepNum}</text>
+          <text x="300" y="222" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#831843" text-anchor="middle">${title}</text>
+          <text x="300" y="256" font-family="Arial, sans-serif" font-size="16" fill="#4b5563" text-anchor="middle">${subtitle}</text>
+          <text x="300" y="310" font-family="Arial, sans-serif" font-size="13" fill="#be185d" text-anchor="middle">STYLE ONE COSMETIC &amp; FANCY • A-Z Guide</text>
+        </svg>
+      `;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    const GUIDE_STEPS = [
+      {
+        step: 1,
+        badge: 'STEP 1 • BROWSE',
+        title: 'Find Your Product',
+        shortDesc: 'Search item name or tap category pills (Skincare, Makeup...) to find what you want.',
+        fullDesc: 'Step 1: Search bar-ல் பொருளின் பெயரை டைப் செய்யவும் அல்லது மேலே உள்ள Category பட்டன்களைத் தட்டிப் பொருட்களைத் தேர்ந்தெடுக்கவும்.',
+        img: makeStepIllustration(1, 'Find Your Product', 'Search or Tap Category Pills', '🔍')
+      },
+      {
+        step: 2,
+        badge: 'STEP 2 • PHOTO & OPTION',
+        title: 'Tap Photo & Select Option',
+        shortDesc: 'Tap any photo to see full view, photo description, discount & offer price.',
+        fullDesc: 'Step 2: போட்டோவைத் தட்டினால் (Open) முழுப் படமும், ஒவ்வொரு போட்டோவிற்கான தனி Description மற்றும் Offer Price-ம் தெரியும். விரும்பும் Option-ஐத் தேர்ந்தெடுக்கவும்.',
+        img: makeStepIllustration(2, 'Tap Photo & Option', 'Check Photo Description & Offer Price', '📸')
+      },
+      {
+        step: 3,
+        badge: 'STEP 3 • ADD TO BAG',
+        title: 'Add to Bag / Order Now',
+        shortDesc: 'Tap "Add to Bag" or "Order Now" to open your order bag and set quantity.',
+        fullDesc: 'Step 3: "Add to Bag" அல்லது "Order Now" பட்டனைத் தட்டவும். Bag-க்குள் சென்று எண்ணிக்கையை (+ / -) கூட்டவோ குறைக்கவோ செய்யலாம்.',
+        img: makeStepIllustration(3, 'Add to Bag', 'Select Item & Quantity (+ / -)', '🛍️')
+      },
+      {
+        step: 4,
+        badge: 'STEP 4 • ACCEPT & SEND',
+        title: 'Accept Order & Send Bill',
+        shortDesc: 'Enter name, phone & address/GPS, tap Accept Order, and send bill photo/link to WhatsApp.',
+        fullDesc: 'Step 4: உங்கள் பெயர், போன் நம்பர், முகவரி (அல்லது Get Live Location) கொடுத்து "Accept Order" தட்டவும். உருவாகும் Bill Photo மற்றும் Short Link-ஐ WhatsApp-ல் எளிதாக அனுப்பலாம்.',
+        img: makeStepIllustration(4, 'Accept & Send Bill', 'Enter Details & Send on WhatsApp', '✅')
+      }
+    ];
+
+    let activeGuideStepIdx = 0;
+
+    function renderGuideSteps() {
+      const box = document.getElementById('guideStepsContainer');
+      if (!box) return;
+      box.innerHTML = GUIDE_STEPS.map((st, idx) => `
+        <div class="step-card" onclick="openStepDetail(${idx})">
+          <span class="step-badge">${st.badge}</span>
+          <img src="${st.img}" alt="${st.title}" />
+          <h4>${st.title}</h4>
+          <p>${st.shortDesc}</p>
+          <span class="step-open-hint">Tap to open Step ${st.step} ↗</span>
+        </div>
+      `).join('');
+    }
+
+    function toggleHowToOrderGuide() {
+      const box = document.getElementById('guideStepsContainer');
+      const btn = document.getElementById('toggleGuideBtn');
+      if (!box || !btn) return;
+      if (!box.innerHTML.trim()) renderGuideSteps();
+      const isHidden = box.style.display === 'none';
+      box.style.display = isHidden ? 'grid' : 'none';
+      btn.textContent = isHidden ? '🔼 Hide Step Guide' : '📖 Open Step Guide';
+      if (isHidden) {
+        box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function openStepDetail(idx) {
+      activeGuideStepIdx = (idx + GUIDE_STEPS.length) % GUIDE_STEPS.length;
+      const st = GUIDE_STEPS[activeGuideStepIdx];
+      document.getElementById('stepModalBadge').textContent = st.badge;
+      document.getElementById('stepModalTitle').textContent = st.title;
+      document.getElementById('stepModalImg').src = st.img;
+      document.getElementById('stepModalDesc').textContent = st.fullDesc;
+      document.getElementById('stepDetailModal').classList.add('open');
+    }
+
+    function stepGuideNav(delta) {
+      openStepDetail(activeGuideStepIdx + delta);
+    }
 
     const DEFAULT_STATE = {
       settings: {
@@ -1662,11 +1856,9 @@
       canvas.height = height;
       const ctx = canvas.getContext('2d');
 
-      // Background
       ctx.fillStyle = '#fffbfc';
       ctx.fillRect(0, 0, width, height);
 
-      // Top Header Banner
       ctx.fillStyle = '#be185d';
       ctx.fillRect(0, 0, width, 112);
 
@@ -1679,7 +1871,6 @@
       ctx.fillStyle = '#fce7f3';
       ctx.fillText(`${s.address || ''}  •  Tel: ${s.phone || ''}`, width / 2, 78);
 
-      // Order Meta
       ctx.textAlign = 'left';
       ctx.fillStyle = '#1f2937';
       ctx.font = 'bold 16px "Segoe UI", Arial, sans-serif';
@@ -1690,7 +1881,6 @@
       ctx.fillStyle = '#6b7280';
       ctx.fillText(`${order.date || ''}`, width - 36, 146);
 
-      // Customer Card
       ctx.textAlign = 'left';
       ctx.fillStyle = '#fdf2f8';
       ctx.fillRect(36, 162, width - 72, 86);
@@ -1707,7 +1897,6 @@
       ctx.fillText(addrLines[0] || '', 50, 216);
       if (addrLines[1]) ctx.fillText(addrLines[1], 50, 236);
 
-      // Table Header
       let y = 276;
       ctx.fillStyle = '#831843';
       ctx.fillRect(36, y, width - 72, 34);
@@ -1717,7 +1906,6 @@
       ctx.textAlign = 'right';
       ctx.fillText('Amount', width - 50, y + 22);
 
-      // Items
       y += 34;
       ctx.font = '14px "Segoe UI", Arial, sans-serif';
       items.forEach((item, idx) => {
