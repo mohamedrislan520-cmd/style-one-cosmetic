@@ -1365,11 +1365,27 @@
       return JSON.parse(JSON.stringify(DEFAULT_STATE));
     }
 
+    // 2. localStorage நிரம்பினால் Base64 படங்களை நீக்கிவிட்டு பாதுகாப்பாக சேமிக்க
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
-        showToast('⚠️ Local storage full. Use image URLs for heavy photos.');
+        try {
+          const liteState = {
+            ...state,
+            products: (state.products || []).map(p => ({
+              ...p,
+              images: (p.images || []).filter(img => !String(img).startsWith('data:image/')),
+              variants: (p.variants || []).map(v => ({
+                ...v,
+                image: String(v.image || '').startsWith('data:image/') ? '' : v.image
+              }))
+            }))
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(liteState));
+        } catch (_) {
+          // Ignore if quota still exceeded
+        }
       }
     }
 
@@ -1498,11 +1514,12 @@
       }
     }
 
+    // 1. படத்தை இன்னும் இலகுவாக (Light) மாற்ற
     async function uploadDynamicSlotPhoto(input, index) {
       const file = input.files[0];
       if (!file || !adminPhotoSlots[index]) return;
       try {
-        const { dataUrl, kb } = await compressImageFile(file, 800, 0.78);
+        const { dataUrl, kb } = await compressImageFile(file, 600, 0.65);
         adminPhotoSlots[index].img = dataUrl;
         adminPhotoSlots[index].meta = `Light photo (~${kb} KB)`;
         renderAdminPhotoSlots();
