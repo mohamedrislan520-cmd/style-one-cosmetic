@@ -145,18 +145,6 @@
     }
     .img-box { position: relative; height: 220px; background: #fdf2f8; }
     .img-box > img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; }
-    .badge-off {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      background: #dc2626;
-      color: #fff;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 4px 9px;
-      border-radius: 999px;
-      z-index: 2;
-    }
     .btn-zoom {
       position: absolute;
       top: 10px;
@@ -197,12 +185,8 @@
     .card-body { padding: 14px; flex: 1; display: flex; flex-direction: column; }
     .cat-tag { font-size: 11px; color: var(--primary); font-weight: 700; text-transform: uppercase; }
     .card-title { font-size: 16px; font-weight: 700; margin: 4px 0; }
-    .card-desc { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; flex: 1; }
-    .photo-option-label { font-size: 11.5px; font-weight: 700; color: #831843; margin-bottom: 4px; }
-    .price-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; }
-    .offer-price { font-size: 18px; font-weight: 800; color: var(--primary); }
-    .company-price { font-size: 13px; color: #9ca3af; text-decoration: line-through; }
-    .save-tag { font-size: 11.5px; color: #15803d; font-weight: 700; margin-bottom: 10px; }
+    .card-desc { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; flex: 1; }
+    .photo-option-label { font-size: 12px; font-weight: 700; color: #831843; margin-bottom: 10px; }
     .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
     /* Dynamic Photo Slots in Admin */
@@ -419,7 +403,7 @@
     }
     .step-card img {
       width: 100%;
-      height: 135px;
+      height: 145px;
       object-fit: cover;
       border-radius: 12px;
       border: 1px solid #f3e8ee;
@@ -617,11 +601,11 @@
   <section class="hero">
     <div class="hero-box">
       <div>
-        <h2 id="heroHeading">STYLE ONE COSMETIC & FANCY — Special Discount Offers</h2>
-        <p id="heroSub">Order directly online at discounted prices lower than company MRP. Tap any photo to open full view & see photo-wise description & offer price.</p>
+        <h2 id="heroHeading">STYLE ONE COSMETIC & FANCY — Original Collection</h2>
+        <p id="heroSub">Select your favorite products &amp; options and submit your order. Tap any photo to open full view &amp; read photo-wise description.</p>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn-primary" onclick="openCart()">🛒 Order Now & Accept</button>
+        <button class="btn-primary" onclick="openCart()">🛒 Send Order</button>
         <button class="btn-wa" onclick="shareCustomerLink()">📲 Share Link on WhatsApp</button>
       </div>
     </div>
@@ -647,7 +631,7 @@
     const DEFAULT_CATEGORIES = ['Skincare', 'Makeup', 'Haircare', 'Fragrances'];
   </script>
 
-  <!-- Customer Photo Open / Lightbox Modal -->
+  <!-- Customer Photo Open / Lightbox Modal (Prices Hidden for Customer) -->
   <div class="overlay" id="photoViewerModal" onclick="if(event.target===this) closeModal('photoViewerModal')">
     <div class="modal lightbox-modal">
       <div class="modal-head" style="border-bottom-color:#374151; margin-bottom:12px;">
@@ -670,12 +654,7 @@
       <div class="lb-desc-box" id="lbPhotoDesc"></div>
 
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:14px;">
-        <div>
-          <strong id="lbPrice" style="color:#f472b6; font-size:18px;"></strong>
-          <span id="lbMrp" style="color:#9ca3af; font-size:13px; text-decoration:line-through; margin-left:6px;"></span>
-          <div id="lbDiscountText" style="color:#4ade80; font-size:12px; font-weight:700; margin-top:2px;"></div>
-          <div id="lbSubInfo" style="color:#d1d5db; font-size:12px;"></div>
-        </div>
+        <div id="lbSubInfo" style="color:#d1d5db; font-size:12.5px; font-weight:600;"></div>
         <div style="display:flex; gap:8px;">
           <button class="btn-primary" id="lbAddBtn" type="button">➕ Add to Bag</button>
           <button class="btn-soft" id="lbOrderBtn" type="button">⚡ Order Now</button>
@@ -737,7 +716,7 @@
         </div>
         <div style="margin-top:10px;">
           <label>Your Review</label>
-          <textarea id="revComment" rows="2" placeholder="Write your feedback about quality, delivery, or price..."></textarea>
+          <textarea id="revComment" rows="2" placeholder="Write your feedback about quality or delivery..."></textarea>
         </div>
         <div style="margin-top:10px; display:flex; gap:8px;">
           <button class="btn-primary" type="button" onclick="submitCustomerReview()">✅ Submit Review</button>
@@ -755,7 +734,7 @@
       <div class="guide-head">
         <div>
           <h3>📖 How to Order — A to Z Step-by-Step Visual Guide</h3>
-          <p style="font-size:13px; color:var(--muted);">New to online ordering? Click open to see Step 1, Step 2, Step 3, Step 4 with visual cards — tap any step to zoom in.</p>
+          <p style="font-size:13px; color:var(--muted);">New to online ordering? Click open to see Step 1, Step 2, Step 3, Step 4 with photos — tap any step to open full view.</p>
         </div>
         <button class="btn-primary" type="button" id="toggleGuideBtn" onclick="toggleHowToOrderGuide()">📖 Open Step Guide</button>
       </div>
@@ -774,15 +753,15 @@
     </div>
   </footer>
 
-  <!-- Cart / Order & Accept Modal -->
+  <!-- Cart / Customer Order Submit Modal (Price Hidden for Customer) -->
   <div class="overlay" id="cartModal">
     <div class="modal">
       <div class="modal-head">
-        <h3>🛍️ Your Order Details (Order & Accept)</h3>
+        <h3>🛍️ Your Selected Items (Send Order)</h3>
         <button class="btn-outline" onclick="closeModal('cartModal')">✕</button>
       </div>
       <div id="cartItems"></div>
-      <div id="cartSummary" style="margin:12px 0; font-weight:700; font-size:15px;"></div>
+      <div id="cartSummary" style="margin:12px 0; font-weight:700; font-size:14px; color:#831843;"></div>
       <div class="form-grid" style="margin-top:12px;">
         <div>
           <label>Customer Name</label>
@@ -802,14 +781,14 @@
         </div>
       </div>
       <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
-        <button class="btn-primary" onclick="acceptOrderOnPage()">✅ Accept Order & Create Bill Photo</button>
+        <button class="btn-primary" onclick="submitCustomerOrder()">✅ Submit Order to Shop</button>
         <button class="btn-wa" onclick="shareCustomerLink()">🔗 Share Store Link on WhatsApp</button>
       </div>
       <div id="orderReceipt" style="display:none; margin-top:16px; background:#ecfdf5; border:1px solid #a7f3d0; padding:14px; border-radius:12px;"></div>
     </div>
   </div>
 
-  <!-- Bill Photo & Short Link Receipt Modal -->
+  <!-- Admin Bill Photo & Short Link Receipt Modal -->
   <div class="overlay" id="billModal">
     <div class="modal" style="max-width:560px;">
       <div class="modal-head no-print">
@@ -882,11 +861,11 @@
             <select id="pCat"></select>
           </div>
           <div>
-            <label>Default Company Price / MRP</label>
+            <label>Default Company Price / MRP (Admin Bill Only)</label>
             <input type="number" id="pCompanyPrice" placeholder="2500" />
           </div>
           <div>
-            <label>Default Discount Offer Price</label>
+            <label>Default Offer Price (Admin Bill Only)</label>
             <input type="number" id="pOfferPrice" placeholder="1850" />
           </div>
           <div style="grid-column: 1 / -1;">
@@ -923,7 +902,7 @@
       </div>
 
       <div id="tabOrders" class="tab-pane">
-        <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">View bill photo, send link to WhatsApp, or click <strong>Complete</strong> to move into <strong>Completed Orders</strong>.</p>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">Click <strong>Accept &amp; Bill</strong> to accept the order &amp; open the generated Bill Photo immediately, or <strong>Complete</strong> to move to Completed Orders.</p>
         <table>
           <thead>
             <tr>
@@ -1056,60 +1035,38 @@
       </svg>
     `);
 
-    function makeStepIllustration(stepNum, title, subtitle, emoji) {
-      const svg = `
-        <svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360">
-          <defs>
-            <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#fdf2f8"/>
-              <stop offset="100%" stop-color="#fce7f3"/>
-            </linearGradient>
-          </defs>
-          <rect width="600" height="360" fill="url(#g)"/>
-          <circle cx="300" cy="120" r="56" fill="#be185d"/>
-          <text x="300" y="136" font-family="Arial, sans-serif" font-size="38" text-anchor="middle" fill="#fff">${emoji}</text>
-          <rect x="235" y="32" width="130" height="28" rx="14" fill="#831843"/>
-          <text x="300" y="51" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#fde68a" text-anchor="middle">STEP ${stepNum}</text>
-          <text x="300" y="222" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#831843" text-anchor="middle">${title}</text>
-          <text x="300" y="256" font-family="Arial, sans-serif" font-size="16" fill="#4b5563" text-anchor="middle">${subtitle}</text>
-          <text x="300" y="310" font-family="Arial, sans-serif" font-size="13" fill="#be185d" text-anchor="middle">STYLE ONE COSMETIC &amp; FANCY • A-Z Guide</text>
-        </svg>
-      `;
-      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
-    }
-
     const GUIDE_STEPS = [
       {
         step: 1,
         badge: 'STEP 1 • BROWSE',
         title: 'Find Your Product',
-        shortDesc: 'Search item name or tap category pills (Skincare, Makeup...) to find what you want.',
+        shortDesc: 'Search item name or tap category pills to find products.',
         fullDesc: 'Step 1: Search bar-ல் பொருளின் பெயரை டைப் செய்யவும் அல்லது மேலே உள்ள Category பட்டன்களைத் தட்டிப் பொருட்களைத் தேர்ந்தெடுக்கவும்.',
-        img: makeStepIllustration(1, 'Find Your Product', 'Search or Tap Category Pills', '🔍')
+        img: 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=600&q=75'
       },
       {
         step: 2,
         badge: 'STEP 2 • PHOTO & OPTION',
-        title: 'Tap Photo & Select Option',
-        shortDesc: 'Tap any photo to see full view, photo description, discount & offer price.',
-        fullDesc: 'Step 2: போட்டோவைத் தட்டினால் (Open) முழுப் படமும், ஒவ்வொரு போட்டோவிற்கான தனி Description மற்றும் Offer Price-ம் தெரியும். விரும்பும் Option-ஐத் தேர்ந்தெடுக்கவும்.',
-        img: makeStepIllustration(2, 'Tap Photo & Option', 'Check Photo Description & Offer Price', '📸')
+        title: 'Tap Photo & Read Description',
+        shortDesc: 'Tap any photo to open full view & see each photo description.',
+        fullDesc: 'Step 2: போட்டோவைத் தட்டினால் (Open) முழுப் படமும், ஒவ்வொரு போட்டோவிற்கான தனி Description-ம் தெரியும். விரும்பும் Option-ஐத் தேர்ந்தெடுக்கவும்.',
+        img: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&q=75'
       },
       {
         step: 3,
         badge: 'STEP 3 • ADD TO BAG',
         title: 'Add to Bag / Order Now',
-        shortDesc: 'Tap "Add to Bag" or "Order Now" to open your order bag and set quantity.',
+        shortDesc: 'Tap Add to Bag or Order Now and adjust quantity (+ / -).',
         fullDesc: 'Step 3: "Add to Bag" அல்லது "Order Now" பட்டனைத் தட்டவும். Bag-க்குள் சென்று எண்ணிக்கையை (+ / -) கூட்டவோ குறைக்கவோ செய்யலாம்.',
-        img: makeStepIllustration(3, 'Add to Bag', 'Select Item & Quantity (+ / -)', '🛍️')
+        img: 'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=600&q=75'
       },
       {
         step: 4,
-        badge: 'STEP 4 • ACCEPT & SEND',
-        title: 'Accept Order & Send Bill',
-        shortDesc: 'Enter name, phone & address/GPS, tap Accept Order, and send bill photo/link to WhatsApp.',
-        fullDesc: 'Step 4: உங்கள் பெயர், போன் நம்பர், முகவரி (அல்லது Get Live Location) கொடுத்து "Accept Order" தட்டவும். உருவாகும் Bill Photo மற்றும் Short Link-ஐ WhatsApp-ல் எளிதாக அனுப்பலாம்.',
-        img: makeStepIllustration(4, 'Accept & Send Bill', 'Enter Details & Send on WhatsApp', '✅')
+        badge: 'STEP 4 • SUBMIT ORDER',
+        title: 'Enter Details & Send Order',
+        shortDesc: 'Enter name, phone & address/GPS and submit your order.',
+        fullDesc: 'Step 4: உங்கள் பெயர், போன் நம்பர், முகவரி (அல்லது Get Live Location) கொடுத்து Order அனுப்பவும். Admin பக்கத்தில் Accept செய்ததும் Bill Photo உருவாகும்.',
+        img: 'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=600&q=75'
       }
     ];
 
@@ -1121,7 +1078,7 @@
       box.innerHTML = GUIDE_STEPS.map((st, idx) => `
         <div class="step-card" onclick="openStepDetail(${idx})">
           <span class="step-badge">${st.badge}</span>
-          <img src="${st.img}" alt="${st.title}" />
+          <img src="${st.img}" alt="${st.title}" loading="lazy" onerror="this.onerror=null; this.src='${FALLBACK_COSMETIC_IMG}';" />
           <h4>${st.title}</h4>
           <p>${st.shortDesc}</p>
           <span class="step-open-hint">Tap to open Step ${st.step} ↗</span>
@@ -1147,7 +1104,9 @@
       const st = GUIDE_STEPS[activeGuideStepIdx];
       document.getElementById('stepModalBadge').textContent = st.badge;
       document.getElementById('stepModalTitle').textContent = st.title;
-      document.getElementById('stepModalImg').src = st.img;
+      const mImg = document.getElementById('stepModalImg');
+      mImg.onerror = () => { mImg.onerror = null; mImg.src = FALLBACK_COSMETIC_IMG; };
+      mImg.src = st.img;
       document.getElementById('stepModalDesc').textContent = st.fullDesc;
       document.getElementById('stepDetailModal').classList.add('open');
     }
@@ -1175,7 +1134,7 @@
           category: 'Skincare',
           companyPrice: 3200,
           offerPrice: 2450,
-          desc: 'Tap photos or options to see separate description, price & discount.',
+          desc: 'Tap photos or options to see separate description for each photo.',
           images: [
             'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&q=75',
             'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=600&q=75',
@@ -1184,7 +1143,7 @@
           variants: [
             { name: '30ml Pack', desc: 'Daily travel & starter size for glowing skin.', companyPrice: 3200, offerPrice: 2450, image: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&q=75' },
             { name: '50ml Value', desc: 'Best value family pack with extra bright boost.', companyPrice: 4800, offerPrice: 3600, image: 'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=600&q=75' },
-            { name: '100ml Salon', desc: 'Large salon pack with maximum savings.', companyPrice: 8500, offerPrice: 6200, image: 'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=600&q=75' }
+            { name: '100ml Salon', desc: 'Large salon pack for regular care.', companyPrice: 8500, offerPrice: 6200, image: 'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=600&q=75' }
           ]
         }
       ],
@@ -1251,14 +1210,6 @@
       window._soToastTimer = setTimeout(() => { t.style.display = 'none'; }, 2800);
     }
 
-    function getPriceInfo(companyRaw, offerRaw) {
-      const offer = Number(offerRaw) || 0;
-      const company = Number(companyRaw) > 0 ? Number(companyRaw) : offer;
-      const saveAmt = Math.max(0, company - offer);
-      const offPct = company > offer && company > 0 ? Math.round((saveAmt / company) * 100) : 0;
-      return { company, offer, saveAmt, offPct };
-    }
-
     function getPhotoPricing(p, imgIndex) {
       const imgs = getProductImages(p);
       const src = imgs[imgIndex] || imgs[0] || '';
@@ -1273,11 +1224,11 @@
         || String(p.desc || '').trim()
         || `${p.name} — ${label}`;
 
-      const rawCompany = matchedVar && matchedVar.companyPrice ? matchedVar.companyPrice : p.companyPrice;
-      const rawOffer = matchedVar && matchedVar.offerPrice ? matchedVar.offerPrice : p.offerPrice;
-      const { company, offer, saveAmt, offPct } = getPriceInfo(rawCompany, rawOffer);
+      const offer = Number((matchedVar && matchedVar.offerPrice) || p.offerPrice || 0);
+      const company = Number((matchedVar && matchedVar.companyPrice) || p.companyPrice || offer);
+      const saveAmt = Math.max(0, company - offer);
 
-      return { label, photoDesc, company, offer, saveAmt, offPct, matchedVar };
+      return { label, photoDesc, company, offer, saveAmt };
     }
 
     /* === DYNAMIC MULTIPLE PHOTO SLOTS WITH PHOTO DESCRIPTION === */
@@ -1485,7 +1436,7 @@
       document.getElementById('footerShopName').textContent = s.shopName;
       document.getElementById('footerAddress').textContent = s.address;
       document.getElementById('footerPhone').textContent = s.phone;
-      document.getElementById('heroHeading').textContent = s.shopName + ' — Special Discount Offers';
+      document.getElementById('heroHeading').textContent = s.shopName + ' — Original Collection';
 
       const waUrl = 'https://wa.me/' + String(s.whatsapp || '').replace(/\D/g, '') + '?text=' + encodeURIComponent(window.location.origin + window.location.pathname);
       document.getElementById('topWaLink').href = waUrl;
@@ -1578,7 +1529,6 @@
 
     function renderProducts() {
       const q = (document.getElementById('searchInput').value || '').toLowerCase();
-      const cur = state.settings.currency || 'Rs.';
       const list = state.products.filter(p =>
         (selectedCategory === 'All' || p.category === selectedCategory) &&
         (p.name.toLowerCase().includes(q) || (p.desc || '').toLowerCase().includes(q))
@@ -1588,12 +1538,11 @@
         const imgs = getProductImages(p);
         const idx = Math.max(0, Math.min(activePhotoIdx[p.id] || 0, imgs.length - 1));
         const currentImg = imgs[idx] || FALLBACK_COSMETIC_IMG;
-        const { label, photoDesc, company, offer, saveAmt, offPct } = getPhotoPricing(p, idx);
+        const { label, photoDesc } = getPhotoPricing(p, idx);
 
         return `
           <div class="card">
             <div class="img-box">
-              ${offPct > 0 ? `<span class="badge-off">${offPct}% OFF</span>` : ''}
               <button class="btn-zoom" type="button" onclick="openPhotoViewer('${p.id}', ${idx})">🔍 Open (${imgs.length})</button>
               <img src="${currentImg}" alt="${p.name}" loading="lazy" decoding="async" onclick="openPhotoViewer('${p.id}', ${idx})" onerror="this.onerror=null; this.src='${FALLBACK_COSMETIC_IMG}';" />
               ${imgs.length > 1 ? `
@@ -1607,11 +1556,6 @@
               <div class="card-title">${p.name}</div>
               <div class="card-desc">${photoDesc}</div>
               <div class="photo-option-label">${label}</div>
-              <div class="price-row">
-                <span class="offer-price">${cur} ${offer.toLocaleString()}</span>
-                ${company > offer ? `<span class="company-price">${cur} ${company.toLocaleString()}</span>` : ''}
-              </div>
-              ${saveAmt > 0 ? `<div class="save-tag">🎉 You Save: ${cur} ${saveAmt.toLocaleString()} (${offPct}% OFF)</div>` : '<div style="height:18px;"></div>'}
               <div class="card-actions">
                 <button class="btn-primary" onclick="addToCart('${p.id}', ${idx})">➕ Add to Bag</button>
                 <button class="btn-soft" onclick="buyNow('${p.id}', ${idx})">⚡ Order Now</button>
@@ -1670,31 +1614,18 @@
         ? images.map((u, i) => `<img src="${u}" class="${i === index ? 'active' : ''}" onclick="setLightboxIndex(${i})" onerror="this.onerror=null; this.src='${FALLBACK_COSMETIC_IMG}';" />`).join('')
         : '';
 
-      const cur = state.settings.currency || 'Rs.';
       document.getElementById('lbVariants').innerHTML = variants.length
         ? variants.map((v, i) => {
-            const vOff = Number(v.offerPrice || p.offerPrice || 0);
             const vLabel = v.name || `Option ${i + 1}`;
-            return `<button type="button" class="lb-var-chip ${i === selectedVariantIdx ? 'active' : ''}" onclick="selectLightboxVariant(${i})">${vLabel} · ${cur} ${vOff.toLocaleString()}</button>`;
+            return `<button type="button" class="lb-var-chip ${i === selectedVariantIdx ? 'active' : ''}" onclick="selectLightboxVariant(${i})">${vLabel}</button>`;
           }).join('')
         : '';
 
       const activeIdx = selectedVariantIdx >= 0 ? selectedVariantIdx : index;
-      const { label, photoDesc, company, offer, saveAmt, offPct } = getPhotoPricing(p, activeIdx);
+      const { label, photoDesc } = getPhotoPricing(p, activeIdx);
 
       document.getElementById('lbPhotoDesc').innerHTML = `<strong style="color:#f9a8d4;">${label} Description:</strong> ${photoDesc}`;
-      document.getElementById('lbPrice').textContent = `${cur} ${offer.toLocaleString()}`;
-      const mrpEl = document.getElementById('lbMrp');
-      if (company > offer) {
-        mrpEl.style.display = 'inline';
-        mrpEl.textContent = `${cur} ${company.toLocaleString()}`;
-      } else {
-        mrpEl.style.display = 'none';
-      }
-      document.getElementById('lbDiscountText').textContent = saveAmt > 0
-        ? `🎉 Discount: ${cur} ${saveAmt.toLocaleString()} (${offPct}% OFF)`
-        : 'Special Offer Price';
-      document.getElementById('lbSubInfo').textContent = `Selected: ${label}`;
+      document.getElementById('lbSubInfo').textContent = `Selected Option: ${label}`;
 
       document.getElementById('lbAddBtn').onclick = () => {
         addToCart(p.id, activeIdx);
@@ -1728,7 +1659,7 @@
       const p = state.products.find(x => String(x.id) === String(id));
       if (!p) return;
       const idx = photoIdx !== null ? photoIdx : (activePhotoIdx[p.id] || 0);
-      const { label, company, offer } = getPhotoPricing(p, idx);
+      const { label, photoDesc, company, offer } = getPhotoPricing(p, idx);
       const itemKey = `${p.id}__${idx}`;
       const displayName = label && !label.startsWith('Photo ') ? `${p.name} (${label})` : p.name;
 
@@ -1740,6 +1671,7 @@
           key: itemKey,
           id: p.id,
           name: displayName,
+          desc: photoDesc,
           price: offer,
           companyPrice: company,
           qty: 1
@@ -1759,32 +1691,26 @@
     }
 
     function openCart() {
-      const cur = state.settings.currency || 'Rs.';
       const box = document.getElementById('cartItems');
       if (!cart.length) {
         box.innerHTML = '<p style="color:#6b7280;">Your bag is empty. Please add items first.</p>';
         document.getElementById('cartSummary').textContent = '';
       } else {
-        let total = 0;
-        let totalSave = 0;
-        box.innerHTML = cart.map(item => {
-          total += item.price * item.qty;
-          totalSave += Math.max(0, (item.companyPrice - item.price) * item.qty);
-          return `
-            <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #f3f4f6;">
-              <div>
-                <strong>${item.name}</strong><br/>
-                <small>${cur} ${item.price.toLocaleString()} × ${item.qty}</small>
-              </div>
-              <div style="display:flex; gap:6px; align-items:center;">
-                <button class="btn-outline" onclick="changeQty('${item.key}', -1)">-</button>
-                <span>${item.qty}</span>
-                <button class="btn-outline" onclick="changeQty('${item.key}', 1)">+</button>
-              </div>
+        const totalItems = cart.reduce((s, i) => s + i.qty, 0);
+        box.innerHTML = cart.map(item => `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #f3f4f6;">
+            <div>
+              <strong>${item.name}</strong><br/>
+              <small style="color:#6b7280;">${item.desc || ''}</small>
             </div>
-          `;
-        }).join('');
-        document.getElementById('cartSummary').innerHTML = `Total Amount: <span style="color:#be185d;">${cur} ${total.toLocaleString()}</span> (Total Savings: ${cur} ${totalSave.toLocaleString()})`;
+            <div style="display:flex; gap:6px; align-items:center;">
+              <button class="btn-outline" onclick="changeQty('${item.key}', -1)">-</button>
+              <span>${item.qty}</span>
+              <button class="btn-outline" onclick="changeQty('${item.key}', 1)">+</button>
+            </div>
+          </div>
+        `).join('');
+        document.getElementById('cartSummary').textContent = `Total Selected Quantity: ${totalItems} item(s)`;
       }
       document.getElementById('orderReceipt').style.display = 'none';
       document.getElementById('cartModal').classList.add('open');
@@ -1820,7 +1746,7 @@
       );
     }
 
-    /* === SHORT LINK & BILL PHOTO GENERATOR === */
+    /* === SHORT LINK & BILL PHOTO GENERATOR (ADMIN SIDE) === */
     function buildShortBillUrl(order) {
       const base = `${window.location.origin}${window.location.pathname}`;
       return `${base}?order=${encodeURIComponent(order.id)}`;
@@ -2074,7 +2000,7 @@
       showToast('📋 Short bill link copied!');
     }
 
-    async function acceptOrderOnPage() {
+    async function submitCustomerOrder() {
       if (!cart.length) return showToast('Please add items to your bag first!');
       const name = document.getElementById('custName').value.trim();
       const phone = document.getElementById('custPhone').value.trim();
@@ -2083,14 +2009,17 @@
 
       let subtotal = 0, total = 0, savings = 0;
       const items = cart.map(c => {
-        subtotal += (c.companyPrice || c.price) * c.qty;
-        total += c.price * c.qty;
-        savings += Math.max(0, ((c.companyPrice || c.price) - c.price) * c.qty);
+        const prod = state.products.find(p => String(p.id) === String(c.id));
+        const unitOffer = Number(c.price || (prod && prod.offerPrice) || 0);
+        const unitMrp = Number(c.companyPrice || (prod && prod.companyPrice) || unitOffer);
+        subtotal += unitMrp * c.qty;
+        total += unitOffer * c.qty;
+        savings += Math.max(0, (unitMrp - unitOffer) * c.qty);
         return {
           name: c.name,
           qty: c.qty,
-          price: c.price,
-          companyPrice: c.companyPrice || c.price
+          price: unitOffer,
+          companyPrice: unitMrp
         };
       });
 
@@ -2129,24 +2058,17 @@
       cart = [];
       updateCartCount();
 
-      const billUrl = buildShortBillUrl(order);
-      const billPhotoUrl = generateBillPhotoDataUrl(order);
-      const waNum = String(state.settings.whatsapp || '94707333001').replace(/\D/g, '');
       const rec = document.getElementById('orderReceipt');
       rec.style.display = 'block';
       rec.innerHTML = `
-        <strong>✅ Order Accepted &amp; Bill Photo Ready!</strong><br/>
-        Order ID: <strong>${order.id}</strong> • Short Link: <a href="${billUrl}" target="_blank" style="color:#be185d; font-weight:600;">${billUrl}</a><br/>
-        <img src="${billPhotoUrl}" alt="Order Bill" style="max-width:260px; width:100%; border-radius:10px; border:1px solid #a7f3d0; margin-top:10px; display:block;" />
-        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
-          <button class="btn-primary" type="button" onclick="openBillById('${order.id}', false)">🧾 View Bill &amp; Photo</button>
-          <a class="btn btn-wa" href="https://wa.me/${waNum}?text=${encodeURIComponent(composeBillWhatsAppMessage(order, billUrl))}" target="_blank">📲 Send to WhatsApp</a>
-        </div>
+        <strong>✅ Order Sent to ${state.settings.shopName}!</strong><br/>
+        Order ID: <strong>${order.id}</strong><br/>
+        <span style="font-size:13px; color:#065f46;">Once MTM Rislan accepts your order in the admin panel, your bill will be prepared.</span>
       `;
-      showToast('✅ Order accepted & bill photo generated!');
+      showToast('✅ Order submitted to shop!');
     }
 
-    async function completeOrder(orderId) {
+    async function acceptAndBillOrder(orderId) {
       const idx = state.orders.findIndex(o => o.id === orderId);
       if (idx === -1) return;
       const [order] = state.orders.splice(idx, 1);
@@ -2163,7 +2085,8 @@
         if (order.dbId) await sbClient.from('orders').update({ status: 'Completed' }).eq('id', order.dbId);
         else await sbClient.from('orders').update({ status: 'Completed' }).eq('order_code', order.id);
       }
-      showToast(`✅ Order ${order.id} marked Completed!`);
+      renderBillModal(order);
+      showToast(`✅ Order ${order.id} accepted & bill generated!`);
     }
 
     async function reopenOrder(orderId) {
@@ -2399,7 +2322,7 @@
       const finalCompany = companyPrice || (variants[0] && variants[0].companyPrice) || finalOffer;
       const finalDesc = desc || (variants.find(v => v.desc) && variants.find(v => v.desc).desc) || '';
 
-      if (!name || !finalOffer) return showToast('Please enter item name and offer price!');
+      if (!name) return showToast('Please enter item name!');
       if (category && !state.categories.includes(category)) state.categories.push(category);
 
       const prodObj = {
@@ -2522,8 +2445,7 @@
           <td><strong>${cur} ${Number(o.total || 0).toLocaleString()}</strong></td>
           <td><span class="status-pending">Pending</span></td>
           <td style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="btn-soft" onclick="openBillById('${o.id}', false)">🧾 Bill Photo</button>
-            <button class="btn-success" onclick="completeOrder('${o.id}')">✅ Complete</button>
+            <button class="btn-success" onclick="acceptAndBillOrder('${o.id}')">✅ Accept &amp; Bill</button>
           </td>
         </tr>
       `).join('') : '<tr><td colspan="6">No active orders pending.</td></tr>';
