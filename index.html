@@ -134,6 +134,15 @@
       grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
       gap: 18px;
     }
+    .see-more-wrap {
+      max-width: 1200px;
+      margin: 8px auto 20px;
+      padding: 0 16px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -196,7 +205,7 @@
     }
     .price-offer { font-size: 15px; font-weight: 800; color: var(--primary); }
     .price-mrp { font-size: 12px; color: var(--muted); text-decoration: line-through; }
-    .price-save {
+    .price-discount {
       font-size: 11px;
       font-weight: 700;
       background: #dcfce7;
@@ -669,11 +678,12 @@
   </section>
 
   <div class="controls">
-    <input type="text" id="searchInput" class="search-input" placeholder="🔍 Search products by name..." oninput="renderProducts()" />
+    <input type="text" id="searchInput" class="search-input" placeholder="🔍 Search products by name..." oninput="onFilterOrSearchChange()" />
     <div class="cat-pills" id="categoryPills"></div>
   </div>
 
   <main class="grid" id="productGrid"></main>
+  <div class="see-more-wrap" id="seeMoreWrap"></div>
 
   <script>
     const SUPABASE_URL = 'https://zfrzkpwvgavojanfrezc.supabase.co';
@@ -685,6 +695,7 @@
     const STORAGE_KEY = 'style_one_cosmetic_supabase_v1';
     const ADMIN_PIN = '1234';
     const DEFAULT_CATEGORIES = ['Skincare', 'Makeup', 'Haircare', 'Fragrances'];
+    const INITIAL_HOME_LIMIT = 12;
   </script>
 
   <!-- Customer Photo Open / Lightbox Modal -->
@@ -1335,6 +1346,7 @@
     let state = loadState();
     let cart = [];
     let selectedCategory = 'All';
+    let showAllProducts = false;
     let activePhotoIdx = {};
     let activeBillOrder = null;
     let activeBillUrl = '';
@@ -1365,7 +1377,6 @@
       return JSON.parse(JSON.stringify(DEFAULT_STATE));
     }
 
-    // 2. localStorage நிரம்பினால் Base64 படங்களை நீக்கிவிட்டு பாதுகாப்பாக சேமிக்க
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -1383,9 +1394,7 @@
             }))
           };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(liteState));
-        } catch (_) {
-          // Ignore if quota still exceeded
-        }
+        } catch (_) {}
       }
     }
 
@@ -1457,8 +1466,69 @@
       const offer = Number((matchedVar && matchedVar.offerPrice) || p.offerPrice || 0);
       const company = Number((matchedVar && matchedVar.companyPrice) || p.companyPrice || offer);
       const saveAmt = Math.max(0, company - offer);
+      const discountPct = company > offer && company > 0
+        ? Math.round(((company - offer) / company) * 100)
+        : 0;
 
-      return { label, photoDesc, company, offer, saveAmt };
+      return { label, photoDesc, company, offer, saveAmt, discountPct };
+    }
+
+    // Pick up to 12 items with one item from each category first in round-robin order
+    function getCategoryBalancedItems(items, limit = INITIAL_HOME_LIMIT) {
+      if (!Array.isArray(items) || items.length <= limit) return items || [];
+
+      const buckets = new Map();
+      items.forEach(item => {
+        const catKey = String(item.category || 'General');
+        if (!buckets.has(catKey)) buckets.set(catKey, []);
+        buckets.get(catKey).push(item);
+      });
+
+      const queue = Array.from(buckets.values());
+      const picked = [];
+      const pickedIds = new Set();
+
+      while (picked.length < limit) {
+        let addedInRound = false;
+        for (let i = 0; i < queue.length && picked.length < limit; i++) {
+          const bucket = queue[i];
+          if (bucket.length > 0) {
+            const nextItem = bucket.shift();
+            if (!pickedIds.has(nextItem.id)) {
+              picked.push(nextItem);
+              pickedIds.add(nextItem.id);
+              addedInRound = true;
+            }
+          }
+        }
+        if (!addedInRound) break;
+      }
+
+      if (picked.length < limit) {
+        for (const item of items) {
+          if (!pickedIds.has(item.id)) {
+            picked.push(item);
+            pickedIds.add(item.id);
+            if (picked.length >= limit) break;
+          }
+        }
+      }
+
+      return picked;
+    }
+
+    function toggleSeeMoreProducts() {
+      showAllProducts = !showAllProducts;
+      renderProducts();
+      if (!showAllProducts) {
+        const grid = document.getElementById('productGrid');
+        if (grid) grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function onFilterOrSearchChange() {
+      showAllProducts = false;
+      renderProducts();
     }
 
     function initAdminPhotoSlots(slotsData = null) {
@@ -1514,7 +1584,6 @@
       }
     }
 
-    // 1. படத்தை இன்னும் இலகுவாக (Light) மாற்ற
     async function uploadDynamicSlotPhoto(input, index) {
       const file = input.files[0];
       if (!file || !adminPhotoSlots[index]) return;
@@ -1754,6 +1823,7 @@
 
     function setCategory(c) {
       selectedCategory = c;
+      showAllProducts = false;
       renderCategories();
       renderProducts();
     }
@@ -1770,22 +1840,34 @@
       const showPrice = areCustomerPricesVisible();
       const cur = state.settings.currency || 'Rs.';
 
-      const list = state.products.filter(p =>
+      const filtered = state.products.filter(p =>
         (selectedCategory === 'All' || p.category === selectedCategory) &&
         (p.name.toLowerCase().includes(q) || (p.desc || '').toLowerCase().includes(q))
       );
 
-      document.getElementById('productGrid').innerHTML = list.map(p => {
+      let displayList = filtered;
+      let hasMore = false;
+
+      if (!showAllProducts && filtered.length > INITIAL_HOME_LIMIT) {
+        hasMore = true;
+        if (selectedCategory === 'All' && !q) {
+          displayList = getCategoryBalancedItems(filtered, INITIAL_HOME_LIMIT);
+        } else {
+          displayList = filtered.slice(0, INITIAL_HOME_LIMIT);
+        }
+      }
+
+      document.getElementById('productGrid').innerHTML = displayList.map(p => {
         const imgs = getProductImages(p);
         const idx = Math.max(0, Math.min(activePhotoIdx[p.id] || 0, imgs.length - 1));
         const currentImg = imgs[idx] || FALLBACK_COSMETIC_IMG;
-        const { label, photoDesc, company, offer, saveAmt } = getPhotoPricing(p, idx);
+        const { label, photoDesc, company, offer, discountPct } = getPhotoPricing(p, idx);
 
         const priceHtml = showPrice
           ? `<div class="price-row">
               <span class="price-offer">${cur} ${Number(offer || 0).toLocaleString()}</span>
               ${company > offer ? `<span class="price-mrp">${cur} ${Number(company).toLocaleString()}</span>` : ''}
-              ${saveAmt > 0 ? `<span class="price-save">Save ${cur} ${Number(saveAmt).toLocaleString()}</span>` : ''}
+              ${discountPct > 0 ? `<span class="price-discount">${discountPct}% OFF</span>` : ''}
             </div>`
           : '';
 
@@ -1814,6 +1896,18 @@
           </div>
         `;
       }).join('');
+
+      const seeMoreWrap = document.getElementById('seeMoreWrap');
+      if (seeMoreWrap) {
+        if (hasMore && !showAllProducts) {
+          const remaining = filtered.length - displayList.length;
+          seeMoreWrap.innerHTML = `<button class="btn-primary" type="button" onclick="toggleSeeMoreProducts()">👁️ See More Products (+${remaining} more)</button>`;
+        } else if (showAllProducts && filtered.length > INITIAL_HOME_LIMIT) {
+          seeMoreWrap.innerHTML = `<button class="btn-outline" type="button" onclick="toggleSeeMoreProducts()">⬆️ Show Less (12 Items)</button>`;
+        } else {
+          seeMoreWrap.innerHTML = '';
+        }
+      }
     }
 
     function openPhotoViewer(prodId, startIdx = 0) {
@@ -1872,12 +1966,12 @@
         : '';
 
       const activeIdx = selectedVariantIdx >= 0 ? selectedVariantIdx : index;
-      const { label, photoDesc, offer } = getPhotoPricing(p, activeIdx);
+      const { label, photoDesc, offer, discountPct } = getPhotoPricing(p, activeIdx);
       const cur = state.settings.currency || 'Rs.';
 
       document.getElementById('lbPhotoDesc').innerHTML = `<strong style="color:#f9a8d4;">${label} Description:</strong> ${photoDesc}`;
       document.getElementById('lbSubInfo').textContent = areCustomerPricesVisible()
-        ? `Selected Option: ${label} • ${cur} ${Number(offer || 0).toLocaleString()}`
+        ? `Selected Option: ${label} • ${cur} ${Number(offer || 0).toLocaleString()}${discountPct > 0 ? ` (${discountPct}% OFF)` : ''}`
         : `Selected Option: ${label}`;
 
       document.getElementById('lbAddBtn').onclick = () => {
@@ -2117,12 +2211,16 @@
       ctx.lineTo(width - 36, summaryY);
       ctx.stroke();
 
+      const discPct = order.subtotal > order.total && order.subtotal > 0
+        ? Math.round(((order.subtotal - order.total) / order.subtotal) * 100)
+        : 0;
+
       ctx.textAlign = 'left';
       ctx.fillStyle = '#15803d';
       ctx.font = 'bold 15px "Segoe UI", Arial, sans-serif';
-      ctx.fillText('Discount Savings:', 50, summaryY + 28);
+      ctx.fillText(`Discount (${discPct}%):`, 50, summaryY + 28);
       ctx.textAlign = 'right';
-      ctx.fillText(`${cur} ${Number(order.savings || 0).toLocaleString()}`, width - 50, summaryY + 28);
+      ctx.fillText(`${discPct}% OFF (${cur} ${Number(order.savings || 0).toLocaleString()})`, width - 50, summaryY + 28);
 
       ctx.textAlign = 'left';
       ctx.fillStyle = '#be185d';
@@ -2169,15 +2267,20 @@
       activeBillUrl = buildShortBillUrl(order);
       activeBillPhotoDataUrl = generateBillPhotoDataUrl(order);
 
+      const discPct = order.subtotal > order.total && order.subtotal > 0
+        ? Math.round(((order.subtotal - order.total) / order.subtotal) * 100)
+        : 0;
+
       const itemsRows = (order.items || []).map(i => {
         const lineTotal = (Number(i.price) || 0) * (Number(i.qty) || 1);
         const mrpLine = (Number(i.companyPrice || i.price) || 0) * (Number(i.qty) || 1);
+        const itemDisc = mrpLine > lineTotal && mrpLine > 0 ? Math.round(((mrpLine - lineTotal) / mrpLine) * 100) : 0;
         return `
           <tr>
             <td><strong>${i.name}</strong><br/><small>Offer: ${cur} ${Number(i.price || 0).toLocaleString()} × ${i.qty}</small></td>
             <td style="text-align:right;">
               <strong>${cur} ${lineTotal.toLocaleString()}</strong>
-              ${mrpLine > lineTotal ? `<br/><small style="color:#15803d;">MRP: ${cur} ${mrpLine.toLocaleString()}</small>` : ''}
+              ${itemDisc > 0 ? `<br/><small style="color:#15803d;">${itemDisc}% OFF</small>` : ''}
             </td>
           </tr>
         `;
@@ -2211,8 +2314,8 @@
           </table>
           <div style="margin-top:12px; padding-top:10px; border-top:1px solid #e5e7eb; font-size:14px;">
             <div style="display:flex; justify-content:space-between; color:#15803d; font-weight:700;">
-              <span>Total Discount Savings:</span>
-              <span>${cur} ${Number(order.savings || 0).toLocaleString()}</span>
+              <span>Discount Percentage:</span>
+              <span>${discPct}% OFF</span>
             </div>
             <div style="display:flex; justify-content:space-between; font-size:17px; font-weight:800; color:#be185d; margin-top:6px;">
               <span>Final Bill Total:</span>
@@ -2253,6 +2356,9 @@
       const itemLines = (order.items || [])
         .map(i => `• ${i.name} ×${i.qty} = ${cur} ${(Number(i.price || 0) * Number(i.qty || 1)).toLocaleString()}`)
         .join('\n');
+      const discPct = order.subtotal > order.total && order.subtotal > 0
+        ? Math.round(((order.subtotal - order.total) / order.subtotal) * 100)
+        : 0;
 
       return [
         `*${state.settings.shopName} — ORDER BILL*`,
@@ -2261,7 +2367,7 @@
         order.address ? `Address/Location: ${order.address}` : '',
         `\n*Items:*`,
         itemLines,
-        `\nSavings: *${cur} ${Number(order.savings || 0).toLocaleString()}*`,
+        `\nDiscount: *${discPct}% OFF*`,
         `Total: *${cur} ${Number(order.total || 0).toLocaleString()}*`,
         `\nBill Link: ${billUrl}`
       ].filter(Boolean).join('\n');
